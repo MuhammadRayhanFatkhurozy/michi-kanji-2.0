@@ -25,14 +25,14 @@
 }
 
 html.dark {
-  --color-cream: #090D16;
-  background-color: #090D16;
-  color: #F8FAFC;
+  --color-cream: #081329;
+  background-color: #081329;
+  color: #F4F1EB;
 }
 
 html.dark body {
-  background-color: #090D16;
-  color: #F8FAFC;
+  background-color: #081329;
+  color: #F4F1EB;
 }
 
 .dark .bg-white,
@@ -40,13 +40,13 @@ html.dark body {
 .dark .bg-white\/80,
 .dark .bg-white\/90,
 .dark .bg-white\/95 {
-  background-color: #131B2E !important;
-  color: #F1F5F9;
+  background-color: #142443 !important;
+  color: #F4F1EB;
 }
 
 .dark .bg-\[\#FAF8F5\] {
-  background-color: #090D16 !important;
-  color: #F1F5F9;
+  background-color: #081329 !important;
+  color: #F4F1EB;
 }
 
 .dark .bg-stone-50,
@@ -483,13 +483,133 @@ rt {
   transform: scale(0.98);
 }
 
+@keyframes sakuraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-6px, 8px, 0) rotate(14deg);
+    opacity: 0.95;
+  }
+}
+
+.animate-sakura-drift {
+  animation: sakuraDrift 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .km-nav-btn,
   .km-nav-icon,
-  .km-roadmap-card {
+  .km-roadmap-card,
+  .animate-sakura-drift,
+  .wind-layer,
+  .petal,
+  .streak {
+    animation: none !important;
     transition: none !important;
     transform: none !important;
   }
 }
+
+/* Sakura Wind Tab Transition Overlay */
+.wind-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 42;
+}
+
+.petal {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--s);
+  height: calc(var(--s) * 0.7);
+  background: radial-gradient(circle at 30% 30%, #ffd9e2, #f48fb1);
+  border-radius: 150% 0 150% 0;
+  opacity: 0;
+  animation-duration: var(--d);
+  animation-delay: var(--delay);
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+.ltr .petal {
+  animation-name: blow-ltr;
+}
+.rtl .petal {
+  animation-name: blow-rtl;
+}
+
+@keyframes blow-ltr {
+  0% {
+    transform: translate(-10vw, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(110vw, var(--drift)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+@keyframes blow-rtl {
+  0% {
+    transform: translate(110vw, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-10vw, var(--drift)) rotate(calc(var(--rot) * -1));
+    opacity: 0;
+  }
+}
+
+.streak {
+  position: absolute;
+  left: 0;
+  width: 60vw;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  filter: blur(1px);
+  opacity: 0;
+  animation: streak-ltr 0.7s ease-out forwards;
+}
+.rtl .streak {
+  animation-name: streak-rtl;
+}
+
+@keyframes streak-ltr {
+  0% {
+    transform: translateX(-60vw);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110vw);
+    opacity: 0;
+  }
+}
+@keyframes streak-rtl {
+  0% {
+    transform: translateX(110vw);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-60vw);
+    opacity: 0;
+  }
+}
+
 
 

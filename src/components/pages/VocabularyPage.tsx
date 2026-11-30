@@ -167,10 +167,10 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
         </div>
 
         {/* Level & Category Filters */}
-        <div className="mt-5 pt-4 border-t border-stone-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Level tabs */}
           <div className="w-full sm:w-auto overflow-x-auto pb-1 -mb-1 scrollbar-none">
-            <div className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl min-w-max">
+            <div className="inline-flex items-center gap-1 p-1 bg-stone-100 dark:bg-[#18233C] rounded-xl min-w-max">
               {(['ALL', 'N5', 'N4', 'N3'] as const).map((lvl) => (
                 <button
                   key={lvl}
@@ -178,8 +178,8 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                   onClick={() => setSelectedLevel(lvl)}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                     selectedLevel === lvl
-                      ? 'bg-white text-[#0F1D38] shadow-xs'
-                      : 'text-stone-600 hover:text-stone-900'
+                      ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                   }`}
                 >
                   {lvl === 'ALL' ? 'Semua Level' : `JLPT ${lvl}`}
@@ -202,7 +202,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200"
               >
                 <X size={14} />
               </button>
@@ -219,8 +219,8 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
               onClick={() => setSelectedCategory(c.id)}
               className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all border ${
                 selectedCategory === c.id
-                  ? 'bg-[#0F1D38] text-white border-[#0F1D38]'
-                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                  ? 'bg-[#0F1D38] dark:bg-[#C8102E] text-white border-[#0F1D38] dark:border-[#C8102E]'
+                  : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
               }`}
             >
               {c.label}
@@ -230,12 +230,16 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
       </div>
 
       {/* Results Count & Quick Pagination Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 px-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-400 px-1">
         <div className="flex flex-wrap items-center gap-2">
           <span>
-            Menampilkan <span className="font-bold text-stone-900">{filteredVocab.length > 0 ? currentOffsetStart + 1 : 0}–{currentOffsetEnd}</span> dari total <span className="font-bold text-stone-900">{filteredVocab.length.toLocaleString('id-ID')}</span> kosakata
+            Menampilkan <span className="font-bold text-stone-900 dark:text-white">{filteredVocab.length > 0 ? currentOffsetStart + 1 : 0}–{currentOffsetEnd}</span> dari total <span className="font-bold text-stone-900 dark:text-white">{filteredVocab.length.toLocaleString('id-ID')}</span> kosakata
           </span>
-          {vocabList.length >= 1000 && <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">✓ 1.020+ Kosakata Siap</span>}
+          {vocabList.length >= 1000 && (
+            <span className="font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800">
+              ✓ 1.020+ Kosakata Siap
+            </span>
+          )}
         </div>
 
         {totalPages > 1 && (
@@ -247,12 +251,12 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.max(1, p - 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               title="Halaman sebelumnya"
             >
               <ChevronLeft size={16} />
             </button>
-            <span className="font-medium text-stone-700 px-2">
+            <span className="font-medium text-stone-700 dark:text-stone-300 px-2">
               Halaman {currentPage} / {totalPages}
             </span>
             <button
@@ -262,7 +266,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.min(totalPages, p + 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               title="Halaman berikutnya"
             >
               <ChevronRight size={16} />
@@ -398,9 +402,9 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
 
       {/* Bottom Pagination Bar */}
       {totalPages > 1 && (
-        <div className="bg-white rounded-2xl p-4 border border-stone-200/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-stone-600">
-            Halaman <span className="font-semibold text-stone-900">{currentPage}</span> dari <span className="font-semibold text-stone-900">{totalPages}</span> (24 kartu per halaman)
+        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 border border-stone-200/90 dark:border-stone-800 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs text-stone-600 dark:text-stone-400">
+            Halaman <span className="font-semibold text-stone-900 dark:text-white">{currentPage}</span> dari <span className="font-semibold text-stone-900 dark:text-white">{totalPages}</span> (24 kartu per halaman)
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -411,7 +415,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage(1);
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Awal
             </button>
@@ -422,7 +426,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.max(1, p - 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft size={16} />
             </button>
@@ -451,7 +455,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                   className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
                     currentPage === pageNum
                       ? 'bg-[#C8102E] text-white shadow-xs'
-                      : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50'
+                      : 'bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
                   }`}
                 >
                   {pageNum}
@@ -466,7 +470,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.min(totalPages, p + 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight size={16} />
             </button>
@@ -477,7 +481,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage(totalPages);
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Akhir
             </button>
@@ -486,12 +490,12 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
       )}
 
       {filteredVocab.length === 0 && (
-        <div className="p-12 text-center bg-white rounded-2xl border border-stone-200">
-          <Layers size={36} className="mx-auto text-stone-300 mb-3" />
-          <h3 className="text-base font-semibold text-stone-800">
+        <div className="p-12 text-center bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800">
+          <Layers size={36} className="mx-auto text-stone-300 dark:text-stone-600 mb-3" />
+          <h3 className="text-base font-semibold text-stone-800 dark:text-white">
             Tidak ada kosakata yang ditemukan
           </h3>
-          <p className="text-xs text-stone-500 mt-1">
+          <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             Ubah kata kunci pencarian atau ganti kategori tema filter di atas.
           </p>
         </div>

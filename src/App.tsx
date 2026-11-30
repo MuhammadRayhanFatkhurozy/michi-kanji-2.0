@@ -15,6 +15,7 @@ import { LESSONS_DATA } from './data/lessonsData';
 import { Sidebar } from './components/common/Sidebar';
 import { DailyRoutineModal } from './components/common/DailyRoutineModal';
 import { DraggableFloatingAiButton } from './components/common/DraggableFloatingAiButton';
+import { SakuraWind } from './components/SakuraWind';
 
 import { DashboardPage } from './components/pages/DashboardPage';
 import { HiraganaPage } from './components/pages/HiraganaPage';
@@ -30,313 +31,495 @@ import { FlashcardsPage } from './components/pages/FlashcardsPage';
 import { ProgressPage } from './components/pages/ProgressPage';
 import { SettingsPage } from './components/pages/SettingsPage';
 import { AboutPage } from './components/pages/AboutPage';
+import { MenuHubPage } from './components/pages/MenuHubPage';
+import {
+  BELAJAR_PAGE_IDS,
+  PRAKTIK_PAGE_IDS,
+  PROFIL_PAGE_IDS,
+} from './config/menuItems';
 
 import {
   Home,
-  Info,
-  Settings,
-  Menu,
-  X,
-  Flame,
-  ChevronDown,
-  BookA,
   BookOpen,
-  Library,
-  Award,
-  Clock,
-  MoreVertical,
+  Sparkles,
+  ChartNoAxesCombined,
+  UserRound,
+  Bell,
+  LogIn,
+  LogOut,
+  CloudCheck,
+  Settings,
+  Info,
+  Layers,
+  Loader2,
 } from 'lucide-react';
 import { User, onAuthStateChanged } from 'firebase/auth';
-import { auth, migrateOrMergeProgress, subscribeToRemoteProgress } from './services/firebase';
-import { AuthWidget } from './components/common/AuthWidget';
+import {
+  auth,
+  signInWithGoogle,
+  signOutUser,
+  migrateOrMergeProgress,
+  subscribeToRemoteProgress,
+} from './services/firebase';
 import { PWAInstallButton } from './components/common/PWAInstallButton';
 import logoImg from './assets/logo.png';
 
-/**
- * Responsive Navigation Bar Component with Home, About, Settings links,
- * quick curriculum dropdown, and Google Account Login.
- */
 interface NavigationBarProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
-  streakDays: number;
-  todayMinutes: number;
+  onOpenDailyRoutine: () => void;
+  progress: UserProgress;
+  userName: string;
   user: User | null;
   isAuthLoading: boolean;
-  onToggleMobileSidebar: () => void;
 }
 
 export const NavigationBar: React.FC<NavigationBarProps> = ({
   currentPage,
   onNavigate,
-  streakDays,
-  todayMinutes,
+  onOpenDailyRoutine,
+  progress,
+  userName,
   user,
   isAuthLoading,
-  onToggleMobileSidebar,
 }) => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isModulesDropdownOpen, setIsModulesDropdownOpen] = useState(false);
-  const modulesDropdownRef = useRef<HTMLDivElement>(null);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const notifRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (modulesDropdownRef.current && !modulesDropdownRef.current.contains(event.target as Node)) {
-        setIsModulesDropdownOpen(false);
+      const target = event.target as Node;
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setIsNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setIsProfileOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close menus on navigation
   const handleNavClick = (page: PageId) => {
     onNavigate(page);
-    setIsMobileMenuOpen(false);
-    setIsModulesDropdownOpen(false);
+    setIsNotifOpen(false);
+    setIsProfileOpen(false);
   };
 
-  return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#131B2E]/95 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
-        {/* Brand Section */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onToggleMobileSidebar}
-            className="lg:hidden p-1.5 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 shrink-0"
-            aria-label="Buka menu modul"
-            title="Menu Modul"
-          >
-            <Menu size={20} />
-          </button>
+  const handleLogin = async () => {
+    setAuthError(null);
+    setIsSigningIn(true);
+    try {
+      await signInWithGoogle();
+      setIsProfileOpen(false);
+    } catch (err: any) {
+      setAuthError(err?.message || 'Gagal masuk dengan Google.');
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
 
+  const handleLogout = async () => {
+    setIsProfileOpen(false);
+    try {
+      await signOutUser();
+    } catch (err) {
+      console.warn('Sign out error:', err);
+    }
+  };
+
+  // Compute live notifications from progress & SRS flashcards
+  const vocabToday = progress.dailyTodayStats?.vocabLearned || 0;
+  const vocabGoal = progress.dailyGoal?.vocabTarget || 10;
+  const minutesToday = progress.dailyTodayStats?.minutesSpent || 0;
+  const minutesGoal = progress.dailyGoal?.studyMinutesTarget || 30;
+  const todayStr = new Date().toISOString().split('T')[0];
+  const dueFlashcards = storageService
+    .getFlashcards()
+    .filter((c) => c.nextReviewDate <= todayStr || c.status === 'new').length;
+  const hasUnreadReminder = vocabToday < vocabGoal || minutesToday < minutesGoal || dueFlashcards > 0;
+
+  const avatarInitial =
+    user?.displayName?.trim().charAt(0).toUpperCase() ||
+    (userName && userName !== 'Pembelajar Bahasa Jepang'
+      ? userName.trim().charAt(0).toUpperCase()
+      : 'M');
+
+  const desktopLinks: { label: string; target: PageId; isActive: boolean }[] = [
+    { label: 'Beranda', target: 'dashboard', isActive: currentPage === 'dashboard' },
+    { label: 'Belajar', target: 'belajar', isActive: BELAJAR_PAGE_IDS.includes(currentPage) },
+    { label: 'Praktik', target: 'praktik', isActive: PRAKTIK_PAGE_IDS.includes(currentPage) },
+    { label: 'Progres', target: 'progress', isActive: currentPage === 'progress' },
+    { label: 'Profil', target: 'settings', isActive: PROFIL_PAGE_IDS.includes(currentPage) },
+  ];
+
+  return (
+    <header className="sticky top-0 z-40 w-full bg-[#0A162D]/95 backdrop-blur-md border-b border-white/[0.08]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
+        {/* Left: Kanji Michi Brand */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => handleNavClick('dashboard')}
-            className="flex items-center gap-2 sm:gap-2.5 text-left group min-w-0"
+            className="flex items-center gap-2.5 text-left group min-w-0 min-h-[44px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] rounded-xl"
           >
             <img
               src={logoImg}
               alt="Kanji Michi Logo"
-              className="h-8 w-8 sm:h-10 sm:w-10 rounded-xl object-cover border border-stone-200/80 dark:border-stone-700/80 shadow-2xs transition-transform group-hover:scale-105 shrink-0"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover border border-white/15 shadow-sm transition-transform group-hover:scale-105 shrink-0"
             />
             <div className="min-w-0">
-              <span className="text-[13px] sm:text-sm font-bold tracking-tight text-[#0F1D38] dark:text-white block leading-tight truncate">
-                Kanji Michi <span className="font-jp text-[11px] sm:text-xs text-[#C8102E] font-semibold">漢字道</span>
+              <span className="text-[14px] sm:text-[15px] font-semibold text-[#F4F1EB] block leading-tight truncate">
+                Kanji Michi{' '}
+                <span className="font-jp text-[12px] sm:text-[13px] text-[#D5103B] font-semibold">
+                  漢字道
+                </span>
               </span>
-              <span className="hidden sm:block text-[10px] text-stone-400 dark:text-stone-400 leading-tight font-normal">
-                Belajar Bahasa Jepang Bertahap
+              <span className="block text-[10.5px] sm:text-[11px] text-[#9AAAC5] leading-tight truncate">
+                Belajar Bahasa Jepang
               </span>
             </div>
           </button>
         </div>
 
-        {/* Desktop Navigation Links: Home, About, Settings + Quick Modules Dropdown */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
-          {/* Home Link */}
-          <button
-            type="button"
-            onClick={() => handleNavClick('dashboard')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
-              currentPage === 'dashboard'
-                ? 'bg-[#FDF2F4] dark:bg-[#C8102E]/15 text-[#C8102E] dark:text-[#FB7185] font-semibold'
-                : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Home size={15} />
-            <span>Home</span>
-          </button>
+        {/* Center: Clean Single-Line Desktop Navigation (>= 768px) */}
+        <nav
+          aria-label="Navigasi Utama"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
+        >
+          {desktopLinks.map((link) => (
+            <button
+              key={link.label}
+              type="button"
+              onClick={() => handleNavClick(link.target)}
+              aria-current={link.isActive ? 'page' : undefined}
+              className={`relative min-h-[44px] px-1 flex items-center whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] rounded-lg ${
+                link.isActive
+                  ? 'text-[#F4F1EB] font-semibold'
+                  : 'text-[#9AAAC5] hover:text-[#F4F1EB]'
+              }`}
+            >
+              {link.label}
+              {link.isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-1 h-[2px] rounded-full bg-[#D5103B]"
+                />
+              )}
+            </button>
+          ))}
+        </nav>
 
-          {/* About Link */}
-          <button
-            type="button"
-            onClick={() => handleNavClick('about')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
-              currentPage === 'about'
-                ? 'bg-[#FDF2F4] dark:bg-[#C8102E]/15 text-[#C8102E] dark:text-[#FB7185] font-semibold'
-                : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Info size={15} />
-            <span>About</span>
-          </button>
-
-          {/* Settings Link */}
-          <button
-            type="button"
-            onClick={() => handleNavClick('settings')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
-              currentPage === 'settings'
-                ? 'bg-[#FDF2F4] dark:bg-[#C8102E]/15 text-[#C8102E] dark:text-[#FB7185] font-semibold'
-                : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Settings size={15} />
-            <span>Settings</span>
-          </button>
-
-          {/* Quick Modules Dropdown */}
-          <div className="relative" ref={modulesDropdownRef}>
+        {/* Right: Notification Bell + User Profile Avatar */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Notification Bell */}
+          <div className="relative" ref={notifRef}>
             <button
               type="button"
-              onClick={() => setIsModulesDropdownOpen(!isModulesDropdownOpen)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-all text-sm font-medium"
+              onClick={() => {
+                setIsNotifOpen((prev) => !prev);
+                setIsProfileOpen(false);
+              }}
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F4F1EB] hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+              aria-label="Notifikasi belajar"
+              title="Pengingat & Target Hari Ini"
             >
-              <span>Modul Belajar</span>
-              <ChevronDown size={14} className={`transition-transform duration-200 ${isModulesDropdownOpen ? 'rotate-180' : ''}`} />
+              <Bell size={20} strokeWidth={1.9} />
+              {hasUnreadReminder && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#D5103B] ring-2 ring-[#0A162D]"
+                />
+              )}
             </button>
 
-            {isModulesDropdownOpen && (
-              <div
-                className="absolute left-0 mt-2 w-56 bg-white dark:bg-[#18233C] rounded-2xl shadow-xl border border-stone-200 dark:border-stone-700 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150 z-50"
-                onClick={() => setIsModulesDropdownOpen(false)}
-              >
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('kanji')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/60 rounded-xl text-left"
-                >
-                  <BookA size={14} className="text-[#C8102E]" />
-                  <span>Kanji (N5–N3 · {KANJI_DATA.length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('vocabulary')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/60 rounded-xl text-left"
-                >
-                  <BookOpen size={14} className="text-emerald-600" />
-                  <span>Kosakata (1.020+ Kata)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('grammar')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/60 rounded-xl text-left"
-                >
-                  <Library size={14} className="text-blue-600" />
-                  <span>Tata Bahasa Minna</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNavClick('jlpt')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/60 rounded-xl text-left"
-                >
-                  <Award size={14} className="text-amber-500" />
-                  <span>Simulasi Ujian JLPT</span>
-                </button>
+            {isNotifOpen && (
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-scale-up">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                  <span className="text-xs font-semibold text-[#F4F1EB]">
+                    Pengingat Hari Ini
+                  </span>
+                  <span className="text-[11px] font-mono text-[#F3D8A1] tabular-nums">
+                    Streak {progress.streakDays} Hari
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#101E3A] border border-white/[0.07] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#9AAAC5]">Target Kosakata</span>
+                      <span className="font-mono font-semibold tabular-nums text-[#F4F1EB]">
+                        {vocabToday} / {vocabGoal}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#9AAAC5]">Waktu Belajar</span>
+                      <span className="font-mono font-semibold tabular-nums text-[#F4F1EB]">
+                        {minutesToday} / {minutesGoal} mnt
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsNotifOpen(false);
+                      onOpenDailyRoutine();
+                    }}
+                    className="w-full py-2 px-3 rounded-xl bg-[#D5103B] hover:bg-[#BC0E34] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Buka Rutinitas Harian
+                  </button>
+
+                  {dueFlashcards > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('flashcards')}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#101E3A] hover:bg-[#192D55] border border-white/[0.08] text-xs transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-1.5 text-[#F18BAE]">
+                        <Layers size={14} />
+                        <span>Flashcard SRS Siap</span>
+                      </span>
+                      <span className="font-mono font-semibold text-[#F4F1EB] tabular-nums">
+                        {dueFlashcards} kartu
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
-        </nav>
 
-        {/* Right Section: Streak + Daily Minutes + PWA Install + Auth + Mobile Menu Button */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Streak indicator badge */}
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 rounded-full border border-amber-200/80 dark:border-amber-800/80 hover:scale-105 transition-transform duration-200 cursor-default" title="Streak Belajar Beruntun">
-            <Flame size={14} className="text-amber-500 fill-amber-500 animate-pulse" />
-            <span className="font-mono tabular-nums">{streakDays} Hari</span>
+          {/* User Profile Avatar */}
+          <div className="relative" ref={profileRef}>
+            <button
+              type="button"
+              onClick={() => {
+                setIsProfileOpen((prev) => !prev);
+                setIsNotifOpen(false);
+              }}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4B3F9E] hover:bg-[#594BB8] border border-white/15 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center overflow-hidden shadow-sm active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
+              aria-label="Menu Profil & Akun"
+              title={user ? user.displayName || 'Akun Google' : 'Profil & Akun'}
+            >
+              {isAuthLoading ? (
+                <Loader2 size={15} className="animate-spin text-[#F4F1EB]" />
+              ) : user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || 'Profil Pengguna'}
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span>{avatarInitial}</span>
+              )}
+            </button>
+
+            {isProfileOpen && (
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-scale-up">
+                {user ? (
+                  <>
+                    <div className="flex items-center gap-3 pb-2.5 border-b border-white/10">
+                      {user.photoURL ? (
+                        <img
+                          src={user.photoURL}
+                          alt={user.displayName || ''}
+                          className="w-10 h-10 rounded-full object-cover border border-emerald-400/70 shrink-0"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#4B3F9E] text-white flex items-center justify-center font-bold shrink-0">
+                          {avatarInitial}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#F4F1EB] truncate">
+                          {user.displayName || 'Pengguna Kanji Michi'}
+                        </div>
+                        <div className="text-[11px] font-mono text-[#9AAAC5] truncate">
+                          {user.email}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[11px] text-emerald-300 flex items-center gap-1.5">
+                      <CloudCheck size={14} className="shrink-0" />
+                      <span>Sinkronisasi Cloud Firestore aktif</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-2 pb-2.5 border-b border-white/10">
+                    <div className="text-xs font-semibold text-[#F4F1EB]">
+                      Mode Tamu ({progress.userLevel})
+                    </div>
+                    <p className="text-[11px] text-[#9AAAC5] leading-relaxed">
+                      Masuk dengan Google agar progres kanji dan streak tersimpan di cloud.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleLogin}
+                      disabled={isSigningIn}
+                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white text-[#081329] hover:bg-stone-100 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      {isSigningIn ? (
+                        <Loader2 size={14} className="animate-spin text-[#D5103B]" />
+                      ) : (
+                        <LogIn size={14} />
+                      )}
+                      <span>{isSigningIn ? 'Menghubungkan...' : 'Masuk dengan Google'}</span>
+                    </button>
+                    {authError && (
+                      <p className="text-[11px] text-rose-300 break-words">{authError}</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('settings')}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F4F1EB] hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                  >
+                    <Settings size={14} className="text-[#9AAAC5]" />
+                    <span>Pengaturan & Preferensi</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('about')}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[#F4F1EB] hover:bg-white/[0.08] transition-colors text-left cursor-pointer"
+                  >
+                    <Info size={14} className="text-[#9AAAC5]" />
+                    <span>Tentang Kanji Michi</span>
+                  </button>
+                  <PWAInstallButton variant="full" />
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 transition-colors text-left cursor-pointer"
+                    >
+                      <LogOut size={14} />
+                      <span>Keluar Akun</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
-
-          {/* Daily Study Minutes badge */}
-          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 rounded-full border border-blue-200/80 dark:border-blue-800/80 hover:scale-105 transition-transform duration-200 cursor-default" title="Waktu belajar hari ini">
-            <Clock size={13} className="text-blue-500" />
-            <span className="font-mono tabular-nums">{todayMinutes}m Hari Ini</span>
-          </div>
-
-          {/* Install App Button (Desktop/Tablet) */}
-          <div className="hidden md:block shrink-0">
-            <PWAInstallButton variant="compact" />
-          </div>
-
-          {/* Google Sign-in / User Profile Widget */}
-          <AuthWidget user={user} isLoading={isAuthLoading} />
-
-          {/* Mobile Navigation Dropdown Toggle */}
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-1.5 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            aria-label="Buka menu cepat"
-            title="Menu Cepat & Akun"
-          >
-            {isMobileMenuOpen ? <X size={20} className="animate-scale-up" /> : <MoreVertical size={20} />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile Responsive Navigation Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-[#131B2E] px-4 py-3 space-y-2.5 shadow-lg animate-in slide-in-from-top-2 duration-150">
-          {/* Quick stats row for small mobile screens */}
-          <div className="sm:hidden flex items-center gap-2 pb-1">
-            <div className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/80 dark:border-amber-800/80">
-              <Flame size={14} className="text-amber-500 fill-amber-500" />
-              <span className="font-mono tabular-nums">{streakDays} Hari Streak</span>
-            </div>
-            <div className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200/80 dark:border-blue-800/80">
-              <Clock size={13} className="text-blue-500" />
-              <span className="font-mono tabular-nums">{todayMinutes}m Hari Ini</span>
-            </div>
-          </div>
-
-          <div className="text-[11px] font-bold text-stone-400 uppercase tracking-wider px-2">
-            Navigasi Utama
-          </div>
-          <button
-            type="button"
-            onClick={() => handleNavClick('dashboard')}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors ${
-              currentPage === 'dashboard'
-                ? 'bg-[#C8102E] text-white'
-                : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Home size={15} />
-            <span>Home (Dashboard)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNavClick('about')}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors ${
-              currentPage === 'about'
-                ? 'bg-[#C8102E] text-white'
-                : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Info size={15} />
-            <span>About (Tentang Kanji Michi)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleNavClick('settings')}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors ${
-              currentPage === 'settings'
-                ? 'bg-[#C8102E] text-white'
-                : 'text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
-            }`}
-          >
-            <Settings size={15} />
-            <span>Settings (Pengaturan)</span>
-          </button>
-
-          {/* Account & Cloud Sync Section inside Mobile Menu */}
-          <div className="pt-2 border-t border-stone-100 dark:border-stone-800 px-2 space-y-2">
-            <div className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
-              Akun & Sinkronisasi Cloud
-            </div>
-            <AuthWidget user={user} isLoading={isAuthLoading} compactOnMobile={false} />
-            <PWAInstallButton variant="full" />
-          </div>
-        </div>
-      )}
     </header>
+  );
+};
+
+interface BottomNavBarProps {
+  currentPage: PageId;
+  onNavigate: (page: PageId) => void;
+}
+
+const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentPage, onNavigate }) => {
+  const navItems: {
+    id: string;
+    label: string;
+    target: PageId;
+    isActive: boolean;
+    icon: React.ComponentType<{ size?: number; className?: string; strokeWidth?: number }>;
+  }[] = [
+    {
+      id: 'beranda',
+      label: 'Beranda',
+      target: 'dashboard',
+      isActive: currentPage === 'dashboard',
+      icon: Home,
+    },
+    {
+      id: 'belajar',
+      label: 'Belajar',
+      target: 'belajar',
+      isActive: BELAJAR_PAGE_IDS.includes(currentPage),
+      icon: BookOpen,
+    },
+    {
+      id: 'praktik',
+      label: 'Praktik',
+      target: 'praktik',
+      isActive: PRAKTIK_PAGE_IDS.includes(currentPage),
+      icon: Sparkles,
+    },
+    {
+      id: 'progres',
+      label: 'Progres',
+      target: 'progress',
+      isActive: currentPage === 'progress',
+      icon: ChartNoAxesCombined,
+    },
+    {
+      id: 'profil',
+      label: 'Profil',
+      target: 'settings',
+      isActive: PROFIL_PAGE_IDS.includes(currentPage),
+      icon: UserRound,
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Navigasi Bawah"
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#0A162D]/95 backdrop-blur-md border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="grid grid-cols-5 h-16 max-w-xl mx-auto">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.target)}
+              aria-current={item.isActive ? 'page' : undefined}
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] min-w-[44px] transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D5103B] ${
+                item.isActive
+                  ? 'text-[#EF233C]'
+                  : 'text-[#9AAAC5] hover:text-[#F4F1EB]'
+              }`}
+            >
+              {/* Top Red Active Indicator Bar */}
+              {item.isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-[3px] rounded-b-full bg-[#D5103B]"
+                />
+              )}
+              <Icon
+                size={20}
+                strokeWidth={item.isActive ? 2.2 : 1.8}
+                className="shrink-0"
+              />
+              <span
+                className={`text-[11px] leading-none whitespace-nowrap ${
+                  item.isActive ? 'font-semibold' : 'font-medium'
+                }`}
+              >
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 };
 
 const VALID_PAGES: PageId[] = [
   'dashboard',
+  'belajar',
+  'praktik',
   'hiragana',
   'katakana',
   'kanji',
@@ -370,7 +553,6 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => storageService.getProgress());
   const [settings, setSettings] = useState<AppSettings>(() => storageService.getSettings());
   const [isDailyRoutineOpen, setIsDailyRoutineOpen] = useState<boolean>(false);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
 
   const navigateToPage = (page: PageId) => {
     setCurrentPage(page);
@@ -441,16 +623,16 @@ export default function App() {
     };
   }, []);
 
-  // Dark Mode state with localStorage persistence
+  // Dark Mode state with localStorage persistence (defaults to Dark Navy theme)
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('kanjimichi_dark_mode');
       if (saved !== null) {
         return saved === 'true';
       }
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return true;
     }
-    return false;
+    return true;
   });
 
   // Sync dark class on document element
@@ -504,26 +686,24 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#090D16] text-[#1E293B] dark:text-[#F8FAFC] flex flex-col font-sans transition-colors duration-200">
-      {/* Responsive Navigation Bar with Home, About, Settings and Google Login */}
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#081329] text-[#1E293B] dark:text-[#F4F1EB] flex flex-col font-sans transition-colors duration-200">
+      {/* Top Header Navigation Bar */}
       <NavigationBar
         currentPage={currentPage}
         onNavigate={navigateToPage}
-        streakDays={progress.streakDays}
-        todayMinutes={progress.dailyTodayStats?.minutesSpent || 0}
+        onOpenDailyRoutine={() => setIsDailyRoutineOpen(true)}
+        progress={progress}
+        userName={settings.userName}
         user={user}
         isAuthLoading={isAuthLoading}
-        onToggleMobileSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
       />
 
-      {/* Main Layout: Persistent Sidebar + Content Viewport */}
+      {/* Main Layout: Desktop Persistent Sidebar (>= 768px) + Content Viewport */}
       <div className="flex-1 max-w-7xl w-full mx-auto flex">
-        {/* Sidebar */}
+        {/* Desktop Sidebar */}
         <Sidebar
           currentPage={currentPage}
           onNavigate={navigateToPage}
-          isOpenMobile={isMobileSidebarOpen}
-          onCloseMobile={() => setIsMobileSidebarOpen(false)}
           progress={progress}
           totalCounts={{
             kanji: KANJI_DATA.length,
@@ -533,8 +713,11 @@ export default function App() {
           }}
         />
 
-        {/* Viewport Content Area with smooth entrance animation */}
-        <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 overflow-x-hidden animate-fade-in" key={currentPage}>
+        {/* Viewport Content Area with bottom clearance above mobile bottom navigation */}
+        <main
+          className="flex-1 min-w-0 px-3.5 pt-4 pb-24 md:p-6 lg:p-8 md:pb-10 overflow-x-hidden animate-fade-in"
+          key={currentPage}
+        >
           {currentPage === 'dashboard' && (
             <DashboardPage
               progress={progress}
@@ -544,6 +727,20 @@ export default function App() {
               kanjiList={KANJI_DATA}
               grammarList={GRAMMAR_DATA}
               lessonsList={LESSONS_DATA}
+            />
+          )}
+
+          {(currentPage === 'belajar' || currentPage === 'praktik') && (
+            <MenuHubPage
+              mode={currentPage}
+              onNavigate={navigateToPage}
+              progress={progress}
+              totalCounts={{
+                kanji: KANJI_DATA.length,
+                vocab: VOCABULARY_DATA.length,
+                grammar: GRAMMAR_DATA.length,
+                lessons: LESSONS_DATA.length,
+              }}
             />
           )}
 
@@ -623,6 +820,7 @@ export default function App() {
               kanjiList={KANJI_DATA}
               vocabList={VOCABULARY_DATA}
               grammarList={GRAMMAR_DATA}
+              totalLessonsCount={LESSONS_DATA.length}
             />
           )}
 
@@ -634,10 +832,17 @@ export default function App() {
               user={user}
               isDarkMode={isDarkMode}
               onToggleDarkMode={toggleDarkMode}
+              onNavigateAbout={() => navigateToPage('about')}
             />
           )}
         </main>
       </div>
+
+      {/* Sakura Wind Transition Overlay */}
+      <SakuraWind currentPage={currentPage} />
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      <BottomNavBar currentPage={currentPage} onNavigate={navigateToPage} />
 
       {/* Daily Study Routine Modal */}
       <DailyRoutineModal
@@ -651,7 +856,7 @@ export default function App() {
       />
 
       {/* Draggable Floating AI Sensei Mascot & Chat Panel */}
-      <DraggableFloatingAiButton isSidebarOpenMobile={isMobileSidebarOpen} />
+      <DraggableFloatingAiButton />
     </div>
   );
 }

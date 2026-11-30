@@ -181,16 +181,15 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
         </div>
 
         {/* Tab Selector */}
-        <div className="mt-5 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="w-full sm:w-auto overflow-x-auto pb-1 -mb-1 scrollbar-none">
-            <div className="inline-flex items-center gap-1 p-1 bg-stone-100 rounded-xl min-w-max">
+        <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-stone-100 dark:bg-[#18233C] rounded-xl w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('grid')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'grid'
-                    ? 'bg-white text-[#0F1D38] shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 Tabel Katakana
@@ -198,10 +197,10 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
               <button
                 type="button"
                 onClick={() => setActiveTab('loanwords')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'loanwords'
-                    ? 'bg-white text-[#0F1D38] shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 Kata Serapan (外来語)
@@ -209,10 +208,10 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
               <button
                 type="button"
                 onClick={() => setActiveTab('lookalikes')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'lookalikes'
-                    ? 'bg-white text-[#0F1D38] shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 Huruf Mirip (シ/ツ, ソ/ン)
@@ -220,15 +219,14 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
               <button
                 type="button"
                 onClick={() => setActiveTab('quiz')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'quiz'
-                    ? 'bg-white text-[#0F1D38] shadow-xs'
-                    : 'text-stone-600 hover:text-stone-900'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 Kuis Katakana
               </button>
-            </div>
           </div>
 
           {activeTab === 'grid' && (
@@ -262,8 +260,8 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
                 onClick={() => setSelectedCategory(cat.id as any)}
                 className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all border ${
                   selectedCategory === cat.id
-                    ? 'bg-[#0F1D38] text-white border-[#0F1D38]'
-                    : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+                    ? 'bg-[#0F1D38] dark:bg-[#C8102E] text-white border-[#0F1D38] dark:border-[#C8102E]'
+                    : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
                 }`}
               >
                 {cat.label}
@@ -283,7 +281,7 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
                   <AudioButton text={item.char} size="xs" />
                 </div>
 
-                <div className="my-1 sm:my-2 text-3xl sm:text-4xl font-jp text-stone-900 dark:text-white group-hover:scale-110 group-hover:text-[#0F1D38] transition-transform font-bold">
+                <div className="my-1 sm:my-2 text-3xl sm:text-4xl font-jp text-stone-900 dark:text-white group-hover:scale-110 group-hover:text-[#C8102E] dark:group-hover:text-[#F18BAE] transition-transform font-bold">
                   {item.char}
                 </div>
 
@@ -386,17 +384,17 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
 
       {/* TAB 4: Quiz */}
       {activeTab === 'quiz' && (
-        <div className="max-w-md mx-auto p-6 bg-white rounded-2xl border border-stone-200 shadow-sm text-center space-y-6">
+        <div className="max-w-md mx-auto p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm text-center space-y-6">
           {!quizFinished ? (
             <>
-              <div className="flex items-center justify-between text-xs text-stone-500 font-mono">
+              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 font-mono">
                 <span>Soal {quizQuestionIndex + 1} dari {katakanaQuizList.length}</span>
                 <span>Skor: {quizScore}</span>
               </div>
 
               <div>
-                <div className="text-xs text-stone-500 font-semibold uppercase">Pilihlah Romaji / Arti:</div>
-                <div className="text-6xl font-jp font-bold text-stone-900 my-4">
+                <div className="text-xs text-stone-500 dark:text-stone-400 font-semibold uppercase">Pilihlah Romaji / Arti:</div>
+                <div className="text-6xl font-jp font-bold text-stone-900 dark:text-white my-4">
                   {katakanaQuizList[quizQuestionIndex].char}
                 </div>
                 <AudioButton text={katakanaQuizList[quizQuestionIndex].char} size="sm" />
@@ -432,14 +430,14 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
           ) : (
             <div className="space-y-4 py-4">
               <Sparkles size={48} className="mx-auto text-amber-500" />
-              <h3 className="text-xl font-bold text-stone-900">Kuis Katakana Selesai!</h3>
-              <p className="text-sm text-stone-600">
-                Skor Anda: <strong className="text-[#C8102E] font-mono">{quizScore} / {katakanaQuizList.length}</strong>
+              <h3 className="text-xl font-bold text-stone-900 dark:text-white">Kuis Katakana Selesai!</h3>
+              <p className="text-sm text-stone-600 dark:text-stone-300">
+                Skor Anda: <strong className="text-[#C8102E] dark:text-[#FB7185] font-mono">{quizScore} / {katakanaQuizList.length}</strong>
               </p>
               <button
                 type="button"
                 onClick={resetQuiz}
-                className="flex items-center gap-2 mx-auto px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] rounded-xl hover:bg-[#0A1224]"
+                className="flex items-center gap-2 mx-auto px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] dark:bg-[#C8102E] rounded-xl hover:bg-[#0A1224] dark:hover:bg-[#A00C24]"
               >
                 <RefreshCw size={14} />
                 <span>Ulangi Kuis</span>

@@ -34,6 +34,7 @@ interface SettingsPageProps {
   user?: User | null;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
+  onNavigateAbout?: () => void;
 }
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
@@ -43,6 +44,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   user,
   isDarkMode = false,
   onToggleDarkMode,
+  onNavigateAbout,
 }) => {
   const [localSettings, setLocalSettings] = useState<AppSettings>(settings);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -503,6 +505,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
         </div>
       </form>
+
+      {/* Tentang Kanji Michi section inside Profil / Pengaturan */}
+      {onNavigateAbout && (
+        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
+              <Info size={16} className="text-[#C8102E] shrink-0" />
+              <span>Tentang Kanji Michi (漢字道)</span>
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              Informasi kurikulum bertahap, referensi Minna no Nihongo / Irodori, dan panduan belajar.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onNavigateAbout}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#18233C] hover:bg-stone-200 dark:hover:bg-[#223456] border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-800 dark:text-white transition-colors shrink-0 cursor-pointer"
+          >
+            Buka Halaman Tentang →
+          </button>
+        </div>
+      )}
     </div>
   );
 };

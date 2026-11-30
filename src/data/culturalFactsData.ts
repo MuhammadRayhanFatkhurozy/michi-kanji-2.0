@@ -9,6 +9,7 @@ export interface CulturalFact {
   titleJapanese: string;
   titleRomaji: string;
   titleId: string;
+  shortSummary?: string;
   fact: string;
   detailId: string;
   iconTag: string;
@@ -16,11 +17,23 @@ export interface CulturalFact {
 
 export const CULTURAL_FACTS: CulturalFact[] = [
   {
+    id: 'fact-sakura',
+    category: 'Tradisi Unik',
+    titleJapanese: '桜 (Sakura)',
+    titleRomaji: 'Sakura',
+    titleId: 'Simbol Kekuatan & Keindahan',
+    shortSummary: 'Sakura adalah simbol kekuatan dan keindahan di Jepang.',
+    fact: 'Sakura adalah simbol kekuatan, pembaruan, dan keindahan di Jepang. Mekarnya yang singkat setiap musim semi mencerminkan filosofi menghargai setiap momen kehidupan.',
+    detailId: 'Masyarakat Jepang merayakan mekarnya sakura dengan tradisi Hanami (花見), yaitu berkumpul menikmati keindahan bunga bersama keluarga dan rekan.',
+    iconTag: '🌸'
+  },
+  {
     id: 'fact-1',
     category: 'Budaya & Etika',
     titleJapanese: 'お辞儀 (Ojigi)',
     titleRomaji: 'Ojigi',
     titleId: 'Tiga Sudut Membungkuk Hormat',
+    shortSummary: 'Membungkuk (Ojigi) punya 3 sudut hormat: 15°, 30°, dan 45°.',
     fact: 'Di Jepang, membungkuk (Ojigi) memiliki derajat kemiringan berbeda: 15° (Eshaku) untuk sapaan kasual, 30° (Keirei) untuk rekan kerja dan tamu, serta 45° (Saikeirei) untuk rasa hormat mendalam atau permintaan maaf tulus.',
     detailId: 'Saat membungkuk, punggung tetap lurus dan pandangan mata turun mengikuti kemiringan tubuh, bukan menatap mata lawan bicara.',
     iconTag: '🙇'

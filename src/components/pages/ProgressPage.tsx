@@ -23,6 +23,7 @@ interface ProgressPageProps {
   kanjiList: KanjiItem[];
   vocabList: VocabItem[];
   grammarList: GrammarPoint[];
+  totalLessonsCount?: number;
 }
 
 export const ProgressPage: React.FC<ProgressPageProps> = ({
@@ -30,10 +31,20 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
   kanjiList,
   vocabList,
   grammarList,
+  totalLessonsCount = 16,
 }) => {
   const kanjiPct = Math.min(100, Math.round((progress.masteredKanji.length / kanjiList.length) * 100));
   const vocabPct = Math.min(100, Math.round((progress.masteredVocab.length / vocabList.length) * 100));
   const grammarPct = Math.min(100, Math.round((progress.completedGrammar.length / grammarList.length) * 100));
+
+  const totalUnits = kanjiList.length + vocabList.length + grammarList.length + totalLessonsCount;
+  const completedUnits =
+    progress.masteredKanji.length +
+    progress.masteredVocab.length +
+    progress.completedGrammar.length +
+    progress.completedLessons.length;
+  const overallRoadmapPct =
+    totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -52,6 +63,35 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           Pantau penguasaan materi menuju target JLPT N3 dan kesiapan komunikasi dunia kerja di Jepang berdasarkan data waktu belajar nyata.
         </p>
       </div>
+
+      {/* Roadmap Target Card for Mobile (< 768px) replacing removed mobile drawer footer */}
+      <section
+        aria-label="Roadmap Target JLPT N3"
+        className="md:hidden bg-[#142443] border border-[#243963] rounded-2xl p-4 text-[#F4F1EB] space-y-2.5 shadow-sm"
+      >
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#F4F1EB]">Roadmap Target</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-[#F3D8A1] text-[#17130C] text-[11px] font-semibold font-mono">
+            JLPT N3
+          </span>
+        </div>
+
+        <div className="w-full h-2 rounded-full bg-[#24375E] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-[#D5103B] transition-all duration-500"
+            style={{ width: `${Math.max(overallRoadmapPct, completedUnits > 0 ? 4 : 0)}%` }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs text-[#9AAAC5]">
+          <span>
+            {completedUnits} materi dikuasai · Level {progress.userLevel}
+          </span>
+          <span className="font-mono font-semibold text-[#F4F1EB] tabular-nums">
+            {overallRoadmapPct}%
+          </span>
+        </div>
+      </section>
 
       {/* 3 Progress Bars Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

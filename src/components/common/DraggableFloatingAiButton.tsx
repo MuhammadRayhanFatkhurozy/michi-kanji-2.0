@@ -92,6 +92,11 @@ interface DraggableFloatingAiButtonProps {
 export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps> = ({
   isSidebarOpenMobile = false,
 }) => {
+  const hasSavedPosRef = useRef<boolean>(
+    typeof window !== 'undefined' && Boolean(localStorage.getItem(STORAGE_KEY_MASCOT_POS))
+  );
+  const preferredSideRef = useRef<'left' | 'right'>('right');
+
   // Positioning state: x, y in pixels
   const [position, setPosition] = useState<{ x: number; y: number }>(() => {
     if (typeof window !== 'undefined') {
@@ -100,13 +105,20 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         if (saved) {
           const parsed = JSON.parse(saved);
           if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
-            return parsed;
+            if (parsed.side === 'left' || parsed.side === 'right') {
+              preferredSideRef.current = parsed.side;
+            }
+            return { x: parsed.x, y: parsed.y };
           }
         }
       } catch {}
-      // Default to bottom-right corner with safe margin
-      const defaultX = Math.max(20, window.innerWidth - 100);
-      const defaultY = Math.max(100, window.innerHeight - 180);
+      // Default to bottom-right corner with safe clearance above bottom navigation
+      const isMobile = window.innerWidth < 768;
+      const marginBottom = isMobile ? 76 : 24;
+      const mascotW = isMobile ? 52 : 76;
+      const mascotH = isMobile ? 58 : 92;
+      const defaultX = Math.max(20, window.innerWidth - mascotW - 14);
+      const defaultY = Math.max(100, window.innerHeight - mascotH - marginBottom);
       return { x: defaultX, y: defaultY };
     }
     return { x: 300, y: 500 };
@@ -134,13 +146,19 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
   const chatPanelRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const activeRequestAbortRef = useRef<AbortController | null>(null);
+  const abortReasonRef = useRef<'timeout' | 'reset' | 'unmount' | null>(null);
 
   // Dimensions
-  const MASCOT_WIDTH = 76;
-  const MASCOT_HEIGHT = 92;
-  const MARGIN_X = 16;
+  const getMascotSize = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? { width: 52, height: 58 }
+      : { width: 76, height: 92 };
+  const MASCOT_WIDTH = getMascotSize().width;
+  const MASCOT_HEIGHT = getMascotSize().height;
+  const MARGIN_X = 14;
   const MARGIN_TOP = 72; // Below sticky header
-  const MARGIN_BOTTOM = 24;
+  const getMarginBottom = () =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 76 : 24;
 
   // Compute safe horizontal bounds so the mascot never overlaps the desktop sidebar
   const getSafeHorizontalBounds = useCallback(() => {
@@ -148,9 +166,10 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       return { minX: MARGIN_X, maxX: 300 };
     }
     const winW = window.innerWidth;
+    const widthNow = winW < 768 ? 52 : 76;
     let minX = MARGIN_X;
 
-    if (winW >= 1024) {
+    if (winW >= 768) {
       const desktopSidebar = document.querySelector('[data-kanji-sidebar="desktop"]');
       if (desktopSidebar) {
         const rect = desktopSidebar.getBoundingClientRect();
@@ -162,22 +181,25 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       }
     }
 
-    const maxX = Math.max(minX, winW - MASCOT_WIDTH - MARGIN_X);
+    const maxX = Math.max(minX, winW - widthNow - MARGIN_X);
     return { minX, maxX };
   }, []);
 
-  // Clamp and optionally snap position to safe viewport edges (outside sidebar)
+  // Clamp and optionally snap position to safe viewport edges (outside sidebar & bottom nav)
   const snapToEdge = useCallback(
     (currX: number, currY: number): { x: number; y: number } => {
       if (typeof window === 'undefined') return { x: currX, y: currY };
       const winH = window.innerHeight;
+      const { width: wNow, height: hNow } = getMascotSize();
       const { minX, maxX } = getSafeHorizontalBounds();
       const minY = MARGIN_TOP;
-      const maxY = Math.max(minY, winH - MASCOT_HEIGHT - MARGIN_BOTTOM);
+      const maxY = Math.max(minY, winH - hNow - getMarginBottom());
 
       const clampedY = Math.min(Math.max(currY, minY), maxY);
       const midpoint = (minX + maxX) / 2;
-      const snapX = currX + MASCOT_WIDTH / 2 < midpoint ? minX : maxX;
+      const snapLeft = currX + wNow / 2 < midpoint;
+      preferredSideRef.current = snapLeft ? 'left' : 'right';
+      const snapX = snapLeft ? minX : maxX;
 
       return { x: snapX, y: clampedY };
     },
@@ -186,24 +208,34 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
 
   // Clamp mascot position on mount & window resize so it stays outside sidebar across desktop/mobile switches
   useEffect(() => {
-    setPosition((prev) => {
-      const clamped = snapToEdge(prev.x, prev.y);
-      latestPosRef.current = clamped;
-      return clamped;
-    });
-    const handleResize = () => {
+    const alignForViewport = () => {
+      const winH = window.innerHeight;
+      const { height: hNow } = getMascotSize();
+      const { minX, maxX } = getSafeHorizontalBounds();
+      const maxY = Math.max(MARGIN_TOP, winH - hNow - getMarginBottom());
+
       setPosition((prev) => {
-        const clamped = snapToEdge(prev.x, prev.y);
-        latestPosRef.current = clamped;
-        return clamped;
+        if (!hasSavedPosRef.current) {
+          const defaultAligned = { x: maxX, y: maxY };
+          latestPosRef.current = defaultAligned;
+          return defaultAligned;
+        }
+        const alignedX = preferredSideRef.current === 'left' ? minX : maxX;
+        const clampedY = Math.min(Math.max(prev.y, MARGIN_TOP), maxY);
+        const nextPos = { x: alignedX, y: clampedY };
+        latestPosRef.current = nextPos;
+        return nextPos;
       });
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [snapToEdge]);
+
+    alignForViewport();
+    window.addEventListener('resize', alignForViewport);
+    return () => window.removeEventListener('resize', alignForViewport);
+  }, [getSafeHorizontalBounds]);
 
   useEffect(() => {
     return () => {
+      abortReasonRef.current = 'unmount';
       activeRequestAbortRef.current?.abort();
       audioService.stop();
     };
@@ -282,7 +314,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       const winH = window.innerHeight;
       const { minX, maxX } = getSafeHorizontalBounds();
       const minY = MARGIN_TOP;
-      const maxY = Math.max(minY, winH - MASCOT_HEIGHT - MARGIN_BOTTOM);
+      const maxY = Math.max(minY, winH - MASCOT_HEIGHT - getMarginBottom());
 
       const newX = Math.min(Math.max(dragStartRef.current.posX + dx, minX), maxX);
       const newY = Math.min(Math.max(dragStartRef.current.posY + dy, minY), maxY);
@@ -305,11 +337,15 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       setIsChatOpen((prev) => !prev);
     } else {
       // It was a drag: Snap to nearest edge smoothly and preserve position
+      hasSavedPosRef.current = true;
       const snapped = snapToEdge(latestPosRef.current.x, latestPosRef.current.y);
       latestPosRef.current = snapped;
       setPosition(snapped);
       try {
-        localStorage.setItem(STORAGE_KEY_MASCOT_POS, JSON.stringify(snapped));
+        localStorage.setItem(
+          STORAGE_KEY_MASCOT_POS,
+          JSON.stringify({ ...snapped, side: preferredSideRef.current })
+        );
       } catch {}
     }
   };
@@ -352,8 +388,12 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
     setIsLoadingReply(true);
 
     const controller = new AbortController();
+    abortReasonRef.current = null;
     activeRequestAbortRef.current = controller;
-    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    const timeoutId = setTimeout(() => {
+      abortReasonRef.current = 'timeout';
+      controller.abort();
+    }, 45000);
     const streamMsgId = `model-${Date.now()}`;
     let hasCreatedStreamBubble = false;
 
@@ -406,116 +446,126 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         let streamedText = '';
         let finalReceived = false;
 
+        const processSseBlock = (rawEvent: string) => {
+          const dataLines = rawEvent
+            .split(/\r?\n/)
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.slice(5).trimStart());
+          if (dataLines.length === 0) return;
+
+          let parsed: any = null;
+          try {
+            parsed = JSON.parse(dataLines.join('\n'));
+          } catch {
+            return;
+          }
+
+          if (parsed.type === 'chunk' && typeof parsed.delta === 'string') {
+            streamedText += parsed.delta;
+            if (!hasCreatedStreamBubble) {
+              hasCreatedStreamBubble = true;
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: streamMsgId,
+                  role: 'model',
+                  text: streamedText,
+                  timestamp: new Date().toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                  isStreaming: true,
+                },
+              ]);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) => (m.id === streamMsgId ? { ...m, text: streamedText } : m))
+              );
+            }
+          } else if (parsed.type === 'done') {
+            finalReceived = true;
+            const finalText =
+              typeof parsed.reply === 'string' && parsed.reply.trim()
+                ? parsed.reply.trim()
+                : cleanDisplaySymbols(streamedText);
+
+            if (!hasCreatedStreamBubble) {
+              hasCreatedStreamBubble = true;
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: streamMsgId,
+                  role: 'model',
+                  text: finalText,
+                  timestamp: new Date().toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                },
+              ]);
+            } else {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === streamMsgId ? { ...m, text: finalText, isStreaming: false } : m
+                )
+              );
+            }
+          } else if (parsed.type === 'error') {
+            finalReceived = true;
+            const errMessage =
+              typeof parsed.error === 'string' && parsed.error.trim()
+                ? parsed.error
+                : 'Layanan AI Sensei mengalami gangguan sementara. Silakan coba kirim ulang.';
+
+            if (hasCreatedStreamBubble) {
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === streamMsgId
+                    ? {
+                        ...m,
+                        text: errMessage,
+                        isError: true,
+                        isStreaming: false,
+                        retryPrompt: textToSend,
+                      }
+                    : m
+                )
+              );
+            } else {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: `error-${Date.now()}`,
+                  role: 'model',
+                  text: errMessage,
+                  timestamp: new Date().toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                  isError: true,
+                  retryPrompt: textToSend,
+                },
+              ]);
+            }
+          }
+        };
+
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
 
-          const events = buffer.split('\n\n');
+          const events = buffer.split(/\r?\n\r?\n/);
           buffer = events.pop() || '';
-
           for (const rawEvent of events) {
-            const dataLines = rawEvent
-              .split('\n')
-              .filter((line) => line.startsWith('data:'))
-              .map((line) => line.slice(5).trimStart());
-            if (dataLines.length === 0) continue;
+            processSseBlock(rawEvent);
+          }
+        }
 
-            let parsed: any = null;
-            try {
-              parsed = JSON.parse(dataLines.join('\n'));
-            } catch {
-              continue;
-            }
-
-            if (parsed.type === 'chunk' && typeof parsed.delta === 'string') {
-              streamedText += parsed.delta;
-              if (!hasCreatedStreamBubble) {
-                hasCreatedStreamBubble = true;
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    id: streamMsgId,
-                    role: 'model',
-                    text: streamedText,
-                    timestamp: new Date().toLocaleTimeString('id-ID', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                    isStreaming: true,
-                  },
-                ]);
-              } else {
-                setMessages((prev) =>
-                  prev.map((m) => (m.id === streamMsgId ? { ...m, text: streamedText } : m))
-                );
-              }
-            } else if (parsed.type === 'done') {
-              finalReceived = true;
-              const finalText =
-                typeof parsed.reply === 'string' && parsed.reply.trim()
-                  ? parsed.reply.trim()
-                  : cleanDisplaySymbols(streamedText);
-
-              if (!hasCreatedStreamBubble) {
-                hasCreatedStreamBubble = true;
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    id: streamMsgId,
-                    role: 'model',
-                    text: finalText,
-                    timestamp: new Date().toLocaleTimeString('id-ID', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                  },
-                ]);
-              } else {
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === streamMsgId ? { ...m, text: finalText, isStreaming: false } : m
-                  )
-                );
-              }
-            } else if (parsed.type === 'error') {
-              finalReceived = true;
-              const errMessage =
-                typeof parsed.error === 'string' && parsed.error.trim()
-                  ? parsed.error
-                  : 'Layanan AI Sensei mengalami gangguan sementara. Silakan coba kirim ulang.';
-
-              if (hasCreatedStreamBubble) {
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === streamMsgId
-                      ? {
-                          ...m,
-                          text: errMessage,
-                          isError: true,
-                          isStreaming: false,
-                          retryPrompt: textToSend,
-                        }
-                      : m
-                  )
-                );
-              } else {
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    id: `error-${Date.now()}`,
-                    role: 'model',
-                    text: errMessage,
-                    timestamp: new Date().toLocaleTimeString('id-ID', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }),
-                    isError: true,
-                    retryPrompt: textToSend,
-                  },
-                ]);
-              }
-            }
+        const remaining = (buffer + decoder.decode()).trim();
+        if (remaining) {
+          for (const rawEvent of remaining.split(/\r?\n\r?\n/)) {
+            processSseBlock(rawEvent);
           }
         }
 
@@ -599,6 +649,11 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       ]);
     } catch (networkOrTimeoutErr: any) {
       clearTimeout(timeoutId);
+
+      if (abortReasonRef.current === 'reset' || abortReasonRef.current === 'unmount') {
+        return;
+      }
+
       const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
 
       if (hasCreatedStreamBubble) {
@@ -622,7 +677,8 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
           },
         ]);
       } else {
-        const isAbort = networkOrTimeoutErr?.name === 'AbortError';
+        const isAbort =
+          networkOrTimeoutErr?.name === 'AbortError' || abortReasonRef.current === 'timeout';
         setMessages((prev) => [
           ...prev,
           {
@@ -639,6 +695,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       }
     } finally {
       activeRequestAbortRef.current = null;
+      abortReasonRef.current = null;
       setIsLoadingReply(false);
     }
   };
@@ -705,10 +762,10 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         }}
         aria-label="Tutor AI Sensei Kanji Michi"
       >
-        {/* Floating Speech Bubble Tooltip when idle */}
+        {/* Floating Speech Bubble Tooltip when idle (desktop only to keep mobile cards unobstructed) */}
         {showTooltip && !isChatOpen && !isDragging && (
           <div
-            className={`absolute -top-8 px-2.5 py-1 bg-[#0F1D38] dark:bg-white text-white dark:text-[#0F1D38] text-[11px] font-bold rounded-full shadow-lg whitespace-nowrap pointer-events-none border border-stone-200/20 ${
+            className={`hidden lg:block absolute -top-8 px-2.5 py-1 bg-[#0F1D38] dark:bg-white text-white dark:text-[#0F1D38] text-[11px] font-bold rounded-full shadow-lg whitespace-nowrap pointer-events-none border border-stone-200/20 ${
               isRightSided ? 'right-0' : 'left-0'
             }`}
           >
@@ -726,18 +783,18 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
           {/* Subtle natural glow following character without box */}
           <div className="absolute inset-0 -m-1 rounded-full bg-[#C8102E]/20 dark:bg-[#C8102E]/30 blur-md opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
-          {/* Mascot GIF - Slightly smaller on mobile so it stays unobtrusive */}
+          {/* Mascot GIF - Compact on mobile so it stays clear of cards and bottom nav */}
           <img
             src={mascotGif}
             alt="AI Sensei Mascot"
-            className="w-14 h-16 sm:w-20 sm:h-24 object-contain pointer-events-none select-none"
+            className="w-12 h-14 md:w-20 md:h-24 object-contain pointer-events-none select-none"
             draggable={false}
           />
 
           {/* Subtle online indicator dot attached naturally near mascot shoulder */}
-          <div className="absolute top-1 right-1 flex h-3 w-3 sm:h-3.5 sm:w-3.5 pointer-events-none">
+          <div className="absolute top-1 right-1 flex h-3 w-3 md:h-3.5 md:w-3.5 pointer-events-none">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 sm:h-3.5 sm:w-3.5 bg-emerald-500 border-2 border-white dark:border-[#090D16] shadow-xs" />
+            <span className="relative inline-flex rounded-full h-3 w-3 md:h-3.5 md:w-3.5 bg-emerald-500 border-2 border-white dark:border-[#090D16] shadow-xs" />
           </div>
         </div>
       </div>
@@ -747,7 +804,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         <div
           aria-hidden="true"
           onClick={() => setIsChatOpen(false)}
-          className="fixed inset-0 z-[70] bg-black/35 backdrop-blur-[1px] sm:hidden"
+          className="fixed inset-0 z-[70] bg-black/35 backdrop-blur-[1px] md:hidden"
         />
       )}
 
@@ -757,12 +814,12 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
           ref={chatPanelRef}
           style={{
             zIndex: 75,
-            ...(!isRightSided && typeof window !== 'undefined' && window.innerWidth >= 1024
+            ...(!isRightSided && typeof window !== 'undefined' && window.innerWidth >= 768
               ? { left: `${safeBounds.minX}px` }
               : {}),
           }}
-          className={`fixed inset-x-3 bottom-3 sm:bottom-6 sm:inset-x-auto w-auto sm:w-[420px] max-w-[calc(100vw-24px)] h-[min(560px,calc(100dvh-76px))] sm:h-[min(540px,82dvh)] bg-white dark:bg-[#131B2E] rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-700/90 flex flex-col overflow-hidden animate-scale-up duration-200 ${
-            isRightSided ? 'sm:right-6' : 'sm:left-6'
+          className={`fixed inset-x-3 bottom-[80px] md:bottom-6 md:inset-x-auto w-auto md:w-[420px] max-w-[calc(100vw-24px)] h-[min(520px,calc(100dvh-156px))] md:h-[min(540px,82dvh)] bg-white dark:bg-[#131B2E] rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-700/90 flex flex-col overflow-hidden animate-scale-up duration-200 ${
+            isRightSided ? 'md:right-6' : 'md:left-6'
           }`}
         >
           {/* Panel Header */}
@@ -792,6 +849,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
               <button
                 type="button"
                 onClick={() => {
+                  abortReasonRef.current = 'reset';
                   activeRequestAbortRef.current?.abort();
                   activeRequestAbortRef.current = null;
                   audioService.stop();
@@ -799,7 +857,8 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
                   setIsLoadingReply(false);
                   setMessages([INITIAL_WELCOME_MSG]);
                 }}
-                className="p-1.5 text-stone-300 hover:text-white hover:bg-white/15 rounded-lg transition-colors"
+                className="min-w-[38px] min-h-[38px] flex items-center justify-center text-stone-300 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
+                aria-label="Bersihkan riwayat chat"
                 title="Bersihkan riwayat chat"
               >
                 <RotateCcw size={16} />
@@ -807,7 +866,8 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
               <button
                 type="button"
                 onClick={() => setIsChatOpen(false)}
-                className="p-1.5 text-stone-300 hover:text-white hover:bg-white/15 rounded-lg transition-colors"
+                className="min-w-[38px] min-h-[38px] flex items-center justify-center text-stone-300 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
+                aria-label="Tutup panel chat"
                 title="Tutup panel chat"
               >
                 <X size={18} />

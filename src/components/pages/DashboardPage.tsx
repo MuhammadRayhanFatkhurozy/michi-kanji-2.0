@@ -1,28 +1,28 @@
 /**
- * Dashboard & Learning Hub
- * Displays streak, study time, JLPT level, vocabulary/kanji/grammar mastery,
- * weekly activity charts, daily goals, and recommended next lesson.
+ * Kanji Michi — Premium Japanese Learning Dashboard
+ * Closely follows the dark-navy visual reference with live progress tracking,
+ * dynamic daily study goals, actual JLPT mastery roadmap, and dynamic Japanese Corner.
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { UserProgress, PageId, VocabItem, KanjiItem, GrammarPoint, LessonItem } from '../../types';
 import { CULTURAL_FACTS } from '../../data/culturalFactsData';
+import { AudioButton } from '../common/AudioButton';
+import { ModalPortal } from '../common/ModalPortal';
 import {
   Flame,
   Clock,
-  BookA,
   BookOpen,
-  Library,
   Target,
   ArrowRight,
-  Sparkles,
-  TrendingUp,
-  CheckCircle2,
-  Calendar,
-  Compass,
+  Play,
+  Star,
+  Lightbulb,
+  X,
   RefreshCw,
 } from 'lucide-react';
-import logoImg from '../../assets/logo.png';
+import heroFujiImg from '../../assets/images/hero_fuji_pagoda_sakura_1796012226073.jpg';
+import mascotGif from '../../assets/ai_sensei_mascot.gif';
 
 interface DashboardPageProps {
   progress: UserProgress;
@@ -34,6 +34,93 @@ interface DashboardPageProps {
   lessonsList: LessonItem[];
 }
 
+const SakuraFlowerIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M16 3.5C17.8 3.5 19.3 6.2 18.6 9.1C18.1 11.1 17 12.6 16 13.5C15 12.6 13.9 11.1 13.4 9.1C12.7 6.2 14.2 3.5 16 3.5Z"
+      fill="#F18BAE"
+    />
+    <path
+      d="M27.8 11.9C28.4 13.6 26.2 15.9 23.3 16.2C21.3 16.4 19.5 15.8 18.4 15.1C19 13.9 20.1 12.4 21.8 11.3C24.3 9.7 27.2 10.2 27.8 11.9Z"
+      fill="#EC6E9B"
+    />
+    <path
+      d="M23.4 26.2C21.9 27.3 19.1 25.9 17.9 23.2C17.1 21.4 17.1 19.5 17.5 18.2C18.8 18.4 20.6 18.9 22.1 20.2C24.4 22.1 24.9 25.1 23.4 26.2Z"
+      fill="#F18BAE"
+    />
+    <path
+      d="M8.6 26.2C7.1 25.1 7.6 22.1 9.9 20.2C11.4 18.9 13.2 18.4 14.5 18.2C14.9 19.5 14.9 21.4 14.1 23.2C12.9 25.9 10.1 27.3 8.6 26.2Z"
+      fill="#EC6E9B"
+    />
+    <path
+      d="M4.2 11.9C4.8 10.2 7.7 9.7 10.2 11.3C11.9 12.4 13 13.9 13.6 15.1C12.5 15.8 10.7 16.4 8.7 16.2C5.8 15.9 3.6 13.6 4.2 11.9Z"
+      fill="#F18BAE"
+    />
+    <circle cx="16" cy="15.8" r="2.1" fill="#F3D8A1" />
+  </svg>
+);
+
+const MiniPetalSvg: React.FC<{ className?: string }> = ({ className = 'w-3 h-3' }) => (
+  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M8 1C11 3.5 13 7 11.5 11.5C10.5 14 8.8 15 8 15C7.2 15 5.5 14 4.5 11.5C3 7 5 3.5 8 1Z"
+      fill="#F18BAE"
+    />
+  </svg>
+);
+
+const ToriiGateIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M3 6.5C7 8 17 8 21 6.5"
+      stroke="#D5103B"
+      strokeWidth="2.3"
+      strokeLinecap="round"
+    />
+    <path d="M5 10.5H19" stroke="#D5103B" strokeWidth="1.9" strokeLinecap="round" />
+    <path d="M7.5 7.5V20" stroke="#D5103B" strokeWidth="2" strokeLinecap="round" />
+    <path d="M16.5 7.5V20" stroke="#D5103B" strokeWidth="2" strokeLinecap="round" />
+    <path d="M12 7.5V10.5" stroke="#D5103B" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+const OverviewBarsIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <rect x="4" y="13" width="4" height="7" rx="1.2" fill="#D5103B" />
+    <rect x="10" y="6" width="4" height="14" rx="1.2" fill="#F18BAE" />
+    <rect x="16" y="10" width="4" height="10" rx="1.2" fill="#E34F73" />
+  </svg>
+);
+
+const FujiSilhouetteSvg: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 360 150"
+    fill="none"
+    preserveAspectRatio="xMidYMax slice"
+    className={className}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="fujiBodyGrad" x1="180" y1="18" x2="180" y2="150" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#3B568E" stopOpacity="0.48" />
+        <stop offset="100%" stopColor="#142443" stopOpacity="0.06" />
+      </linearGradient>
+      <linearGradient id="fujiSnowGrad" x1="180" y1="18" x2="180" y2="68" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#D7E4FA" stopOpacity="0.42" />
+        <stop offset="100%" stopColor="#6D88C0" stopOpacity="0.08" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M15 150C78 134 128 84 156 26C161 19 199 19 204 26C232 84 282 134 345 150H15Z"
+      fill="url(#fujiBodyGrad)"
+    />
+    <path
+      d="M156 26C161 19 199 19 204 26C213 42 221 55 231 67C220 62 212 69 203 61C195 54 188 67 179 62C170 57 161 69 152 62C145 56 138 63 130 67C139 55 148 42 156 26Z"
+      fill="url(#fujiSnowGrad)"
+    />
+  </svg>
+);
+
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   progress,
   onNavigate,
@@ -43,537 +130,590 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   grammarList,
   lessonsList,
 }) => {
-  const vocabMasteredCount = progress.masteredVocab.length;
-  const kanjiMasteredCount = progress.masteredKanji.length;
-  const grammarCompletedCount = progress.completedGrammar.length;
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [factIndex, setFactIndex] = useState<number>(0);
+  const [isFactModalOpen, setIsFactModalOpen] = useState<boolean>(false);
 
-  const vocabGoal = progress.dailyGoal.vocabTarget || 10;
-  const vocabToday = progress.dailyTodayStats.vocabLearned || 0;
-  const vocabPercent = Math.min(100, Math.round((vocabToday / vocabGoal) * 100));
-
-  const minutesGoal = progress.dailyGoal.studyMinutesTarget || 30;
-  const minutesToday = progress.dailyTodayStats.minutesSpent || 0;
-  const minutesPercent = Math.min(100, Math.round((minutesToday / minutesGoal) * 100));
-
-  // Detect live changes to trigger subtle feedback animations
-  const prevProgressRef = useRef(progress);
-  const [recentlyUpdated, setRecentlyUpdated] = useState<{
-    streak?: boolean;
-    minutes?: boolean;
-    kanji?: boolean;
-    vocab?: boolean;
-    dailyVocab?: boolean;
-    dailyMinutes?: boolean;
-  }>({});
-
-  useEffect(() => {
-    const prev = prevProgressRef.current;
-    const changed: {
-      streak?: boolean;
-      minutes?: boolean;
-      kanji?: boolean;
-      vocab?: boolean;
-      dailyVocab?: boolean;
-      dailyMinutes?: boolean;
-    } = {};
-
-    if (progress.streakDays !== prev.streakDays) changed.streak = true;
-    if (progress.totalStudyMinutes !== prev.totalStudyMinutes) changed.minutes = true;
-    if (progress.masteredKanji.length !== prev.masteredKanji.length) changed.kanji = true;
-    if (progress.masteredVocab.length !== prev.masteredVocab.length) changed.vocab = true;
-    if (progress.dailyTodayStats.vocabLearned !== prev.dailyTodayStats.vocabLearned) changed.dailyVocab = true;
-    if (progress.dailyTodayStats.minutesSpent !== prev.dailyTodayStats.minutesSpent) changed.dailyMinutes = true;
-
-    if (Object.keys(changed).length > 0) {
-      setRecentlyUpdated(changed);
-      const timer = setTimeout(() => {
-        setRecentlyUpdated({});
-      }, 1200);
-      prevProgressRef.current = progress;
-      return () => clearTimeout(timer);
-    }
-  }, [progress]);
-
-  // Next recommended lesson
-  const recommendedLesson =
-    lessonsList.find((l) => !progress.completedLessons.includes(l.id)) || lessonsList[0];
-
-  // Weekly study data for chart
-  const weeklyDays = [
-    { day: 'Sen', mins: 25, active: true },
-    { day: 'Sel', mins: 30, active: true },
-    { day: 'Rab', mins: 40, active: true },
-    { day: 'Kam', mins: 20, active: true },
-    { day: 'Jum', mins: 35, active: true },
-    { day: 'Sab', mins: 15, active: true },
-    { day: 'Min*', mins: minutesToday, isToday: true },
-  ];
-
-  const maxMins = 50;
-
-  const [factIndex, setFactIndex] = useState(() => {
-    const dayOfYear = Math.floor(Date.now() / 86400000);
-    return dayOfYear % CULTURAL_FACTS.length;
-  });
   const currentFact = CULTURAL_FACTS[factIndex] || CULTURAL_FACTS[0];
 
+  // --- 1. Daily Learning Goals (3 Pillars from real tracked data) ---
+  const vocabGoal = progress.dailyGoal?.vocabTarget || 10;
+  const vocabToday = progress.dailyTodayStats?.vocabLearned || 0;
+  const minutesGoal = progress.dailyGoal?.studyMinutesTarget || 30;
+  const minutesToday = progress.dailyTodayStats?.minutesSpent || 0;
+  const quizzesToday = progress.dailyTodayStats?.quizzesCompleted || 0;
+  const shadowingDone = Boolean(progress.dailyTodayStats?.shadowingDone);
+
+  const dailyStep1Done = vocabToday >= vocabGoal;
+  const dailyStep2Done = minutesToday >= minutesGoal;
+  const dailyStep3Done = shadowingDone || quizzesToday >= 1;
+  const dailyCompletedCount =
+    (dailyStep1Done ? 1 : 0) + (dailyStep2Done ? 1 : 0) + (dailyStep3Done ? 1 : 0);
+
+  // Circular SVG Ring Geometry
+  const ringRadius = 38;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringRatio = dailyCompletedCount / 3;
+  const ringStrokeDashoffset = ringCircumference * (1 - ringRatio);
+
+  // --- 2. Dynamic Next Learning Recommendation from actual mastery ---
+  const n5Kanji = kanjiList.filter((k) => k.level === 'N5');
+  const n4Kanji = kanjiList.filter((k) => k.level === 'N4');
+  const n3Kanji = kanjiList.filter((k) => k.level === 'N3');
+
+  const n5Mastered = n5Kanji.filter((k) => progress.masteredKanji.includes(k.id)).length;
+  const n4Mastered = n4Kanji.filter((k) => progress.masteredKanji.includes(k.id)).length;
+  const n3Mastered = n3Kanji.filter((k) => progress.masteredKanji.includes(k.id)).length;
+
+  const n5Remaining = Math.max(0, n5Kanji.length - n5Mastered);
+  const n4Remaining = Math.max(0, n4Kanji.length - n4Mastered);
+  const n3Remaining = Math.max(0, n3Kanji.length - n3Mastered);
+
+  const nextIncompleteLesson = lessonsList.find(
+    (l) => !progress.completedLessons.includes(l.id)
+  );
+
+  let recommendedTitle = 'Kanji N5';
+  let recommendedSubtitle = 'Pelajari 5 kanji baru hari ini!';
+  let recommendedTarget: PageId = 'kanji';
+
+  if (n5Remaining > 0) {
+    recommendedTitle = 'Kanji N5';
+    recommendedSubtitle = `Pelajari ${Math.min(5, n5Remaining)} kanji baru hari ini!`;
+    recommendedTarget = 'kanji';
+  } else if (n4Remaining > 0) {
+    recommendedTitle = 'Kanji N4';
+    recommendedSubtitle = `Pelajari ${Math.min(5, n4Remaining)} kanji baru hari ini!`;
+    recommendedTarget = 'kanji';
+  } else if (n3Remaining > 0) {
+    recommendedTitle = 'Kanji N3';
+    recommendedSubtitle = `Pelajari ${Math.min(5, n3Remaining)} kanji baru hari ini!`;
+    recommendedTarget = 'kanji';
+  } else if (nextIncompleteLesson) {
+    recommendedTitle = `Pelajaran ${nextIncompleteLesson.lessonNumber}`;
+    recommendedSubtitle = nextIncompleteLesson.title;
+    recommendedTarget = 'lessons';
+  } else {
+    recommendedTitle = 'Simulasi JLPT N3';
+    recommendedSubtitle = 'Uji kesiapan materi N5–N3 hari ini!';
+    recommendedTarget = 'jlpt';
+  }
+
+  // --- 3. Learning Overview Live Metrics ---
+  const kanjiMasteredCount = progress.masteredKanji.length;
+
+  // --- 4. JLPT Roadmap Progress strictly from mastered curriculum materials ---
+  const totalKanji = Math.max(1, kanjiList.length);
+  const totalVocab = Math.max(1, vocabList.length);
+  const totalGrammar = Math.max(1, grammarList.length);
+  const totalLessons = Math.max(1, lessonsList.length);
+
+  const kanjiRatio = progress.masteredKanji.length / totalKanji;
+  const vocabRatio = progress.masteredVocab.length / totalVocab;
+  const grammarRatio = progress.completedGrammar.length / totalGrammar;
+  const lessonsRatio = progress.completedLessons.length / totalLessons;
+
+  const totalMasteredItems =
+    progress.masteredKanji.length +
+    progress.masteredVocab.length +
+    progress.completedGrammar.length +
+    progress.completedLessons.length;
+
+  const weightedRoadmapPct = Math.min(
+    100,
+    Math.round((kanjiRatio * 0.35 + vocabRatio * 0.35 + grammarRatio * 0.15 + lessonsRatio * 0.15) * 100)
+  );
+  const visualRoadmapWidth = totalMasteredItems > 0 ? Math.max(weightedRoadmapPct, 4) : 0;
+
+  // Compute true current JLPT tier from N5/N4 mastery
+  const n5Vocab = vocabList.filter((v) => v.level === 'N5');
+  const n4Vocab = vocabList.filter((v) => v.level === 'N4');
+  const n5VocabMastered = n5Vocab.filter((v) => progress.masteredVocab.includes(v.id)).length;
+  const n4VocabMastered = n4Vocab.filter((v) => progress.masteredVocab.includes(v.id)).length;
+
+  const n5MasteryRatio =
+    ((n5Mastered / Math.max(1, n5Kanji.length)) +
+      (n5VocabMastered / Math.max(1, n5Vocab.length))) /
+    2;
+  const n4MasteryRatio =
+    ((n4Mastered / Math.max(1, n4Kanji.length)) +
+      (n4VocabMastered / Math.max(1, n4Vocab.length))) /
+    2;
+
+  const computedCurrentLevel =
+    n5MasteryRatio >= 0.7 && n4MasteryRatio >= 0.7
+      ? 'N3'
+      : n5MasteryRatio >= 0.7
+      ? 'N4'
+      : progress.userLevel || 'N5';
+
+  const handleNextFact = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setFactIndex((prev) => (prev + 1) % CULTURAL_FACTS.length);
+  };
+
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#0F1D38] via-[#142344] to-[#0A1224] text-white p-4 sm:p-8 shadow-sm">
-        <div className="relative z-10 max-w-2xl space-y-3 sm:space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#C8102E] text-white uppercase tracking-wider">
-              Kanji Michi · 漢字道
-            </span>
-            <span className="text-xs text-stone-300">
-              Target Level: <strong className="text-amber-300">JLPT {progress.userLevel}</strong>
-            </span>
+    <div className="space-y-4 sm:space-y-6 text-[#F4F1EB]">
+      {/* 1. WELCOME HERO BANNER */}
+      <section
+        aria-label="Sambutan Kanji Michi"
+        className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#0D1C38] border border-white/10 min-h-[164px] sm:min-h-[205px] lg:min-h-[224px] flex items-center shadow-[0_14px_34px_-12px_rgba(3,8,22,0.75)]"
+      >
+        {/* Fuji + Pagoda + Sakura Illustration Backdrop */}
+        {!heroImgFailed ? (
+          <img
+            src={heroFujiImg}
+            alt="Pemandangan Gunung Fuji, pagoda, dan bunga sakura di Kanji Michi"
+            referrerPolicy="no-referrer"
+            onError={() => setHeroImgFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#0B1730] via-[#172B52] to-[#271F3F]"
+          />
+        )}
+
+        {/* Measured Navy Gradient Scrim for 7:1+ text contrast */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#081329]/95 via-[#0B1936]/75 to-[#0B1936]/10"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#081329]/55 to-transparent"
+        />
+
+        {/* Subtle Drifting Sakura Petals */}
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="animate-sakura-drift absolute top-5 right-[38%] opacity-80">
+            <MiniPetalSvg className="w-3 h-3" />
+          </div>
+          <div
+            className="animate-sakura-drift absolute top-14 right-[26%] opacity-70"
+            style={{ animationDelay: '1.6s' }}
+          >
+            <MiniPetalSvg className="w-2.5 h-2.5 rotate-45" />
+          </div>
+          <div
+            className="animate-sakura-drift absolute bottom-8 right-[42%] opacity-75"
+            style={{ animationDelay: '2.8s' }}
+          >
+            <MiniPetalSvg className="w-3 h-3 -rotate-12" />
+          </div>
+        </div>
+
+        {/* Hero Copy */}
+        <div className="relative z-10 w-full px-5 py-5 sm:px-8 sm:py-7 flex flex-col justify-between min-h-[164px] sm:min-h-[205px] lg:min-h-[224px]">
+          <div className="max-w-[66%] sm:max-w-md space-y-2.5">
+            <h1 className="text-[19px] sm:text-3xl font-semibold tracking-tight text-[#F4F1EB] leading-[1.22] text-balance">
+              Selamat Datang di
+              <br />
+              <span className="font-bold">Kanji Michi!</span>
+            </h1>
+            <p className="text-xs sm:text-[15px] italic text-[#CBD6EA] leading-relaxed max-w-[230px] sm:max-w-sm">
+              &ldquo;Langkah kecil hari ini, menuju kefasihan Jepang.&rdquo;
+            </p>
           </div>
 
-          <h1 className="text-lg sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-            Selamat Datang di Kanji Michi.
-          </h1>
+          <div className="pt-2 flex items-center gap-2">
+            <SakuraFlowerIcon className="w-5 h-5 sm:w-6 sm:h-6 opacity-95" />
+          </div>
+        </div>
+      </section>
 
-          {/* Fakta Unik & Budaya Jepang (日本の豆知識) replacing generic text */}
-          <div className="bg-white/10 backdrop-blur-xs border border-white/20 rounded-xl sm:rounded-2xl p-3 sm:p-5 transition-all text-left space-y-1.5 sm:space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-base sm:text-lg">{currentFact.iconTag}</span>
-                <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wide">
-                  Fakta Unik & Budaya Jepang
-                </span>
-                <span className="text-[10px] bg-white/20 text-stone-200 px-2 py-0.5 rounded-full font-medium">
-                  {currentFact.category}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFactIndex((prev) => (prev + 1) % CULTURAL_FACTS.length)}
-                className="flex items-center gap-1 text-[11px] font-medium text-stone-200 hover:text-white bg-white/15 hover:bg-white/25 active:scale-95 px-2.5 py-1 rounded-lg transition-all shrink-0"
-                title="Ganti ke fakta unik lainnya"
+      {/* DESKTOP BALANCED MIDDLE GRID: Daily Card (Left) + Overview & Roadmap (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+        {/* 2. DAILY LEARNING CARD (Belajar Hari Ini) */}
+        <section
+          aria-labelledby="daily-learning-heading"
+          className="lg:col-span-5 bg-[#142443] border border-[#243963] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)]"
+        >
+          {/* Card Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <SakuraFlowerIcon className="w-5 h-5 shrink-0" />
+              <h2
+                id="daily-learning-heading"
+                className="text-[15px] sm:text-base font-semibold text-[#F4F1EB] truncate"
               >
-                <RefreshCw size={12} />
-                <span>Ganti Fakta</span>
-              </button>
+                Belajar Hari Ini
+              </h2>
             </div>
 
-            <div>
-              <div className="text-sm sm:text-base font-bold text-white flex flex-wrap items-baseline gap-1.5">
-                <span className="font-jp text-amber-200 text-base sm:text-lg">{currentFact.titleJapanese}</span>
-                <span className="text-xs text-stone-300 font-mono">({currentFact.titleRomaji})</span>
-                <span className="text-xs font-semibold text-white">— {currentFact.titleId}</span>
-              </div>
-              <p className="text-xs sm:text-sm text-stone-200 leading-relaxed mt-1">
-                {currentFact.fact}
-              </p>
-              <p className="text-[11px] text-amber-200/90 mt-1 italic leading-normal">
-                💡 {currentFact.detailId}
-              </p>
-            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1E4B45] border border-[#2C685E] text-[#C8EAD8] text-[11px] font-medium shrink-0">
+              <Star size={12} className="text-[#F5C542] fill-[#F5C542]" />
+              <span>Prioritas</span>
+            </span>
           </div>
 
-          <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          {/* Card Body: Progress Circle + Recommendation */}
+          <div className="flex items-center gap-4 sm:gap-5 py-1">
             <button
               type="button"
               onClick={onOpenDailyRoutine}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] active:scale-95 rounded-xl shadow-md transition-all text-center"
+              className="relative w-[92px] h-[92px] sm:w-[100px] sm:h-[100px] shrink-0 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] hover:scale-[1.03] active:scale-[0.98] transition-transform cursor-pointer"
+              title="Buka detail target rutinitas harian"
+              aria-label={`Progres harian ${dailyCompletedCount} dari 3 target selesai. Ketuk untuk membuka rutinitas harian.`}
             >
-              <Sparkles size={16} />
-              <span>Mulai Rutinitas Harian Hari Ini</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('lessons')}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-medium text-stone-200 bg-white/10 hover:bg-white/20 rounded-xl transition-all text-center"
-            >
-              <Compass size={16} />
-              <span>Lanjutkan Kurikulum</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Decorative Official Brand Motif */}
-        <div className="absolute right-0 bottom-0 top-0 w-1/3 opacity-20 pointer-events-none hidden md:flex items-center justify-end pr-8">
-          <img
-            src={logoImg}
-            alt="Kanji Michi Emblem"
-            className="h-48 w-48 rounded-3xl object-cover shadow-xl"
-          />
-        </div>
-      </div>
-
-      {/* 4 Core Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        {/* Streak */}
-        <div
-          onClick={() => onNavigate('progress')}
-          className={`p-3 sm:p-5 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border card-hover-effect flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 cursor-pointer ${
-            recentlyUpdated.streak
-              ? 'border-amber-400 bg-amber-50/40 dark:bg-amber-950/30 animate-progress-pulse animate-glow-crimson'
-              : 'border-stone-200/90 dark:border-stone-800 shadow-xs'
-          }`}
-        >
-          <div
-            className={`p-2 sm:p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 shrink-0 transition-transform duration-300 ${
-              recentlyUpdated.streak ? 'scale-110' : ''
-            }`}
-          >
-            <Flame size={18} className="sm:w-6 sm:h-6 fill-amber-500" />
-          </div>
-          <div className="min-w-0 w-full">
-            <div className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 font-medium truncate">Streak Belajar</div>
-            <div
-              className={`text-base sm:text-2xl font-bold font-mono tabular-nums transition-colors duration-300 ${
-                recentlyUpdated.streak ? 'text-amber-600 dark:text-amber-400 animate-number-flash' : 'text-stone-900 dark:text-white'
-              }`}
-            >
-              {progress.streakDays} <span className="text-[11px] sm:text-xs font-normal text-stone-500 dark:text-stone-400">Hari</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Study Time */}
-        <div
-          onClick={() => onNavigate('progress')}
-          className={`p-3 sm:p-5 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border card-hover-effect flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 cursor-pointer ${
-            recentlyUpdated.minutes
-              ? 'border-blue-400 bg-blue-50/40 dark:bg-blue-950/30 animate-progress-pulse'
-              : 'border-stone-200/90 dark:border-stone-800 shadow-xs'
-          }`}
-        >
-          <div
-            className={`p-2 sm:p-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0 transition-transform duration-300 ${
-              recentlyUpdated.minutes ? 'scale-110' : ''
-            }`}
-          >
-            <Clock size={18} className="sm:w-6 sm:h-6" />
-          </div>
-          <div className="min-w-0 w-full">
-            <div className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 font-medium truncate">Total Waktu</div>
-            <div
-              className={`text-base sm:text-2xl font-bold font-mono tabular-nums transition-colors duration-300 ${
-                recentlyUpdated.minutes ? 'text-blue-600 dark:text-blue-400 animate-number-flash' : 'text-stone-900 dark:text-white'
-              }`}
-            >
-              {progress.totalStudyMinutes}{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-stone-500 dark:text-stone-400">Menit</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Kanji Mastered */}
-        <div
-          onClick={() => onNavigate('kanji')}
-          className={`p-3 sm:p-5 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border card-hover-effect flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 cursor-pointer ${
-            recentlyUpdated.kanji
-              ? 'border-[#C8102E]/60 bg-[#FDF2F4]/60 dark:bg-[#C8102E]/15 animate-progress-pulse animate-glow-crimson'
-              : 'border-stone-200/90 dark:border-stone-800 shadow-xs'
-          }`}
-        >
-          <div
-            className={`p-2 sm:p-3 rounded-xl bg-[#FDF2F4] dark:bg-[#C8102E]/20 text-[#C8102E] dark:text-[#FB7185] shrink-0 transition-transform duration-300 ${
-              recentlyUpdated.kanji ? 'scale-110' : ''
-            }`}
-          >
-            <BookA size={18} className="sm:w-6 sm:h-6" />
-          </div>
-          <div className="min-w-0 w-full">
-            <div className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 font-medium truncate">Kanji Dikuasai</div>
-            <div
-              className={`text-base sm:text-2xl font-bold font-mono tabular-nums transition-colors duration-300 ${
-                recentlyUpdated.kanji ? 'text-[#C8102E] dark:text-[#FB7185] animate-number-flash' : 'text-stone-900 dark:text-white'
-              }`}
-            >
-              {kanjiMasteredCount}{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-stone-500 dark:text-stone-400">/ {kanjiList.length}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Vocab Mastered */}
-        <div
-          onClick={() => onNavigate('vocabulary')}
-          className={`p-3 sm:p-5 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border card-hover-effect flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 cursor-pointer ${
-            recentlyUpdated.vocab
-              ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30 animate-progress-pulse animate-glow-emerald'
-              : 'border-stone-200/90 dark:border-stone-800 shadow-xs'
-          }`}
-        >
-          <div
-            className={`p-2 sm:p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 shrink-0 transition-transform duration-300 ${
-              recentlyUpdated.vocab ? 'scale-110' : ''
-            }`}
-          >
-            <BookOpen size={18} className="sm:w-6 sm:h-6" />
-          </div>
-          <div className="min-w-0 w-full">
-            <div className="text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 font-medium truncate">Kosakata Dikuasai</div>
-            <div
-              className={`text-base sm:text-2xl font-bold font-mono tabular-nums transition-colors duration-300 ${
-                recentlyUpdated.vocab ? 'text-emerald-700 dark:text-emerald-400 animate-number-flash' : 'text-stone-900 dark:text-white'
-              }`}
-            >
-              {vocabMasteredCount}{' '}
-              <span className="text-[11px] sm:text-xs font-normal text-stone-500 dark:text-stone-400">Kata</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Middle Split: Daily Targets & Weekly Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        {/* Daily Goals Card */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
-              <Target size={18} className="text-[#C8102E]" />
-              <span>Target Belajar Hari Ini</span>
-            </h2>
-            <span className="text-xs text-stone-500 dark:text-stone-400 font-mono">
-              {new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })}
-            </span>
-          </div>
-
-          {/* Goal 1: Vocab */}
-          <div
-            className={`space-y-1.5 p-2 rounded-xl transition-all duration-500 ${
-              recentlyUpdated.dailyVocab ? 'bg-rose-50/50 dark:bg-rose-950/30 ring-1 ring-[#C8102E]/30' : ''
-            }`}
-          >
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                <span>Hafalan Kosakata Baru</span>
-                {vocabPercent >= 100 && (
-                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800 animate-check-pop">
-                    Tercapai!
-                  </span>
-                )}
-              </span>
-              <span
-                className={`font-semibold font-mono tabular-nums transition-colors duration-300 ${
-                  recentlyUpdated.dailyVocab ? 'text-[#C8102E]' : 'text-stone-800 dark:text-stone-200'
-                }`}
-              >
-                {vocabToday} / {vocabGoal} kata
-              </span>
-            </div>
-            <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden">
-              <div
-                className={`h-2.5 rounded-full progress-bar-smooth ${
-                  vocabPercent >= 100 ? 'bg-emerald-600' : 'bg-[#C8102E]'
-                }`}
-                style={{ width: `${vocabPercent}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Goal 2: Minutes */}
-          <div
-            className={`space-y-1.5 p-2 rounded-xl transition-all duration-500 ${
-              recentlyUpdated.dailyMinutes ? 'bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-[#0F1D38]/30' : ''
-            }`}
-          >
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                <span>Durasi Belajar & Audio</span>
-                {minutesPercent >= 100 && (
-                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800 animate-check-pop">
-                    Tercapai!
-                  </span>
-                )}
-              </span>
-              <span
-                className={`font-semibold font-mono tabular-nums transition-colors duration-300 ${
-                  recentlyUpdated.dailyMinutes ? 'text-[#0F1D38] dark:text-blue-400' : 'text-stone-800 dark:text-stone-200'
-                }`}
-              >
-                {minutesToday} / {minutesGoal} menit
-              </span>
-            </div>
-            <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden">
-              <div
-                className={`h-2.5 rounded-full progress-bar-smooth ${
-                  minutesPercent >= 100 ? 'bg-emerald-600' : 'bg-[#0F1D38] dark:bg-blue-500'
-                }`}
-                style={{ width: `${minutesPercent}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Goal 3: Shadowing & Quiz */}
-          <div className="pt-2 border-t border-stone-100 dark:border-stone-800 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-stone-700 dark:text-stone-300">
-              <span>Latihan Shadowing</span>
-              {progress.dailyTodayStats.shadowingDone ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 animate-check-pop">
-                  <CheckCircle2 size={14} className="fill-emerald-100 dark:fill-emerald-950" /> Selesai
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 96 96">
+                <circle
+                  cx="48"
+                  cy="48"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#21355C"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#D5103B"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringStrokeDashoffset}
+                  className="transition-all duration-700 ease-out"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <BookOpen size={20} className="text-[#F4F1EB] mb-0.5" strokeWidth={2} />
+                <span className="text-xs font-semibold font-mono tabular-nums text-[#F4F1EB]">
+                  {dailyCompletedCount} / 3
                 </span>
-              ) : (
-                <span className="text-stone-400">Belum</span>
-              )}
-            </div>
-            <div className="flex items-center justify-between text-stone-700 dark:text-stone-300">
-              <span>Kuis Singkat 5 Soal</span>
-              <span className="font-mono text-stone-800 dark:text-stone-200 font-medium">
-                {progress.dailyTodayStats.quizzesCompleted} kuis selesai
-              </span>
+              </div>
+            </button>
+
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="text-xs text-[#9AAAC5]">Lanjutkan belajar:</div>
+              <div className="text-xl sm:text-2xl font-bold text-[#F4F1EB] tracking-tight leading-snug truncate">
+                {recommendedTitle}
+              </div>
+              <p className="text-xs sm:text-[13px] text-[#B7C4DB] leading-relaxed">
+                {recommendedSubtitle}
+              </p>
             </div>
           </div>
 
+          {/* Primary Red CTA Button */}
           <button
             type="button"
-            onClick={onOpenDailyRoutine}
-            className="w-full py-2 text-xs font-semibold text-[#C8102E] dark:text-[#FB7185] hover:text-[#A00C24] bg-[#FDF2F4] dark:bg-[#C8102E]/15 hover:bg-[#FCE7EB] dark:hover:bg-[#C8102E]/25 rounded-xl transition-colors text-center"
+            onClick={() => onNavigate(recommendedTarget)}
+            className="w-full min-h-[44px] py-2.5 px-5 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] active:scale-[0.985] text-[#F4F1EB] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(213,16,59,0.65)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
           >
-            Lanjutkan Target Hari Ini →
+            <Play size={14} className="fill-current" />
+            <span>Lanjutkan Belajar</span>
+            <ArrowRight size={15} />
           </button>
-        </div>
+        </section>
 
-        {/* Weekly Activity Bar Chart */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <div className="flex items-center gap-2">
-                <TrendingUp size={18} className="text-[#0F1D38] dark:text-blue-400" />
-                <h2 className="text-sm font-bold text-stone-900 dark:text-white">
-                  Aktivitas Belajar Mingguan
-                </h2>
-              </div>
-              <span className="text-xs text-stone-400">Konsistensi 7 Hari</span>
+        {/* RIGHT COLUMN ON DESKTOP: Ringkasan Belajar + JLPT Roadmap */}
+        <div className="lg:col-span-7 flex flex-col justify-between gap-4 sm:gap-5">
+          {/* 3. LEARNING OVERVIEW (Ringkasan Belajar) */}
+          <section aria-labelledby="learning-overview-heading" className="space-y-3">
+            <div className="flex items-center gap-2">
+              <OverviewBarsIcon className="w-5 h-5 shrink-0" />
+              <h2
+                id="learning-overview-heading"
+                className="text-[15px] sm:text-base font-semibold text-[#0F1D38] dark:text-[#F4F1EB]"
+              >
+                Ringkasan Belajar
+              </h2>
             </div>
 
-            {/* Custom Tailwind Chart Bar */}
-            <div className="h-36 sm:h-44 flex items-end justify-between gap-1.5 sm:gap-4 pt-4 sm:pt-6 px-1 sm:px-2">
-              {weeklyDays.map((item, idx) => {
-                const heightPercent = Math.min(100, Math.round((item.mins / maxMins) * 100));
-                return (
-                  <div key={idx} className="flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-2 h-full justify-end">
-                    <span className="text-[10px] font-mono font-semibold text-stone-500 dark:text-stone-400 tabular-nums">
-                      {item.mins}m
-                    </span>
-                    <div className="w-full max-w-[36px] bg-stone-100 dark:bg-stone-800 rounded-t-lg h-full flex items-end overflow-hidden">
-                      <div
-                        className={`w-full rounded-t-lg chart-bar-smooth ${
-                          (item as any).isToday ? 'bg-[#C8102E]' : 'bg-[#0F1D38] dark:bg-blue-500 hover:bg-[#C8102E]'
-                        }`}
-                        style={{ height: `${heightPercent}%` }}
-                      />
-                    </div>
-                    <span className={`w-full text-[10px] font-medium text-center truncate ${
-                      (item as any).isToday ? 'text-[#C8102E] dark:text-[#FB7185] font-bold' : 'text-stone-600 dark:text-stone-400'
-                    }`}>
-                      {item.day}
-                    </span>
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+              {/* Card 1: Streak Belajar */}
+              <button
+                type="button"
+                onClick={() => onNavigate('progress')}
+                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+              >
+                <div className="w-8 h-8 rounded-xl bg-amber-500/12 flex items-center justify-center">
+                  <Flame size={19} className="text-[#FF9E2C] fill-[#FF8811]" />
+                </div>
+                <div className="text-[11px] sm:text-xs text-[#9AAAC5] leading-tight whitespace-nowrap">
+                  Streak Belajar
+                </div>
+                <div className="flex items-baseline justify-center gap-1 whitespace-nowrap">
+                  <span className="text-lg sm:text-2xl font-semibold text-[#F4F1EB] tabular-nums">
+                    {progress.streakDays}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-[#9AAAC5]">Hari</span>
+                </div>
+              </button>
+
+              {/* Card 2: Total Waktu */}
+              <button
+                type="button"
+                onClick={() => onNavigate('progress')}
+                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+              >
+                <div className="w-8 h-8 rounded-xl bg-indigo-400/12 flex items-center justify-center">
+                  <Clock size={19} className="text-[#88A2E8]" />
+                </div>
+                <div className="text-[11px] sm:text-xs text-[#9AAAC5] leading-tight whitespace-nowrap">
+                  Total Waktu
+                </div>
+                <div className="flex items-baseline justify-center gap-1 whitespace-nowrap">
+                  <span className="text-lg sm:text-2xl font-semibold text-[#F4F1EB] tabular-nums">
+                    {progress.totalStudyMinutes}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-[#9AAAC5]">Menit</span>
+                </div>
+              </button>
+
+              {/* Card 3: Kanji Dikuasai */}
+              <button
+                type="button"
+                onClick={() => onNavigate('kanji')}
+                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#243A68]/70 border border-white/10 flex items-center justify-center">
+                  <span className="font-kanji text-sm sm:text-base font-bold text-[#F4F1EB] leading-none">
+                    覚
+                  </span>
+                </div>
+                <div className="text-[11px] sm:text-xs text-[#9AAAC5] leading-tight whitespace-nowrap">
+                  Kanji Dikuasai
+                </div>
+                <div className="flex items-baseline justify-center gap-1 whitespace-nowrap">
+                  <span className="text-lg sm:text-2xl font-semibold text-[#F4F1EB] tabular-nums">
+                    {kanjiMasteredCount}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-[#9AAAC5] tabular-nums">
+                    {kanjiMasteredCount >= 200 ? '+' : `/ ${kanjiList.length}`}
+                  </span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          {/* 4. JLPT ROADMAP CARD */}
+          <section aria-labelledby="jlpt-roadmap-heading">
+            <button
+              type="button"
+              onClick={() => onNavigate('progress')}
+              className="w-full relative overflow-hidden bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl p-4 sm:p-5 text-left transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)]"
+            >
+              {/* Subtle Mt. Fuji Decoration */}
+              <FujiSilhouetteSvg className="absolute right-0 bottom-0 w-3/5 sm:w-1/2 h-full pointer-events-none" />
+
+              <div className="relative z-10 space-y-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Target size={19} className="text-[#F18BAE] shrink-0" />
+                    <h2
+                      id="jlpt-roadmap-heading"
+                      className="text-[15px] sm:text-base font-semibold text-[#F4F1EB] truncate"
+                    >
+                      JLPT Roadmap
+                    </h2>
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-4 pt-3 border-t border-stone-100 dark:border-stone-800">
-            *Berdasarkan studi resmi: belajar 20–30 menit konsisten setiap hari jauh lebih efektif untuk penguasaan bahasa Jepang dibandingkan belajar 3 jam sekaligus dalam satu minggu.
-          </p>
+                  <span className="px-3 py-0.5 rounded-full bg-[#F3D8A1] text-[#17130C] text-[11px] font-semibold shrink-0">
+                    Target: N3
+                  </span>
+                </div>
+
+                {/* Progress Bar */}
+                <div className="w-full h-2.5 rounded-full bg-[#24375E] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#D5103B] to-[#EE4B6A] transition-all duration-700"
+                    style={{ width: `${visualRoadmapWidth}%` }}
+                  />
+                </div>
+
+                {/* Bottom Info Row */}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#9AAAC5]">
+                    Level Saat Ini:{' '}
+                    <strong className="text-[#F4F1EB] font-semibold">
+                      {computedCurrentLevel}
+                    </strong>
+                    <span className="hidden sm:inline text-[#7F93B6] ml-1.5 font-mono tabular-nums">
+                      ({weightedRoadmapPct}%)
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-medium text-[#F4F1EB] shrink-0">
+                    <span>Menuju N3</span>
+                    <ArrowRight size={13} />
+                  </span>
+                </div>
+              </div>
+            </button>
+          </section>
         </div>
       </div>
 
-      {/* Bottom Split: Recommended Lesson & Quick Shortcuts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {/* Recommended Next Lesson Card */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-2.5 sm:space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-              Rekomendasi Pelajaran Berikutnya
-            </span>
-            <span className="text-xs text-stone-400 font-mono">
-              {recommendedLesson.track === 'minna' ? 'Minna Shokyu I' : 'Irodori Can-Do'}
-            </span>
-          </div>
-
-          <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-white">
-            {recommendedLesson.title}
-          </h3>
-
-          <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-            {recommendedLesson.descriptionId}
-          </p>
-
-          <div className="p-2.5 sm:p-3 rounded-xl bg-stone-50 dark:bg-[#18233C] text-xs text-stone-700 dark:text-stone-300">
-            <strong className="text-stone-900 dark:text-white">Target Kemampuan (Can-Do):</strong> {recommendedLesson.canDoObjective}
+      {/* 5. JAPANESE CORNER */}
+      <section aria-labelledby="japanese-corner-heading" className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <ToriiGateIcon className="w-5 h-5 shrink-0" />
+            <h2
+              id="japanese-corner-heading"
+              className="text-[15px] sm:text-base font-semibold text-[#0F1D38] dark:text-[#F4F1EB] truncate"
+            >
+              Japanese Corner
+            </h2>
           </div>
 
           <button
             type="button"
-            onClick={() => onNavigate('lessons')}
-            className="flex items-center gap-2 text-xs font-semibold text-[#0F1D38] dark:text-white hover:text-[#C8102E] dark:hover:text-[#FB7185] transition-colors"
+            onClick={handleNextFact}
+            className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-[#9AAAC5] hover:text-stone-900 dark:hover:text-[#F4F1EB] transition-colors py-1 px-2 -mr-2 rounded-lg cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <span>Buka Pelajaran Ini</span>
-            <ArrowRight size={14} />
+            <span>Lihat Lainnya</span>
+            <ArrowRight size={13} />
           </button>
         </div>
 
-        {/* Quick Access Grid */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3">
-          <h3 className="text-sm font-bold text-stone-900 dark:text-white">
-            Akses Cepat Modul Pembelajaran
-          </h3>
+        {/* Featured Cultural Card */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsFactModalOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setIsFactModalOpen(true);
+            }
+          }}
+          className="relative overflow-hidden bg-gradient-to-r from-[#142443] via-[#162749] to-[#1D2448] border border-[#243963] hover:border-[#3B568E] rounded-2xl px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 sm:gap-6 cursor-pointer transition-all shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
+          aria-label="Baca detail Fakta Unik Jepang"
+        >
+          {/* Left Cultural Info */}
+          <div className="relative z-10 flex-1 min-w-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-[#F5C542]/12 flex items-center justify-center shrink-0">
+                <Lightbulb
+                  size={17}
+                  className="text-[#F5C542] drop-shadow-[0_0_8px_rgba(245,197,66,0.5)]"
+                />
+              </div>
+              <h3 className="text-sm sm:text-base font-semibold text-[#F4F1EB] truncate">
+                Fakta Unik Jepang
+              </h3>
+            </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => onNavigate('hiragana')}
-              className="p-2.5 sm:p-3 text-left rounded-xl border border-stone-200 dark:border-stone-700 hover:border-[#C8102E] hover:bg-[#FDF2F4]/30 dark:hover:bg-[#C8102E]/10 card-hover-effect active:scale-98 group"
-            >
-              <div className="text-base sm:text-lg font-bold font-kanji text-[#0F1D38] dark:text-white group-hover:text-[#C8102E] transition-colors">
-                あ Hiragana
-              </div>
-              <div className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                46 aksara + dakuten
-              </div>
-            </button>
+            <p className="text-xs sm:text-sm text-[#D1DCED] leading-relaxed line-clamp-3 sm:line-clamp-2 max-w-2xl">
+              {currentFact.shortSummary || currentFact.fact}
+            </p>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('katakana')}
-              className="p-2.5 sm:p-3 text-left rounded-xl border border-stone-200 dark:border-stone-700 hover:border-[#C8102E] hover:bg-[#FDF2F4]/30 dark:hover:bg-[#C8102E]/10 card-hover-effect active:scale-98 group"
-            >
-              <div className="text-base sm:text-lg font-bold font-kanji text-[#0F1D38] dark:text-white group-hover:text-[#C8102E] transition-colors">
-                ア Katakana
-              </div>
-              <div className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                Kata serapan & merek
-              </div>
-            </button>
+            <div className="hidden sm:flex items-center gap-2 text-[11px] text-[#9AAAC5]">
+              <span className="font-jp text-[#F18BAE] font-medium">{currentFact.titleJapanese}</span>
+              <span aria-hidden="true">·</span>
+              <span>{currentFact.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#F3D8A1]">Ketuk untuk selengkapnya</span>
+            </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('kanji')}
-              className="p-2.5 sm:p-3 text-left rounded-xl border border-stone-200 dark:border-stone-700 hover:border-[#C8102E] hover:bg-[#FDF2F4]/30 dark:hover:bg-[#C8102E]/10 card-hover-effect active:scale-98 group"
+          {/* Right Chibi Female Sensei + Sakura Decorations */}
+          <div className="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-1 rounded-full bg-[#F18BAE]/20 blur-xl pointer-events-none"
+            />
+            <div aria-hidden="true" className="animate-sakura-drift absolute -top-0.5 left-1 pointer-events-none">
+              <MiniPetalSvg className="w-3 h-3 rotate-12" />
+            </div>
+            <div
+              aria-hidden="true"
+              className="animate-sakura-drift absolute bottom-2 -left-2 pointer-events-none"
+              style={{ animationDelay: '1.2s' }}
             >
-              <div className="text-sm sm:text-lg font-bold font-kanji text-[#0F1D38] dark:text-white group-hover:text-[#C8102E] transition-colors">
-                漢 Kanji N5–N3
-              </div>
-              <div className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                {kanjiList.length} kanji (200/level)
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('jlpt')}
-              className="p-2.5 sm:p-3 text-left rounded-xl border border-stone-200 dark:border-stone-700 hover:border-[#C8102E] hover:bg-[#FDF2F4]/30 dark:hover:bg-[#C8102E]/10 card-hover-effect active:scale-98 group"
+              <SakuraFlowerIcon className="w-4 h-4 opacity-90" />
+            </div>
+            <div
+              aria-hidden="true"
+              className="animate-sakura-drift absolute top-2 right-0 pointer-events-none"
+              style={{ animationDelay: '2.1s' }}
             >
-              <div className="text-sm sm:text-lg font-bold text-[#0F1D38] dark:text-white group-hover:text-[#C8102E] transition-colors">
-                Simulasi Ujian
-              </div>
-              <div className="text-[10px] sm:text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                Tes JLPT N5, N4, N3
-              </div>
-            </button>
+              <MiniPetalSvg className="w-2.5 h-2.5 -rotate-45" />
+            </div>
+            <img
+              src={mascotGif}
+              alt="Sensei Kanji Michi"
+              className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] pointer-events-none select-none"
+              draggable={false}
+            />
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* CULTURAL FACT DETAIL MODAL */}
+      {isFactModalOpen && (
+        <ModalPortal>
+          <div
+            className="fixed inset-0 z-[75] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+            onClick={() => setIsFactModalOpen(false)}
+          >
+            <div
+              className="w-full max-w-md bg-[#142443] border border-[#2B4370] text-[#F4F1EB] rounded-2xl p-5 shadow-2xl space-y-4 animate-scale-up"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="text-2xl shrink-0">{currentFact.iconTag}</span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium text-[#F18BAE]">
+                      {currentFact.category}
+                    </div>
+                    <h3 className="text-base font-bold text-[#F4F1EB] truncate">
+                      {currentFact.titleId}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsFactModalOpen(false)}
+                  className="p-1.5 rounded-lg text-[#9AAAC5] hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                  aria-label="Tutup detail fakta"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#101E3A] border border-white/10">
+                <div className="min-w-0">
+                  <div className="font-jp text-sm font-semibold text-[#F3D8A1] truncate">
+                    {currentFact.titleJapanese}
+                  </div>
+                  <div className="text-[11px] font-mono text-[#9AAAC5]">
+                    {currentFact.titleRomaji}
+                  </div>
+                </div>
+                <AudioButton text={currentFact.titleJapanese.split('(')[0].trim()} size="sm" />
+              </div>
+
+              <div className="space-y-2.5 text-xs sm:text-sm text-[#D1DCED] leading-relaxed">
+                <p>{currentFact.fact}</p>
+                <p className="text-xs text-[#F3D8A1]/90 bg-[#101E3A]/80 border border-white/5 rounded-xl p-3">
+                  {currentFact.detailId}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] font-mono text-[#9AAAC5] tabular-nums">
+                  {factIndex + 1} / {CULTURAL_FACTS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleNextFact()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <RefreshCw size={13} />
+                  <span>Fakta Berikutnya</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
     </div>
   );
 };

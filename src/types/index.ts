@@ -246,6 +246,8 @@ export interface UserProgress {
 
 export type PageId =
   | 'dashboard'
+  | 'belajar'
+  | 'praktik'
   | 'hiragana'
   | 'katakana'
   | 'kanji'

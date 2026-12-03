@@ -1,5 +1,11 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
+const MAX_MESSAGE_LENGTH = 1500;
+const MAX_HISTORY_ITEMS = 8;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 15;
+const rateLimitStore = new Map<string, number[]>();
+
 function cleanTextFormatting(text: string): string {
   if (!text) return '';
   return text
@@ -24,16 +30,70 @@ Jawab pertanyaan apa pun secara langsung sesuai kebutuhan pengguna—baik itu te
 Saat membahas kata atau kalimat bahasa Jepang, sertakan tulisan aslinya (Kanji/Kana), cara baca romaji, dan artinya secara mengalir di dalam kalimat atau dalam tanda kutip.`;
 
 type SenseiModel = 'gemini-4-hydrogen' | 'gemini-3.1-flash-lite';
-let hydrogenQuotaCooldownUntil = 0;
+let hydrogenCooldownUntil = 0;
+
+function sanitizeEnvSecret(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
+const PLACEHOLDER_API_KEYS = new Set([
+  'MY_GEMINI_API_KEY',
+  'YOUR_API_KEY',
+  'YOUR_GEMINI_API_KEY',
+  'GEMINI_API_KEY',
+]);
+
+function resolveGeminiApiKey(): string {
+  const cleaned = sanitizeEnvSecret(process.env.GEMINI_API_KEY);
+  if (cleaned && !PLACEHOLDER_API_KEYS.has(cleaned.toUpperCase())) {
+    return cleaned;
+  }
+  return '';
+}
+
+function getClientIp(req: any): string {
+  const xff = req?.headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    return xff.split(',')[0].trim();
+  }
+  if (Array.isArray(xff) && xff.length > 0) {
+    return String(xff[0]).split(',')[0].trim();
+  }
+  return req?.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(clientKey: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  if (rateLimitStore.size > 500) {
+    for (const [k, list] of rateLimitStore.entries()) {
+      const fresh = list.filter((ts) => ts > windowStart);
+      if (fresh.length === 0) rateLimitStore.delete(k);
+      else rateLimitStore.set(k, fresh);
+    }
+  }
+  const existing = (rateLimitStore.get(clientKey) || []).filter((ts) => ts > windowStart);
+  if (existing.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldest = existing[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    rateLimitStore.set(clientKey, existing);
+    return { allowed: false, retryAfterSec };
+  }
+  existing.push(now);
+  rateLimitStore.set(clientKey, existing);
+  return { allowed: true, retryAfterSec: 0 };
+}
 
 function buildGeminiContents(message: string, history?: unknown) {
   const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
 
   if (Array.isArray(history)) {
-    for (const item of history.slice(-8)) {
+    for (const item of history.slice(-MAX_HISTORY_ITEMS)) {
       if (!item || typeof item !== 'object') continue;
       const role = (item as any).role === 'user' ? 'user' : 'model';
-      const text = typeof (item as any).text === 'string' ? (item as any).text.trim() : '';
+      const rawText = typeof (item as any).text === 'string' ? (item as any).text.trim() : '';
+      const text = rawText.slice(0, MAX_MESSAGE_LENGTH);
       if (!text) continue;
       if (contents.length === 0 && role !== 'user') continue;
       if (contents.length > 0 && contents[contents.length - 1].role === role) continue;
@@ -57,88 +117,150 @@ function classifyGeminiError(err: any): { status: number; code: string; message:
   const upper = rawMessage.toUpperCase();
   const numericStatus = Number(err?.status || err?.code || 0);
 
+  if (upper.includes('TIMEOUT') || upper.includes('ABORT') || err?.name === 'AbortError') {
+    return {
+      status: 504,
+      code: 'TIMEOUT',
+      message: 'Permintaan ke AI Sensei melewati batas waktu karena layanan sedang sibuk. Silakan coba lagi ya.',
+    };
+  }
   if (numericStatus === 400 || upper.includes('API_KEY_INVALID') || upper.includes('INVALID_ARGUMENT')) {
     return {
-      status: 400,
+      status: 502,
       code: 'API_KEY_INVALID',
-      message: 'Kunci API Gemini tidak valid atau permintaan bermasalah. Silakan periksa kunci API di panel Settings > Secrets.',
+      message: 'Layanan AI Sensei belum siap karena konfigurasi kredensial AI di server bermasalah. Silakan coba lagi nanti.',
     };
   }
   if (numericStatus === 403 || upper.includes('PERMISSION_DENIED')) {
     return {
-      status: 403,
+      status: 502,
       code: 'PERMISSION_DENIED',
-      message: 'Akses Gemini API ditolak. Pastikan kunci API yang aktif sudah benar di panel Settings > Secrets.',
+      message: 'Akses ke layanan AI di server sedang ditolak. Silakan coba beberapa saat lagi.',
     };
   }
   if (numericStatus === 404 || upper.includes('NOT_FOUND')) {
     return {
-      status: 404,
+      status: 502,
       code: 'NOT_FOUND',
-      message: 'Model AI Gemini yang diminta tidak tersedia saat ini. Silakan coba lagi nanti.',
+      message: 'Model AI Sensei yang diminta sedang tidak tersedia saat ini. Silakan coba lagi nanti.',
     };
   }
   if (numericStatus === 429 || upper.includes('RESOURCE_EXHAUSTED') || upper.includes('QUOTA')) {
     return {
       status: 429,
-      code: 'RESOURCE_EXHAUSTED',
-      message: 'Kuota harian Gemini API (Free Tier) sedang habis sementara. Tunggu beberapa saat hingga kuota reset, atau pilih kunci API dengan penagihan aktif di panel Settings > Secrets.',
+      code: 'QUOTA_EXHAUSTED',
+      message: 'Kuota layanan AI sedang penuh sementara. Tunggu beberapa saat lalu coba lagi ya.',
     };
   }
   return {
     status: 502,
     code: 'UPSTREAM_ERROR',
-    message: 'Layanan AI Gemini sedang sibuk atau mengalami gangguan sementara. Silakan coba kirim ulang pertanyaanmu.',
+    message: 'Layanan AI Sensei sedang sibuk atau mengalami gangguan sementara. Silakan coba kirim ulang pertanyaanmu.',
   };
 }
 
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+function isRetryableTransientError(classifiedStatus: number): boolean {
+  if (classifiedStatus === 400 || classifiedStatus === 403 || classifiedStatus === 404 || classifiedStatus === 429) {
+    return false;
+  }
+  return true;
+}
+
+async function withAbortTimeout<T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+  label: string,
+  externalSignal?: AbortSignal
+): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const onExternalAbort = () => {
+    controller.abort(new Error(`Request aborted (${label})`));
+  };
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(new Error(`Request aborted (${label})`));
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
   const timeoutPromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Gemini API timeout after ${timeoutMs}ms (${label})`)), timeoutMs);
+    timer = setTimeout(() => {
+      const timeoutErr = new Error(`Gemini API timeout after ${timeoutMs}ms (${label})`);
+      controller.abort(timeoutErr);
+      reject(timeoutErr);
+    }, timeoutMs);
   });
+
   try {
-    return await Promise.race([promise, timeoutPromise]);
+    return await Promise.race([run(controller.signal), timeoutPromise]);
   } finally {
     if (timer) clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
   }
 }
 
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      configured: Boolean(resolveGeminiApiKey()),
+      models: ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'],
+    });
   }
 
   if (req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  const rateCheck = checkRateLimit(`ip:${getClientIp(req)}`);
+  if (!rateCheck.allowed) {
+    res.setHeader('Retry-After', String(rateCheck.retryAfterSec));
+    return res.status(429).json({
+      error: `Terlalu banyak permintaan dalam waktu singkat. Coba lagi dalam ${rateCheck.retryAfterSec} detik ya.`,
+      code: 'RATE_LIMITED',
+    });
   }
 
   const wantsStream =
     req.body?.stream === true ||
     String(req.headers?.accept || '').includes('text/event-stream');
 
+  const requestAbortController = new AbortController();
+  let clientClosed = false;
+  res.on?.('close', () => {
+    if (!res.writableEnded) {
+      clientClosed = true;
+      requestAbortController.abort();
+    }
+  });
+
   try {
     const { message, history } = req.body || {};
 
     if (!message || typeof message !== 'string' || !message.trim()) {
-      return res.status(400).json({ error: 'Pesan tidak boleh kosong.', code: 'EMPTY_MESSAGE' });
+      return res.status(400).json({ error: 'Pertanyaan tidak boleh kosong.', code: 'EMPTY_MESSAGE' });
     }
 
-    const rawCandidates = [
-      process.env.GEMINI_API_KEY,
-      process.env.GOOGLE_API_KEY,
-      process.env.API_KEY,
-      process.env.GOOGLE_GENERATIVE_AI_API_KEY,
-    ];
-    const apiKey =
-      rawCandidates.map((v) => (v || '').trim()).find((v) => v && v !== 'MY_GEMINI_API_KEY') || '';
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
+      return res.status(400).json({
+        error: `Pertanyaan terlalu panjang (maksimal ${MAX_MESSAGE_LENGTH.toLocaleString('id-ID')} karakter). Ringkas pertanyaanmu dulu ya.`,
+        code: 'MESSAGE_TOO_LONG',
+      });
+    }
+
+    const apiKey = resolveGeminiApiKey();
     if (!apiKey) {
+      console.warn('[AI] GEMINI_API_KEY is not configured on the server.');
       return res.status(503).json({
-        error: 'Kunci API Gemini belum terpasang di server. Silakan tambahkan atau pilih GEMINI_API_KEY di panel Settings > Secrets.',
+        error: 'Fitur AI Sensei belum aktif karena konfigurasi layanan AI di server belum terpasang. Silakan coba lagi nanti.',
         code: 'MISSING_API_KEY',
       });
     }
@@ -152,24 +274,43 @@ export default async function handler(req: any, res: any) {
       },
     });
 
-    const contents = buildGeminiContents(message.trim(), history);
+    const contents = buildGeminiContents(trimmedMessage, history);
     const now = Date.now();
-    const modelCandidates: Array<{ model: SenseiModel; timeoutMs: number }> =
-      now < hydrogenQuotaCooldownUntil
-        ? [{ model: 'gemini-3.1-flash-lite', timeoutMs: 20000 }]
+    const modelCandidates: Array<{
+      model: SenseiModel;
+      firstChunkTimeoutMs: number;
+      totalTimeoutMs: number;
+    }> =
+      now < hydrogenCooldownUntil
+        ? [
+            {
+              model: 'gemini-3.1-flash-lite',
+              firstChunkTimeoutMs: 12000,
+              totalTimeoutMs: 22000,
+            },
+          ]
         : [
-            { model: 'gemini-4-hydrogen', timeoutMs: 22000 },
-            { model: 'gemini-3.1-flash-lite', timeoutMs: 20000 },
+            {
+              model: 'gemini-4-hydrogen',
+              firstChunkTimeoutMs: 12000,
+              totalTimeoutMs: 22000,
+            },
+            {
+              model: 'gemini-3.1-flash-lite',
+              firstChunkTimeoutMs: 12000,
+              totalTimeoutMs: 22000,
+            },
           ];
 
     if (wantsStream) {
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
       res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
       res.flushHeaders?.();
 
       const writeEvent = (payload: Record<string, unknown>) => {
-        if (!res.writableEnded) {
+        if (!res.writableEnded && !clientClosed) {
           res.write(`data: ${JSON.stringify(payload)}\n\n`);
         }
       };
@@ -178,31 +319,61 @@ export default async function handler(req: any, res: any) {
       let streamedAnyText = false;
 
       for (const candidate of modelCandidates) {
+        if (clientClosed) return res.end();
         try {
           const thinkingLevel =
             candidate.model === 'gemini-4-hydrogen' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL;
+          const startedAt = Date.now();
 
-          const streamResp = await withTimeout(
-            ai.models.generateContentStream({
-              model: candidate.model,
-              contents,
-              config: {
-                systemInstruction: SENSEI_SYSTEM_INSTRUCTION,
-                thinkingConfig: { thinkingLevel },
-              },
-            }),
-            candidate.timeoutMs,
-            candidate.model
+          const streamResp = await withAbortTimeout(
+            (signal) =>
+              ai.models.generateContentStream({
+                model: candidate.model,
+                contents,
+                config: {
+                  systemInstruction: SENSEI_SYSTEM_INSTRUCTION,
+                  thinkingConfig: { thinkingLevel },
+                  abortSignal: signal,
+                },
+              }),
+            candidate.firstChunkTimeoutMs,
+            `${candidate.model}:init`,
+            requestAbortController.signal
           );
 
+          const iterator = streamResp[Symbol.asyncIterator]();
           let accumulated = '';
-          for await (const chunk of streamResp) {
-            const delta = typeof (chunk as any)?.text === 'string' ? (chunk as any).text : '';
+
+          while (true) {
+            if (clientClosed) break;
+            const elapsed = Date.now() - startedAt;
+            const remainingBudget = accumulated
+              ? candidate.totalTimeoutMs - elapsed
+              : candidate.firstChunkTimeoutMs - elapsed;
+
+            if (remainingBudget <= 0) {
+              throw new Error(`Gemini API timeout after ${elapsed}ms (${candidate.model})`);
+            }
+
+            const nextChunk = await withAbortTimeout(
+              () => iterator.next(),
+              Math.max(1000, remainingBudget),
+              `${candidate.model}:chunk`,
+              requestAbortController.signal
+            );
+            if (nextChunk.done) break;
+
+            const delta =
+              typeof (nextChunk.value as any)?.text === 'string'
+                ? (nextChunk.value as any).text
+                : '';
             if (!delta) continue;
             accumulated += delta;
             streamedAnyText = true;
             writeEvent({ type: 'chunk', delta, model: candidate.model });
           }
+
+          if (clientClosed) return res.end();
 
           if (accumulated.trim()) {
             const reply = cleanTextFormatting(accumulated);
@@ -211,12 +382,17 @@ export default async function handler(req: any, res: any) {
           }
           lastError = new Error(`Empty stream response from ${candidate.model}`);
         } catch (err: any) {
+          if (clientClosed) return res.end();
           lastError = err;
           const classified = classifyGeminiError(err);
-          console.warn(`Gemini stream error (${candidate.model}):`, classified.code, err?.message || err);
+          console.warn(`[AI] Chat stream failure on ${candidate.model}: ${classified.code}`);
 
-          if (candidate.model === 'gemini-4-hydrogen' && classified.status === 429) {
-            hydrogenQuotaCooldownUntil = Date.now() + 10 * 60 * 1000;
+          if (candidate.model === 'gemini-4-hydrogen') {
+            if (classified.status === 429) {
+              hydrogenCooldownUntil = Date.now() + 10 * 60 * 1000;
+            } else if (classified.code === 'TIMEOUT') {
+              hydrogenCooldownUntil = Date.now() + 90 * 1000;
+            }
           }
 
           if (streamedAnyText) {
@@ -229,8 +405,7 @@ export default async function handler(req: any, res: any) {
             return res.end();
           }
 
-          const isTimeout = String(err?.message || '').toLowerCase().includes('timeout');
-          if (classified.status !== 429 && classified.status !== 502 && !isTimeout) {
+          if (!isRetryableTransientError(classified.status) && classified.status !== 429) {
             writeEvent({
               type: 'error',
               error: classified.message,
@@ -253,41 +428,48 @@ export default async function handler(req: any, res: any) {
     }
 
     let lastError: any = null;
-
     for (const candidate of modelCandidates) {
+      if (clientClosed) return res.end();
       try {
         const thinkingLevel =
           candidate.model === 'gemini-4-hydrogen' ? ThinkingLevel.LOW : ThinkingLevel.MINIMAL;
 
-        const response: any = await withTimeout(
-          ai.models.generateContent({
-            model: candidate.model,
-            contents,
-            config: {
-              systemInstruction: SENSEI_SYSTEM_INSTRUCTION,
-              thinkingConfig: { thinkingLevel },
-            },
-          }),
-          candidate.timeoutMs,
-          candidate.model
+        const response: any = await withAbortTimeout(
+          (signal) =>
+            ai.models.generateContent({
+              model: candidate.model,
+              contents,
+              config: {
+                systemInstruction: SENSEI_SYSTEM_INSTRUCTION,
+                thinkingConfig: { thinkingLevel },
+                abortSignal: signal,
+              },
+            }),
+          candidate.totalTimeoutMs,
+          candidate.model,
+          requestAbortController.signal
         );
-        const rawReply = (response?.text || '').trim();
+        const rawReply = typeof response?.text === 'string' ? response.text.trim() : '';
         if (rawReply) {
           const reply = cleanTextFormatting(rawReply);
           return res.status(200).json({ reply, source: 'gemini', model: candidate.model });
         }
         lastError = new Error(`Empty response from ${candidate.model}`);
       } catch (err: any) {
+        if (clientClosed) return res.end();
         lastError = err;
         const classified = classifyGeminiError(err);
-        console.warn(`Gemini API error (${candidate.model}):`, classified.code, err?.message || err);
+        console.warn(`[AI] Chat failure on ${candidate.model}: ${classified.code}`);
 
-        if (candidate.model === 'gemini-4-hydrogen' && classified.status === 429) {
-          hydrogenQuotaCooldownUntil = Date.now() + 10 * 60 * 1000;
+        if (candidate.model === 'gemini-4-hydrogen') {
+          if (classified.status === 429) {
+            hydrogenCooldownUntil = Date.now() + 10 * 60 * 1000;
+          } else if (classified.code === 'TIMEOUT') {
+            hydrogenCooldownUntil = Date.now() + 90 * 1000;
+          }
         }
 
-        const isTimeout = String(err?.message || '').toLowerCase().includes('timeout');
-        if (classified.status !== 429 && classified.status !== 502 && !isTimeout) {
+        if (!isRetryableTransientError(classified.status) && classified.status !== 429) {
           return res.status(classified.status).json({
             error: classified.message,
             code: classified.code,
@@ -302,12 +484,12 @@ export default async function handler(req: any, res: any) {
       code: finalError.code,
     });
   } catch (error: any) {
-    console.error('API chat error:', error);
+    console.error('[AI] Unexpected chat failure:', error?.name || 'Error');
     if (wantsStream && res.headersSent) {
       res.write(
         `data: ${JSON.stringify({
           type: 'error',
-          error: 'Terjadi kesalahan internal saat menghubungi AI Sensei. Silakan coba lagi.',
+          error: 'Terjadi gangguan sementara pada layanan AI Sensei. Silakan coba lagi.',
           code: 'INTERNAL_ERROR',
           status: 500,
         })}\n\n`
@@ -315,7 +497,7 @@ export default async function handler(req: any, res: any) {
       return res.end();
     }
     return res.status(500).json({
-      error: 'Terjadi kesalahan internal saat menghubungi AI Sensei. Silakan coba lagi.',
+      error: 'Terjadi gangguan sementara pada layanan AI Sensei. Silakan coba lagi.',
       code: 'INTERNAL_ERROR',
     });
   }

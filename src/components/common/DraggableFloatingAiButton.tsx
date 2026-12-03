@@ -37,6 +37,26 @@ interface ChatMessage {
 }
 
 const STORAGE_KEY_MASCOT_POS = 'kanjimichi_mascot_position_v1';
+const MAX_INPUT_LENGTH = 1500;
+
+function formatFriendlyHttpError(status: number, serverMessage?: unknown): string {
+  if (typeof serverMessage === 'string' && serverMessage.trim()) {
+    return serverMessage.trim();
+  }
+  if (status === 429) {
+    return 'Permintaanmu terlalu cepat atau kuota AI sedang penuh sementara. Tunggu sebentar lalu coba lagi ya.';
+  }
+  if (status === 503) {
+    return 'Fitur AI Sensei belum aktif saat ini. Silakan coba beberapa saat lagi.';
+  }
+  if (status === 504) {
+    return 'Koneksi ke AI Sensei melewati batas waktu. Silakan coba kirim ulang pertanyaanmu.';
+  }
+  if (status === 400 || status === 413) {
+    return 'Pertanyaan belum dapat diproses. Pastikan tidak kosong dan maksimal 1.500 karakter ya.';
+  }
+  return 'Layanan AI Sensei sedang sibuk atau mengalami gangguan sementara. Silakan coba lagi ya.';
+}
 
 const JAPANESE_SCRIPT_REGEX = /[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/;
 
@@ -364,9 +384,23 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
   };
 
   // --- Send Message to AI Sensei Backend (SSE Streaming with JSON fallback) ---
-  const handleSendMessage = async (customPrompt?: string) => {
+  const handleSendMessage = async (customPrompt?: string, removeErrorMsgId?: string) => {
     const textToSend = (customPrompt || inputText).trim();
     if (!textToSend || isLoadingReply) return;
+
+    if (textToSend.length > MAX_INPUT_LENGTH) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `error-${Date.now()}`,
+          role: 'model',
+          text: `Pertanyaan terlalu panjang (maksimal ${MAX_INPUT_LENGTH.toLocaleString('id-ID')} karakter). Ringkas pertanyaanmu dulu ya.`,
+          timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          isError: true,
+        },
+      ]);
+      return;
+    }
 
     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     const userMsg: ChatMessage = {
@@ -381,10 +415,13 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
       .slice(-6)
       .map((m) => ({
         role: m.role,
-        text: m.text,
+        text: m.text.slice(0, MAX_INPUT_LENGTH),
       }));
 
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages((prev) => [
+      ...(removeErrorMsgId ? prev.filter((m) => m.id !== removeErrorMsgId) : prev),
+      userMsg,
+    ]);
     setInputText('');
     setIsLoadingReply(true);
 
@@ -394,12 +431,12 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
     const timeoutId = setTimeout(() => {
       abortReasonRef.current = 'timeout';
       controller.abort();
-    }, 45000);
+    }, 50000);
     const streamMsgId = `model-${Date.now()}`;
     let hasCreatedStreamBubble = false;
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch('/api/ai', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -423,9 +460,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         } catch {
           data = null;
         }
-        const errorText =
-          data?.error ||
-          `Server AI mengembalikan status ${res.status}. Silakan coba lagi sebentar lagi.`;
+        const errorText = formatFriendlyHttpError(res.status, data?.error);
         setMessages((prev) => [
           ...prev,
           {
@@ -749,7 +784,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
           isSidebarOpenMobile
             ? 'opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto'
             : isChatOpen
-            ? 'opacity-0 pointer-events-none sm:opacity-100 sm:pointer-events-auto'
+            ? 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto'
             : 'opacity-100'
         }`}
         title="Klik untuk membuka AI Sensei, atau seret ke mana saja"
@@ -939,11 +974,11 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
                           <button
                             type="button"
                             disabled={isLoadingReply}
-                            onClick={() => handleSendMessage(msg.retryPrompt)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors disabled:opacity-50"
+                            onClick={() => handleSendMessage(msg.retryPrompt, msg.id)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                           >
                             <RotateCcw size={12} />
-                            <span>Coba Lagi</span>
+                            <span>Coba lagi</span>
                           </button>
                           <span className="font-mono text-[10px] text-rose-500 dark:text-rose-400">
                             {msg.timestamp}
@@ -958,7 +993,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
                             <button
                               type="button"
                               onClick={() => handleSpeakJapanese(msg.id, msg.text)}
-                              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors font-medium"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors font-medium cursor-pointer"
                               title={
                                 speakingMsgId === msg.id
                                   ? 'Hentikan suara pelafalan'
@@ -1026,6 +1061,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
               <input
                 type="text"
                 value={inputText}
+                maxLength={MAX_INPUT_LENGTH}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Tanya apa saja ke Sensei..."
                 disabled={isLoadingReply}
@@ -1035,16 +1071,22 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
               <button
                 type="submit"
                 disabled={!inputText.trim() || isLoadingReply}
-                className={`p-2.5 rounded-xl transition-all flex items-center justify-center shrink-0 ${
+                className={`min-w-[44px] min-h-[44px] p-2.5 rounded-xl transition-all flex items-center justify-center shrink-0 ${
                   inputText.trim() && !isLoadingReply
-                    ? 'bg-[#C8102E] hover:bg-[#A00C24] text-white shadow-md active:scale-95'
+                    ? 'bg-[#C8102E] hover:bg-[#A00C24] text-white shadow-md active:scale-95 cursor-pointer'
                     : 'bg-stone-200 dark:bg-stone-800 text-stone-400 dark:text-stone-600 cursor-not-allowed'
                 }`}
+                aria-label="Kirim pertanyaan"
                 title="Kirim pertanyaan"
               >
                 <Send size={16} />
               </button>
             </form>
+            {inputText.length > 1200 && (
+              <div className="mt-1 text-right text-[10px] text-stone-400 font-mono">
+                {inputText.length}/{MAX_INPUT_LENGTH}
+              </div>
+            )}
           </div>
         </div>
       )}

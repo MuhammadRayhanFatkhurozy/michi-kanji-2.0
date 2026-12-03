@@ -4,24 +4,28 @@
  * Features test timer, score calculation, category accuracy breakdown, and answer review.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { JLPTQuestion, JLPTLevel, UserProgress } from '../../types';
 import { JLPT_QUESTIONS } from '../../data/jlptData';
+import { KANJI_DATA } from '../../data/kanjiData';
 import { AudioButton } from '../common/AudioButton';
 import { storageService } from '../../services/storageService';
+import {
+  buildJlptSimulationQuestions,
+  KanjiQuizScope,
+  recordQuizAnswer,
+} from '../../utils/quizEngine';
 import {
   Award,
   Timer,
   CheckCircle2,
   XCircle,
   RotateCcw,
-  Sparkles,
   ArrowRight,
   ArrowLeft,
-  BookOpen,
-  Volume2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ScaleProgressBar, CountUpNumber, ScrollReveal } from '../common/MotionPrimitives';
 
 interface JlptPracticePageProps {
   progress: UserProgress;
@@ -36,11 +40,16 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<
     'ALL' | 'vocabulary' | 'kanji' | 'grammar' | 'reading' | 'listening'
   >('ALL');
+  const [kanjiScope, setKanjiScope] = useState<KanjiQuizScope>('all');
 
   const [isTestRunning, setIsTestRunning] = useState<boolean>(false);
+  const [sessionQuestions, setSessionQuestions] = useState<JLPTQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [secondsRemaining, setSecondsRemaining] = useState<number>(600); // 10 minutes
+  const [questionTransitioning, setQuestionTransitioning] = useState<boolean>(false);
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
+  const transitionTimerRef = React.useRef<number | null>(null);
   const [testResult, setTestResult] = useState<{
     score: number;
     total: number;
@@ -48,12 +57,19 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
     categoryScores: Record<string, { correct: number; total: number }>;
   } | null>(null);
 
-  // Active question pool for current test
-  const activeQuestions = JLPT_QUESTIONS.filter((q) => {
-    if (q.level !== selectedLevel) return false;
-    if (selectedCategory !== 'ALL' && q.category !== selectedCategory) return false;
-    return true;
-  });
+  // Preview count when idle (without mutating recent-ID history until test actually starts)
+  const previewQuestionCount = useMemo(() => {
+    const staticCount = JLPT_QUESTIONS.filter((q) => {
+      if (q.level !== selectedLevel) return false;
+      if (selectedCategory !== 'ALL' && q.category !== selectedCategory) return false;
+      return true;
+    }).length;
+    if (selectedCategory === 'kanji') return staticCount + 7;
+    if (selectedCategory === 'ALL') return staticCount + 4;
+    return staticCount;
+  }, [selectedLevel, selectedCategory]);
+
+  const activeQuestions = sessionQuestions;
 
   // Render JLPT prompt safely supporting <u>...</u> underline markers
   const renderPromptWithUnderline = (text: string) => {
@@ -91,12 +107,44 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
   }, [isTestRunning, secondsRemaining, testResult]);
 
   const handleStartTest = () => {
-    if (activeQuestions.length === 0) return;
+    const built = buildJlptSimulationQuestions({
+      baseQuestions: JLPT_QUESTIONS,
+      level: selectedLevel,
+      category: selectedCategory,
+      kanjiScope,
+      favoriteKanjiIds: progress.bookmarkedKanji,
+      masteredKanjiIds: progress.masteredKanji,
+      kanjiList: KANJI_DATA,
+    });
+    if (built.questions.length === 0) return;
+    setSessionQuestions(built.questions);
     setUserAnswers({});
     setCurrentQuestionIndex(0);
     setTestResult(null);
-    setSecondsRemaining(activeQuestions.length * 90); // 1.5 mins per question
+    setSecondsRemaining(built.questions.length * 90); // 1.5 mins per question
     setIsTestRunning(true);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
+
+  const navigateQuestion = (targetIdx: number, direction: 'next' | 'prev') => {
+    if (targetIdx < 0 || targetIdx >= activeQuestions.length || questionTransitioning) return;
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    setSlideDirection(direction);
+    setQuestionTransitioning(true);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setCurrentQuestionIndex(targetIdx);
+      setQuestionTransitioning(false);
+      transitionTimerRef.current = null;
+    }, 135);
   };
 
   const handleSelectOption = (optionIndex: number) => {
@@ -116,10 +164,12 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
       }
       catScores[q.category].total += 1;
 
-      if (userAnswers[idx] === q.correctIndex) {
+      const isCorrect = userAnswers[idx] === q.correctIndex;
+      if (isCorrect) {
         score += 1;
         catScores[q.category].correct += 1;
       }
+      recordQuizAnswer(q.id, isCorrect);
     });
 
     const total = activeQuestions.length;
@@ -251,8 +301,9 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
 
       {/* Test Idle State (Ready to start) */}
       {!isTestRunning && !testResult && (
-        <div className="p-5 sm:p-8 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 text-center space-y-5 max-w-xl mx-auto shadow-xs animate-fade-in-up card-hover-effect">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAF8F5] dark:bg-[#18233C] text-[#C8102E] flex items-center justify-center border border-stone-200 dark:border-stone-700 animate-pulse-subtle">
+        <ScrollReveal>
+        <div className="p-5 sm:p-8 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 text-center space-y-5 max-w-xl mx-auto shadow-xs card-hover-effect">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAF8F5] dark:bg-[#18233C] text-[#C8102E] flex items-center justify-center border border-stone-200 dark:border-stone-700">
             <Award size={36} />
           </div>
 
@@ -261,15 +312,49 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
               Simulasi Ujian JLPT {selectedLevel}
             </h2>
             <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 max-w-md mx-auto leading-relaxed">
-              Terdapat <strong>{activeQuestions.length} butir soal pilihan ganda</strong>. Setiap soal dilengkapi pembahasan komprehensif dalam bahasa Indonesia setelah selesai.
+              Terdapat <strong>{previewQuestionCount} butir soal acak</strong> (pilihan & urutan diacak otomatis tiap sesi). Setiap soal dilengkapi pembahasan komprehensif dalam bahasa Indonesia setelah selesai.
             </p>
           </div>
+
+          {(selectedCategory === 'ALL' || selectedCategory === 'kanji') && (
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="inline-flex items-center gap-1 p-1 bg-stone-100 dark:bg-[#18233C] rounded-xl text-xs">
+                <button
+                  type="button"
+                  onClick={() => setKanjiScope('all')}
+                  className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                    kanjiScope === 'all'
+                      ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400'
+                  }`}
+                >
+                  Semua kanji
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKanjiScope('favorites')}
+                  className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                    kanjiScope === 'favorites'
+                      ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400'
+                  }`}
+                >
+                  Latihan favorit saja ({progress.bookmarkedKanji.length})
+                </button>
+              </div>
+              <span className="text-[11px] text-stone-400">
+                {kanjiScope === 'all'
+                  ? 'Bank seluruh kanji (favorit bobot 3×)'
+                  : 'Prioritas favorit + kanji belum dikuasai'}
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3 text-xs max-w-xs mx-auto">
             <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-[#18233C] border border-stone-200 dark:border-stone-700">
               <span className="text-stone-400 block">Waktu Ujian</span>
               <strong className="text-stone-800 dark:text-white font-mono">
-                {Math.max(1, Math.round((activeQuestions.length * 90) / 60))} Menit
+                {Math.max(1, Math.round((previewQuestionCount * 90) / 60))} Menit
               </strong>
             </div>
             <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-[#18233C] border border-stone-200 dark:border-stone-700">
@@ -280,35 +365,69 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
 
           <button
             type="button"
-            disabled={activeQuestions.length === 0}
+            disabled={previewQuestionCount === 0}
             onClick={handleStartTest}
-            className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] disabled:bg-stone-300 dark:disabled:bg-stone-700 disabled:cursor-not-allowed active:scale-95 btn-interactive rounded-xl shadow-md transition-all animate-pulse-subtle"
+            className="px-6 py-2.5 text-sm font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] disabled:bg-stone-300 dark:disabled:bg-stone-700 disabled:cursor-not-allowed hover:scale-105 active:scale-95 btn-interactive rounded-xl shadow-md transition-all duration-300 ease-out motion-reduce:transition-none"
           >
-            {activeQuestions.length > 0 ? 'Mulai Ujian Sekarang' : 'Soal Kategori Belum Tersedia'}
+            {previewQuestionCount > 0 ? 'Mulai Ujian Sekarang' : 'Soal Kategori Belum Tersedia'}
           </button>
         </div>
+        </ScrollReveal>
       )}
 
       {/* Active Test In Progress */}
       {isTestRunning && currentQ && (
-        <div className="max-w-3xl mx-auto bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 md:p-8 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5 sm:space-y-6 animate-fade-in">
+        <div className="max-w-3xl mx-auto bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 md:p-8 border border-stone-200 dark:border-stone-800 shadow-sm space-y-5 sm:space-y-6 animate-slide-up-reveal motion-reduce:animate-none">
           {/* Top Bar: Progress and Timer */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100 dark:border-stone-800">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#18233C] text-white">
-                {currentQ.level}
-              </span>
-              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium capitalize">
-                Kategori: {currentQ.category}
-              </span>
+          <div className="space-y-3 pb-4 border-b border-stone-100 dark:border-stone-800">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#18233C] text-white">
+                  {currentQ.level}
+                </span>
+                <span className="text-xs text-stone-500 dark:text-stone-400 font-medium capitalize">
+                  Kategori: {currentQ.category}
+                </span>
+              </div>
+
+              <div
+                className={`flex items-center gap-2 font-mono text-xs font-bold px-3 py-1 rounded-lg border transition-colors duration-300 ease-out motion-reduce:transition-none ${
+                  secondsRemaining <= 5
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-400/60'
+                    : 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border-transparent'
+                }`}
+              >
+                <Timer
+                  size={14}
+                  className={`transition-colors duration-300 ${
+                    secondsRemaining <= 5 ? 'text-rose-600 dark:text-rose-400' : 'text-[#C8102E]'
+                  }`}
+                />
+                <span>Sisa Waktu: {formatTime(secondsRemaining)}</span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xs font-bold px-3 py-1 bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg">
-              <Timer size={14} className="text-[#C8102E] animate-pulse" />
-              <span>Sisa Waktu: {formatTime(secondsRemaining)}</span>
-            </div>
+            <ScaleProgressBar
+              value={currentQuestionIndex + 1}
+              max={activeQuestions.length}
+              ariaLabel="Progres simulasi ujian JLPT"
+              trackClassName="w-full h-1.5 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden"
+              fillClassName="h-full w-full rounded-full bg-[#C8102E]"
+            />
           </div>
 
+          <div
+            key={currentQ.id}
+            className={`space-y-5 transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+              questionTransitioning
+                ? slideDirection === 'next'
+                  ? 'opacity-0 -translate-x-4'
+                  : 'opacity-0 translate-x-4'
+                : slideDirection === 'next'
+                ? 'animate-quiz-enter-right motion-reduce:animate-none'
+                : 'animate-quiz-enter-left motion-reduce:animate-none'
+            }`}
+          >
           {/* Stepper info */}
           <div className="text-xs text-stone-400 font-mono">
             Soal {currentQuestionIndex + 1} dari {activeQuestions.length}
@@ -346,22 +465,27 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
           {/* Options */}
           <div className="space-y-2.5">
             {currentQ.options.map((opt, optIdx) => {
-              const isSelected = userAnswers[currentQuestionIndex] === optIdx;
+              const selectedForCurrent = userAnswers[currentQuestionIndex];
+              const isSelected = selectedForCurrent === optIdx;
+              const isDimmed = selectedForCurrent !== undefined && !isSelected;
 
               return (
                 <button
                   key={optIdx}
                   type="button"
                   onClick={() => handleSelectOption(optIdx)}
-                  className={`w-full p-3.5 text-xs sm:text-sm text-left rounded-xl border transition-all flex items-center justify-between card-hover-effect btn-interactive active:scale-98 ${
+                  style={{ animationDelay: `${optIdx * 60}ms` }}
+                  className={`w-full p-3.5 text-xs sm:text-sm text-left rounded-xl border transition-all duration-300 ease-out flex items-center justify-between hover:-translate-y-0.5 active:scale-95 animate-slide-up-reveal motion-reduce:transition-none motion-reduce:animate-none ${
                     isSelected
                       ? 'bg-[#0F1D38] text-white border-[#0F1D38] font-semibold shadow-xs'
-                      : 'bg-white dark:bg-[#18233C] text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
+                      : `bg-white dark:bg-[#18233C] text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 ${
+                          isDimmed ? 'opacity-60 hover:opacity-100' : ''
+                        }`
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 transition-transform ${
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 transition-transform duration-300 ease-out ${
                         isSelected
                           ? 'bg-white text-[#0F1D38] scale-110'
                           : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
@@ -375,14 +499,15 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
               );
             })}
           </div>
+          </div>
 
           {/* Navigation Controls */}
           <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              disabled={currentQuestionIndex === 0}
-              onClick={() => setCurrentQuestionIndex((prev) => prev - 1)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-300 disabled:opacity-30 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 btn-interactive"
+              disabled={currentQuestionIndex === 0 || questionTransitioning}
+              onClick={() => navigateQuestion(currentQuestionIndex - 1, 'prev')}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-300 disabled:opacity-30 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
             >
               <ArrowLeft size={14} />
               <span>Sebelumnya</span>
@@ -391,8 +516,9 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
             {currentQuestionIndex + 1 < activeQuestions.length ? (
               <button
                 type="button"
-                onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-lg btn-interactive active:scale-95"
+                disabled={questionTransitioning}
+                onClick={() => navigateQuestion(currentQuestionIndex + 1, 'next')}
+                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-lg transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
               >
                 <span>Soal Berikutnya</span>
                 <ArrowRight size={14} />
@@ -401,7 +527,7 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
               <button
                 type="button"
                 onClick={handleFinishTest}
-                className="px-5 py-2 text-xs font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] rounded-lg shadow-sm btn-interactive active:scale-95 animate-pulse-subtle"
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] rounded-lg shadow-sm transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
               >
                 Selesaikan Ujian & Nilai
               </button>
@@ -412,11 +538,11 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
 
       {/* Test Results & Answer Review */}
       {testResult && (
-        <div className="max-w-3xl mx-auto space-y-6 animate-scale-up">
+        <div className="max-w-3xl mx-auto space-y-6 animate-modal-pop motion-reduce:animate-none">
           {/* Summary Card */}
           <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-6 md:p-8 border border-stone-200 dark:border-stone-800 shadow-sm text-center space-y-4 card-hover-effect">
             <div
-              className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center animate-bounce-subtle ${
+              className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center animate-check-appear motion-reduce:animate-none ${
                 testResult.percentage >= 70
                   ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
                   : 'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
@@ -435,16 +561,20 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
             </div>
 
             <div className="text-4xl font-extrabold text-[#C8102E] font-mono">
-              {testResult.percentage}%
+              <CountUpNumber target={testResult.percentage} durationMs={800} suffix="%" />
               <span className="text-xs text-stone-500 dark:text-stone-400 block font-normal mt-1">
-                {testResult.score} dari {testResult.total} Soal Benar
+                <CountUpNumber target={testResult.score} durationMs={800} /> dari {testResult.total} Soal Benar
               </span>
             </div>
 
             {/* Performance by category */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3 max-w-md mx-auto text-xs">
-              {Object.entries(testResult.categoryScores).map(([cat, score]) => (
-                <div key={cat} className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 text-center card-hover-effect">
+              {Object.entries(testResult.categoryScores).map(([cat, score], catIdx) => (
+                <div
+                  key={cat}
+                  style={{ animationDelay: `${catIdx * 60}ms` }}
+                  className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 text-center card-hover-effect animate-slide-up-reveal motion-reduce:animate-none"
+                >
                   <span className="text-stone-500 dark:text-stone-400 font-medium capitalize block text-[11px] truncate">
                     {cat}
                   </span>
@@ -458,7 +588,7 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
             <button
               type="button"
               onClick={handleStartTest}
-              className="flex items-center gap-2 mx-auto px-5 py-2.5 text-xs font-semibold text-white bg-[#0F1D38] rounded-xl hover:bg-[#0A1224] btn-interactive active:scale-95"
+              className="flex items-center gap-2 mx-auto px-5 py-2.5 text-xs font-semibold text-white bg-[#0F1D38] rounded-xl hover:bg-[#0A1224] transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
             >
               <RotateCcw size={14} />
               <span>Coba Ujian Lagi</span>

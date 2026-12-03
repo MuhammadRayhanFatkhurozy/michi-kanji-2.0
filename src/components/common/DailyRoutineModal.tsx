@@ -10,24 +10,22 @@
  * 7. 5-Question quick quiz with score recording & confetti!
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { UserProgress, VocabItem, KanjiItem, GrammarPoint } from '../../types';
 import { storageService } from '../../services/storageService';
+import { buildQuiz, fisherYatesShuffle, pickDistractors, recordQuizAnswer } from '../../utils/quizEngine';
 import { AudioButton } from './AudioButton';
 import { CanvasWriter } from './CanvasWriter';
 import { ModalPortal } from './ModalPortal';
 import {
   X,
-  CheckCircle2,
-  Circle,
   Sparkles,
   ArrowRight,
   ArrowLeft,
-  Volume2,
-  RotateCcw,
   Trophy,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ScaleProgressBar, CountUpNumber } from './MotionPrimitives';
 
 interface DailyRoutineModalProps {
   isOpen: boolean;
@@ -52,6 +50,7 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
   const [quizAnswers, setQuizAnswers] = useState<number[]>([]);
   const [isQuizSubmitted, setIsQuizSubmitted] = useState<boolean>(false);
   const [quizScore, setQuizScore] = useState<number>(0);
+  const [routineSeed, setRoutineSeed] = useState<number>(0);
 
   // Reset routine state whenever modal opens fresh
   useEffect(() => {
@@ -60,50 +59,76 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
       setQuizAnswers([]);
       setIsQuizSubmitted(false);
       setQuizScore(0);
+      setRoutineSeed((prev) => prev + 1);
     }
   }, [isOpen]);
 
+  // Dynamic daily items + randomized 5-question routine quiz (only generate when modal opens)
+  const { newVocabItems, reviewVocabItems, selectedGrammar, selectedKanji, routineQuizQuestions } =
+    useMemo(() => {
+      if (!isOpen) {
+        return {
+          newVocabItems: [],
+          reviewVocabItems: [],
+          selectedGrammar: grammarList[0],
+          selectedKanji: kanjiList[0],
+          routineQuizQuestions: [],
+        };
+      }
+      const shuffledVocab = fisherYatesShuffle(vocabList);
+      const pickedNew = shuffledVocab.slice(0, 10);
+      const pickedReview = shuffledVocab.slice(10, 20);
+      const pickedGrammar = fisherYatesShuffle(grammarList)[0] || grammarList[0];
+      const pickedKanji = fisherYatesShuffle(kanjiList)[0] || kanjiList[0];
+
+      // Build 3 dynamic kanji questions (full bank, 3x favorite weighting) + 2 dynamic vocab questions
+      const kanjiQuiz = buildQuiz({
+        bank: 'kanji',
+        count: 3,
+        favoriteIds: progress.bookmarkedKanji,
+        masteredIds: progress.masteredKanji,
+        kanjiList,
+        allowedTypes: ['char-to-meaning-or-romaji', 'kanji-reading', 'romaji-to-char'],
+      });
+
+      const mappedKanjiQs = kanjiQuiz.questions
+        .filter((q) => Array.isArray(q.options) && q.correctIndex !== undefined)
+        .map((q) => ({
+          id: q.itemId,
+          q: `${q.promptTitle}: "${q.promptMain}"`,
+          options: q.options!,
+          correct: q.correctIndex!,
+          exp: q.explanation,
+        }));
+
+      const vocabCandidates = fisherYatesShuffle(vocabList).slice(0, 2);
+      const mappedVocabQs = vocabCandidates.map((v) => {
+        const wrong = pickDistractors({
+          correctValue: v.meaningId,
+          fullBank: vocabList,
+          extractValue: (item) => item.meaningId,
+          count: 3,
+        });
+        const opts = fisherYatesShuffle([v.meaningId, ...wrong]);
+        return {
+          id: v.id,
+          q: `Apa arti dari kosakata "${v.kanji ? `${v.kanji} (${v.hiragana})` : v.hiragana}"?`,
+          options: opts,
+          correct: opts.indexOf(v.meaningId),
+          exp: `${v.kanji || v.hiragana} (${v.romaji}) berarti "${v.meaningId}".`,
+        };
+      });
+
+      return {
+        newVocabItems: pickedNew,
+        reviewVocabItems: pickedReview,
+        selectedGrammar: pickedGrammar,
+        selectedKanji: pickedKanji,
+        routineQuizQuestions: fisherYatesShuffle([...mappedKanjiQs, ...mappedVocabQs]),
+      };
+    }, [isOpen, routineSeed]);
+
   if (!isOpen) return null;
-
-  // Selected routine items for today
-  const newVocabItems = vocabList.slice(0, 10);
-  const reviewVocabItems = vocabList.slice(5, 15);
-  const selectedGrammar = grammarList[0];
-  const selectedKanji = kanjiList[0];
-
-  // Quick 5-question routine quiz
-  const routineQuizQuestions = [
-    {
-      q: 'Apa arti dari kosakata "私 (わたし)"?',
-      options: ['Saya / Aku', 'Kamu', 'Dia', 'Mereka'],
-      correct: 0,
-      exp: '私 (watashi) adalah kata ganti orang pertama (Saya/Aku).'
-    },
-    {
-      q: 'Partikel penanda topik kalimat dalam bahasa Jepang ditulis dengan...',
-      options: ['わ', 'は (dibaca wa)', 'を', 'に'],
-      correct: 1,
-      exp: 'Topik kalimat ditulis dengan huruf は dan dilafalkan "wa".'
-    },
-    {
-      q: 'Kanji "日" memiliki arti...',
-      options: ['Bulan', 'Matahari / Hari', 'Pohon', 'Air'],
-      correct: 1,
-      exp: '日 berarti matahari, hari, atau tanggal.'
-    },
-    {
-      q: 'Ungkapan salam yang diucapkan saat jam kerja berakhir adalah...',
-      options: ['おはようございます', 'いただきます', 'お疲れ様でした (Otsukaresama deshita)', 'ごちそうさま'],
-      correct: 2,
-      exp: 'Otsukaresama deshita adalah ucapan terima kasih atas kerja keras hari ini.'
-    },
-    {
-      q: 'Bentuk te-kudasai dari kata kerja "待ちます (machimasu = menunggu)" adalah...',
-      options: ['待て ください', '待って ください (Matte kudasai)', '待ちて ください', '待んで ください'],
-      correct: 1,
-      exp: 'Kata kerja berakhiran -chimasu berubah menjadi -tte kudasai (matte kudasai).'
-    }
-  ];
 
   const handleSelectQuizAnswer = (qIndex: number, optionIndex: number) => {
     if (isQuizSubmitted) return;
@@ -115,9 +140,11 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
   const handleFinishRoutine = () => {
     let score = 0;
     routineQuizQuestions.forEach((q, idx) => {
-      if (quizAnswers[idx] === q.correct) {
+      const isCorrect = quizAnswers[idx] === q.correct;
+      if (isCorrect) {
         score += 1;
       }
+      recordQuizAnswer(q.id, isCorrect);
     });
 
     setQuizScore(score);
@@ -185,8 +212,8 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in">
-        <div className="bg-white dark:bg-[#131B2E] text-stone-900 dark:text-white rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-scale-up duration-200">
+      <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none">
+        <div className="bg-white dark:bg-[#131B2E] text-stone-900 dark:text-white rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-modal-pop motion-reduce:animate-none">
           {/* Header */}
           <div className="p-3.5 sm:p-5 border-b border-stone-200 dark:border-stone-800 bg-[#FAF8F5] dark:bg-[#18233C] flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -205,22 +232,23 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors btn-interactive"
+            className="p-1.5 text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Stepper Progress bar */}
-        <div className="w-full bg-stone-100 dark:bg-stone-800 h-1.5 overflow-hidden">
-          <div
-            className="bg-[#C8102E] h-1.5 progress-bar-smooth"
-            style={{ width: `${(currentStep / 7) * 100}%` }}
-          />
-        </div>
+        {/* Stepper Progress bar (scaleX GPU-accelerated) */}
+        <ScaleProgressBar
+          value={currentStep}
+          max={7}
+          ariaLabel="Progres rutinitas harian"
+          trackClassName="w-full bg-stone-100 dark:bg-stone-800 h-1.5 overflow-hidden"
+          fillClassName="bg-[#C8102E] h-1.5 w-full"
+        />
 
         {/* Step Content */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 animate-fade-in" key={currentStep}>
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 animate-slide-up-reveal motion-reduce:animate-none" key={currentStep}>
           {/* STEP 1: 10 New Vocab */}
           {currentStep === 1 && (
             <div className="space-y-4">
@@ -442,16 +470,20 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {q.options.map((opt, optIdx) => {
-                            const isSelected = quizAnswers[qIdx] === optIdx;
+                            const selectedForQ = quizAnswers[qIdx];
+                            const isSelected = selectedForQ === optIdx;
+                            const isDimmed = selectedForQ !== undefined && !isSelected;
                             return (
                               <button
                                 key={optIdx}
                                 type="button"
                                 onClick={() => handleSelectQuizAnswer(qIdx, optIdx)}
-                                className={`px-3 py-2 text-xs rounded-lg text-left transition-all border ${
+                                className={`px-3 py-2 text-xs rounded-lg text-left transition-all duration-300 ease-out border hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none ${
                                   isSelected
                                     ? 'bg-[#0F1D38] text-white border-[#0F1D38] font-medium shadow-xs'
-                                    : 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800'
+                                    : `bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 ${
+                                        isDimmed ? 'opacity-60 hover:opacity-100' : ''
+                                      }`
                                 }`}
                               >
                                 {opt}
@@ -465,8 +497,8 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
                 </>
               ) : (
                 /* Quiz Results */
-                <div className="py-6 text-center space-y-4">
-                  <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <div className="py-6 text-center space-y-4 animate-modal-pop motion-reduce:animate-none">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-check-appear motion-reduce:animate-none">
                     <Trophy size={32} />
                   </div>
                   <div>
@@ -474,7 +506,10 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
                       Luar Biasa! Rutinitas Selesai
                     </h3>
                     <p className="text-sm text-stone-600 dark:text-stone-300 mt-1">
-                      Skor kuis harian Anda: <strong className="text-[#C8102E] dark:text-[#FB7185]">{quizScore} / 5</strong>
+                      Skor kuis harian Anda:{' '}
+                      <strong className="text-[#C8102E] dark:text-[#FB7185] font-mono">
+                        <CountUpNumber target={quizScore} durationMs={800} /> / 5
+                      </strong>
                     </p>
                   </div>
                   <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#18233C] border border-stone-200 dark:border-stone-700 max-w-sm mx-auto text-xs text-stone-600 dark:text-stone-300">
@@ -517,9 +552,9 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
                 type="button"
                 disabled={!routineQuizQuestions.every((_, idx) => quizAnswers[idx] !== undefined)}
                 onClick={handleFinishRoutine}
-                className={`flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white rounded-lg transition-all btn-interactive ${
+                className={`flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white rounded-lg transition-all duration-300 ease-out motion-reduce:transition-none ${
                   routineQuizQuestions.every((_, idx) => quizAnswers[idx] !== undefined)
-                    ? 'bg-[#C8102E] hover:bg-[#A00C24] shadow-sm active:scale-95 animate-pulse-subtle'
+                    ? 'bg-[#C8102E] hover:bg-[#A00C24] shadow-sm hover:scale-105 active:scale-95'
                     : 'bg-stone-300 dark:bg-stone-700 cursor-not-allowed text-stone-500'
                 }`}
               >

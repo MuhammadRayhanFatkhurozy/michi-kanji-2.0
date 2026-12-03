@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import heroFujiImg from '../../assets/images/hero_fuji_pagoda_sakura_1796012226073.jpg';
 import mascotGif from '../../assets/ai_sensei_mascot.gif';
+import { ScrollReveal, ScaleProgressBar } from '../common/MotionPrimitives';
 
 interface DashboardPageProps {
   progress: UserProgress;
@@ -255,7 +256,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <div className="space-y-4 sm:space-y-6 text-[#F4F1EB]">
       {/* 1. WELCOME HERO BANNER */}
-      <section
+      <ScrollReveal as="section">
+      <div
         aria-label="Sambutan Kanji Michi"
         className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#0D1C38] border border-white/10 min-h-[164px] sm:min-h-[205px] lg:min-h-[224px] flex items-center shadow-[0_14px_34px_-12px_rgba(3,8,22,0.75)]"
       >
@@ -321,14 +323,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <SakuraFlowerIcon className="w-5 h-5 sm:w-6 sm:h-6 opacity-95" />
           </div>
         </div>
-      </section>
+      </div>
+      </ScrollReveal>
 
       {/* DESKTOP BALANCED MIDDLE GRID: Daily Card (Left) + Overview & Roadmap (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
         {/* 2. DAILY LEARNING CARD (Belajar Hari Ini) */}
-        <section
+        <ScrollReveal as="section" staggerIndex={1} staggerMs={70} className="lg:col-span-5 flex">
+        <div
           aria-labelledby="daily-learning-heading"
-          className="lg:col-span-5 bg-[#142443] border border-[#243963] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)]"
+          className="w-full bg-[#142443] border border-[#243963] rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)] card-hover-effect"
         >
           {/* Card Header */}
           <div className="flex items-center justify-between gap-2">
@@ -402,18 +406,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate(recommendedTarget)}
-            className="w-full min-h-[44px] py-2.5 px-5 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] active:scale-[0.985] text-[#F4F1EB] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(213,16,59,0.65)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
+            className="w-full min-h-[44px] py-2.5 px-5 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] hover:scale-105 active:scale-95 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(213,16,59,0.65)] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE] motion-reduce:transition-none"
           >
             <Play size={14} className="fill-current" />
             <span>Lanjutkan Belajar</span>
             <ArrowRight size={15} />
           </button>
-        </section>
+        </div>
+        </ScrollReveal>
 
         {/* RIGHT COLUMN ON DESKTOP: Ringkasan Belajar + JLPT Roadmap */}
         <div className="lg:col-span-7 flex flex-col justify-between gap-4 sm:gap-5">
           {/* 3. LEARNING OVERVIEW (Ringkasan Belajar) */}
-          <section aria-labelledby="learning-overview-heading" className="space-y-3">
+          <ScrollReveal as="section" staggerIndex={2} staggerMs={70}>
+          <div aria-labelledby="learning-overview-heading" className="space-y-3">
             <div className="flex items-center gap-2">
               <OverviewBarsIcon className="w-5 h-5 shrink-0" />
               <h2
@@ -426,10 +432,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
             <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
               {/* Card 1: Streak Belajar */}
+              <ScrollReveal staggerIndex={0} staggerMs={70}>
               <button
                 type="button"
                 onClick={() => onNavigate('progress')}
-                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+                className="w-full h-full bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all duration-300 ease-out card-hover-effect active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] motion-reduce:transition-none"
               >
                 <div className="w-8 h-8 rounded-xl bg-amber-500/12 flex items-center justify-center">
                   <Flame size={19} className="text-[#FF9E2C] fill-[#FF8811]" />
@@ -444,12 +451,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <span className="text-[11px] sm:text-xs text-[#9AAAC5]">Hari</span>
                 </div>
               </button>
+              </ScrollReveal>
 
               {/* Card 2: Total Waktu */}
+              <ScrollReveal staggerIndex={1} staggerMs={70}>
               <button
                 type="button"
                 onClick={() => onNavigate('progress')}
-                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+                className="w-full h-full bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all duration-300 ease-out card-hover-effect active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] motion-reduce:transition-none"
               >
                 <div className="w-8 h-8 rounded-xl bg-indigo-400/12 flex items-center justify-center">
                   <Clock size={19} className="text-[#88A2E8]" />
@@ -464,12 +473,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <span className="text-[11px] sm:text-xs text-[#9AAAC5]">Menit</span>
                 </div>
               </button>
+              </ScrollReveal>
 
               {/* Card 3: Kanji Dikuasai */}
+              <ScrollReveal staggerIndex={2} staggerMs={70}>
               <button
                 type="button"
                 onClick={() => onNavigate('kanji')}
-                className="bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+                className="w-full h-full bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl px-2 py-3.5 sm:p-4 text-center flex flex-col items-center justify-between gap-2 transition-all duration-300 ease-out card-hover-effect active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] motion-reduce:transition-none"
               >
                 <div className="w-8 h-8 rounded-xl bg-[#243A68]/70 border border-white/10 flex items-center justify-center">
                   <span className="font-kanji text-sm sm:text-base font-bold text-[#F4F1EB] leading-none">
@@ -488,15 +499,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </span>
                 </div>
               </button>
+              </ScrollReveal>
             </div>
-          </section>
+          </div>
+          </ScrollReveal>
 
           {/* 4. JLPT ROADMAP CARD */}
-          <section aria-labelledby="jlpt-roadmap-heading">
+          <ScrollReveal as="section" staggerIndex={3} staggerMs={70}>
+          <div aria-labelledby="jlpt-roadmap-heading">
             <button
               type="button"
               onClick={() => onNavigate('progress')}
-              className="w-full relative overflow-hidden bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl p-4 sm:p-5 text-left transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)]"
+              className="w-full relative overflow-hidden bg-[#142443] border border-[#243963] hover:border-[#395790] rounded-2xl p-4 sm:p-5 text-left transition-all duration-300 ease-out card-hover-effect active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)] motion-reduce:transition-none"
             >
               {/* Subtle Mt. Fuji Decoration */}
               <FujiSilhouetteSvg className="absolute right-0 bottom-0 w-3/5 sm:w-1/2 h-full pointer-events-none" />
@@ -518,13 +532,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </span>
                 </div>
 
-                {/* Progress Bar */}
-                <div className="w-full h-2.5 rounded-full bg-[#24375E] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#D5103B] to-[#EE4B6A] transition-all duration-700"
-                    style={{ width: `${visualRoadmapWidth}%` }}
-                  />
-                </div>
+                {/* Progress Bar (GPU scaleX) */}
+                <ScaleProgressBar
+                  value={visualRoadmapWidth}
+                  max={100}
+                  ariaLabel="Progres JLPT Roadmap menuju N3"
+                  trackClassName="w-full h-2.5 rounded-full bg-[#24375E] overflow-hidden"
+                  fillClassName="h-full w-full rounded-full bg-gradient-to-r from-[#D5103B] to-[#EE4B6A]"
+                />
 
                 {/* Bottom Info Row */}
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -544,12 +559,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
               </div>
             </button>
-          </section>
+          </div>
+          </ScrollReveal>
         </div>
       </div>
 
       {/* 5. JAPANESE CORNER */}
-      <section aria-labelledby="japanese-corner-heading" className="space-y-3">
+      <ScrollReveal as="section" staggerIndex={4} staggerMs={70}>
+      <div aria-labelledby="japanese-corner-heading" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <ToriiGateIcon className="w-5 h-5 shrink-0" />
@@ -582,7 +599,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               setIsFactModalOpen(true);
             }
           }}
-          className="relative overflow-hidden bg-gradient-to-r from-[#142443] via-[#162749] to-[#1D2448] border border-[#243963] hover:border-[#3B568E] rounded-2xl px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 sm:gap-6 cursor-pointer transition-all shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
+          className="relative overflow-hidden bg-gradient-to-r from-[#142443] via-[#162749] to-[#1D2448] border border-[#243963] hover:border-[#3B568E] rounded-2xl px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 sm:gap-6 cursor-pointer transition-all duration-300 ease-out card-hover-effect active:scale-95 shadow-[0_12px_28px_-14px_rgba(3,8,20,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE] motion-reduce:transition-none"
           aria-label="Baca detail Fakta Unik Jepang"
         >
           {/* Left Cultural Info */}
@@ -643,17 +660,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             />
           </div>
         </div>
-      </section>
+      </div>
+      </ScrollReveal>
 
       {/* CULTURAL FACT DETAIL MODAL */}
       {isFactModalOpen && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[75] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[75] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setIsFactModalOpen(false)}
           >
             <div
-              className="w-full max-w-md bg-[#142443] border border-[#2B4370] text-[#F4F1EB] rounded-2xl p-5 shadow-2xl space-y-4 animate-scale-up"
+              className="w-full max-w-md bg-[#142443] border border-[#2B4370] text-[#F4F1EB] rounded-2xl p-5 shadow-2xl space-y-4 animate-modal-pop motion-reduce:animate-none"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">

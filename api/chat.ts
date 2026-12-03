@@ -128,8 +128,15 @@ export default async function handler(req: any, res: any) {
       return res.status(400).json({ error: 'Pesan tidak boleh kosong.', code: 'EMPTY_MESSAGE' });
     }
 
-    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    const rawCandidates = [
+      process.env.GEMINI_API_KEY,
+      process.env.GOOGLE_API_KEY,
+      process.env.API_KEY,
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+    ];
+    const apiKey =
+      rawCandidates.map((v) => (v || '').trim()).find((v) => v && v !== 'MY_GEMINI_API_KEY') || '';
+    if (!apiKey) {
       return res.status(503).json({
         error: 'Kunci API Gemini belum terpasang di server. Silakan tambahkan atau pilih GEMINI_API_KEY di panel Settings > Secrets.',
         code: 'MISSING_API_KEY',

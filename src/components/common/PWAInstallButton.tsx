@@ -44,8 +44,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'c
           onClick={() => setShowIOSGuide(true)}
           className={
             variant === 'full'
-              ? 'w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 transition-all'
-              : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 transition-all shrink-0 whitespace-nowrap'
+              ? 'w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 transition-all duration-300 ease-out active:scale-95'
+              : 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-700 transition-all duration-300 ease-out hover:scale-105 active:scale-95 shrink-0 whitespace-nowrap'
           }
         >
           <Smartphone size={14} />
@@ -55,11 +55,11 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'c
         {showIOSGuide && (
           <ModalPortal>
             <div
-              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4"
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 animate-fade-in motion-reduce:animate-none"
               onClick={() => setShowIOSGuide(false)}
             >
               <div
-                className="w-full max-w-[92vw] sm:max-w-sm max-h-[85dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#131B2E] border border-stone-200 dark:border-stone-700 p-4 sm:p-6 shadow-xl space-y-4"
+                className="w-full max-w-[92vw] sm:max-w-sm max-h-[85dvh] overflow-y-auto rounded-2xl bg-white dark:bg-[#131B2E] border border-stone-200 dark:border-stone-700 p-4 sm:p-6 shadow-xl space-y-4 animate-modal-pop motion-reduce:animate-none"
                 onClick={(e) => e.stopPropagation()}
               >
               <div className="flex items-start justify-between gap-2">

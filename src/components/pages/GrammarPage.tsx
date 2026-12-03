@@ -22,6 +22,7 @@ import {
   AlertTriangle,
   HelpCircle,
 } from 'lucide-react';
+import { ScrollReveal } from '../common/MotionPrimitives';
 
 interface GrammarPageProps {
   grammarList: GrammarPoint[];
@@ -163,15 +164,15 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
 
       {/* Grammar Cards List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-        {filteredGrammar.map((item) => {
+        {filteredGrammar.map((item, idx) => {
           const isCompleted = progress.completedGrammar.includes(item.id);
           const isBookmarked = progress.bookmarkedGrammar.includes(item.id);
 
           return (
+            <ScrollReveal key={item.id} staggerIndex={idx % 8}>
             <div
-              key={item.id}
               onClick={() => handleOpenDetail(item)}
-              className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect active:scale-98 animate-fade-in cursor-pointer flex flex-col justify-between group space-y-2.5 sm:space-y-4"
+              className="h-full bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect active:scale-95 transition-all duration-300 ease-out cursor-pointer flex flex-col justify-between group space-y-2.5 sm:space-y-4 motion-reduce:transition-none"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -241,6 +242,7 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                 </button>
               </div>
             </div>
+            </ScrollReveal>
           );
         })}
       </div>
@@ -249,11 +251,11 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
       {selectedPoint && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setSelectedPoint(null)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-in zoom-in-95 duration-150"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-2xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-modal-pop motion-reduce:animate-none"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
@@ -427,12 +429,15 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {quiz.options.map((opt, optIdx) => {
                             const isChosen = selectedAns === optIdx;
-                            let style = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800';
+                            const isRightOpt = optIdx === quiz.answerIndex;
+                            let style = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:-translate-y-0.5';
                             if (isAnswered) {
-                              if (optIdx === quiz.answerIndex) {
-                                style = 'bg-emerald-600 text-white border-emerald-600 font-semibold';
+                              if (isRightOpt) {
+                                style = 'bg-emerald-600 text-white border-emerald-600 font-semibold animate-quiz-correct-pulse motion-reduce:animate-none';
                               } else if (isChosen) {
-                                style = 'bg-rose-600 text-white border-rose-600';
+                                style = 'bg-rose-600 text-white border-rose-600 animate-quiz-shake motion-reduce:animate-none';
+                              } else {
+                                style = 'bg-white dark:bg-[#131B2E] text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-700 opacity-60';
                               }
                             }
 
@@ -444,16 +449,19 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                                 onClick={() => {
                                   setUserExerciseAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
                                 }}
-                                className={`px-3 py-2 text-xs rounded-lg text-left transition-all border ${style}`}
+                                className={`px-3 py-2 text-xs rounded-lg text-left transition-all duration-300 ease-out border active:scale-95 flex items-center justify-between gap-2 motion-reduce:transition-none ${style}`}
                               >
-                                {opt}
+                                <span>{opt}</span>
+                                {isAnswered && isRightOpt && (
+                                  <Check size={14} className="shrink-0 animate-check-appear motion-reduce:animate-none" />
+                                )}
                               </button>
                             );
                           })}
                         </div>
 
                         {isAnswered && (
-                          <div className={`p-2.5 rounded-lg text-xs leading-relaxed border ${
+                          <div className={`p-2.5 rounded-lg text-xs leading-relaxed border animate-slide-up-reveal motion-reduce:animate-none ${
                             isCorrect
                               ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                               : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'

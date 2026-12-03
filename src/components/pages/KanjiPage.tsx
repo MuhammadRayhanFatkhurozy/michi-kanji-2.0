@@ -9,6 +9,13 @@ import { KanjiItem, JLPTLevel, UserProgress } from '../../types';
 import { AudioButton } from '../common/AudioButton';
 import { CanvasWriter } from '../common/CanvasWriter';
 import { ModalPortal } from '../common/ModalPortal';
+import { InteractiveQuizSession } from '../common/InteractiveQuizSession';
+import { ScrollReveal } from '../common/MotionPrimitives';
+import {
+  buildQuiz,
+  BuildQuizResult,
+  KanjiQuizScope,
+} from '../../utils/quizEngine';
 import { storageService } from '../../services/storageService';
 import {
   Search,
@@ -20,6 +27,7 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  HelpCircle,
 } from 'lucide-react';
 
 interface KanjiPageProps {
@@ -73,10 +81,30 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
   const [quickCanvasKanji, setQuickCanvasKanji] = useState<KanjiItem | null>(null);
   const [showRomaji, setShowRomaji] = useState<boolean>(showRomajiDefault);
   const [activeModalTab, setActiveModalTab] = useState<'detail' | 'canvas'>('detail');
+  const [isQuizMode, setIsQuizMode] = useState<boolean>(false);
+  const [kanjiQuizScope, setKanjiQuizScope] = useState<KanjiQuizScope>('all');
+  const [quizSession, setQuizSession] = useState<BuildQuizResult | null>(null);
 
   // Pagination states (24 cards per page for smooth mobile rendering across 600 kanji)
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 24;
+
+  const regenerateKanjiQuiz = (
+    nextScope: KanjiQuizScope = kanjiQuizScope,
+    nextLevel: 'ALL' | JLPTLevel = selectedLevel
+  ) => {
+    setQuizSession(
+      buildQuiz({
+        bank: 'kanji',
+        count: 8,
+        level: nextLevel,
+        kanjiScope: nextScope,
+        favoriteIds: progress.bookmarkedKanji,
+        masteredIds: progress.masteredKanji,
+        kanjiList,
+      })
+    );
+  };
 
   // Filter logic
   const filteredKanji = useMemo(() => {
@@ -184,7 +212,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
             <button
               type="button"
               onClick={() => setShowRomaji(!showRomaji)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none ${
                 showRomaji
                   ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
                   : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -196,7 +224,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
             <button
               type="button"
               onClick={() => setShowBookmarksOnly(!showBookmarksOnly)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none ${
                 showBookmarksOnly
                   ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
                   : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -207,6 +235,26 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
                 className={showBookmarksOnly ? 'fill-amber-500 text-amber-500' : ''}
               />
               <span>Disimpan ({progress.bookmarkedKanji.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!isQuizMode) {
+                  const initialScope: KanjiQuizScope = showBookmarksOnly ? 'favorites' : kanjiQuizScope;
+                  setKanjiQuizScope(initialScope);
+                  regenerateKanjiQuiz(initialScope, selectedLevel);
+                }
+                setIsQuizMode((prev) => !prev);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none ${
+                isQuizMode
+                  ? 'bg-[#C8102E] text-white border-[#C8102E]'
+                  : 'bg-[#0F1D38] dark:bg-[#C8102E] text-white border-transparent hover:opacity-95'
+              }`}
+            >
+              <HelpCircle size={14} />
+              <span>{isQuizMode ? 'Kembali ke Daftar Kanji' : 'Latihan Kuis'}</span>
             </button>
           </div>
         </div>
@@ -227,7 +275,12 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
                   <button
                     key={lvl}
                     type="button"
-                    onClick={() => setSelectedLevel(lvl)}
+                    onClick={() => {
+                      setSelectedLevel(lvl);
+                      if (isQuizMode) {
+                        regenerateKanjiQuiz(kanjiQuizScope, lvl);
+                      }
+                    }}
                     className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
@@ -265,6 +318,55 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
         </div>
       </div>
 
+      {isQuizMode && quizSession ? (
+        <InteractiveQuizSession
+          questions={quizSession.questions}
+          meta={quizSession.meta}
+          finishTitle="Kuis Kanji Selesai!"
+          onRestart={() => regenerateKanjiQuiz(kanjiQuizScope, selectedLevel)}
+          onProgressUpdated={onProgressUpdated}
+          topControls={
+            <div className="flex flex-col items-center gap-2 pb-2 border-b border-stone-100 dark:border-stone-800">
+              <div className="inline-flex items-center gap-1 p-1 bg-stone-100 dark:bg-[#18233C] rounded-xl text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKanjiQuizScope('all');
+                    regenerateKanjiQuiz('all', selectedLevel);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                    kanjiQuizScope === 'all'
+                      ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400'
+                  }`}
+                >
+                  Semua kanji
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKanjiQuizScope('favorites');
+                    regenerateKanjiQuiz('favorites', selectedLevel);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                    kanjiQuizScope === 'favorites'
+                      ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400'
+                  }`}
+                >
+                  Latihan favorit saja ({progress.bookmarkedKanji.length})
+                </button>
+              </div>
+              <span className="text-[11px] text-stone-400">
+                {kanjiQuizScope === 'all'
+                  ? 'Semua kanji aktif · Kartu favorit muncul 3× lebih sering'
+                  : 'Memprioritaskan favorit & menambal dengan kanji belum dikuasai'}
+              </span>
+            </div>
+          }
+        />
+      ) : (
+        <>
       {/* Results Count & Top Quick Pagination */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-400 px-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -315,18 +417,18 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
 
       {/* Kanji Cards Grid - Compact on Mobile, Spacious on Desktop */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        {paginatedKanji.map((item) => {
+        {paginatedKanji.map((item, idx) => {
           const isBookmarked = progress.bookmarkedKanji.includes(item.id);
           const isMastered = progress.masteredKanji.includes(item.id);
           const onSpoken = cleanReadingListForSpeech(item.onyomi);
           const kunSpoken = cleanReadingListForSpeech(item.kunyomi);
 
           return (
-            <div
-              key={item.id}
-              onClick={() => handleOpenDetail(item)}
-              className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect active:scale-98 animate-fade-in cursor-pointer flex flex-col justify-between group relative overflow-hidden space-y-2 sm:space-y-3"
-            >
+            <ScrollReveal key={item.id} staggerIndex={idx % 8} staggerMs={35} maxDelayMs={220}>
+              <div
+                onClick={() => handleOpenDetail(item)}
+                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect transition-all duration-300 ease-out active:scale-95 motion-reduce:transition-none cursor-pointer flex flex-col justify-between group relative overflow-hidden space-y-2 sm:space-y-3 h-full"
+              >
               {/* Card Header */}
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
@@ -434,6 +536,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
                 </span>
               </div>
             </div>
+            </ScrollReveal>
           );
         })}
       </div>
@@ -451,7 +554,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
               type="button"
               disabled={safePage === 1}
               onClick={() => goToPage(1)}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               Awal
             </button>
@@ -459,7 +562,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
               type="button"
               disabled={safePage === 1}
               onClick={() => goToPage(safePage - 1)}
-              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               <ChevronLeft size={16} />
             </button>
@@ -481,7 +584,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
                   key={pageNum}
                   type="button"
                   onClick={() => goToPage(pageNum)}
-                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
+                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all duration-300 ease-out hover:scale-105 active:scale-95 ${
                     safePage === pageNum
                       ? 'bg-[#C8102E] text-white shadow-xs'
                       : 'bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -496,7 +599,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
               type="button"
               disabled={safePage === totalPages}
               onClick={() => goToPage(safePage + 1)}
-              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               <ChevronRight size={16} />
             </button>
@@ -504,7 +607,7 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
               type="button"
               disabled={safePage === totalPages}
               onClick={() => goToPage(totalPages)}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               Akhir
             </button>
@@ -523,16 +626,18 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
           </p>
         </div>
       )}
+        </>
+      )}
 
       {/* Quick Stroke Canvas Modal (Quick Practice) */}
       {quickCanvasKanji && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setQuickCanvasKanji(null)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[92vw] sm:max-w-sm max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto p-4 sm:p-6 border border-stone-200 dark:border-stone-700 animate-in zoom-in-95 space-y-3 sm:space-y-4 text-center"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[92vw] sm:max-w-sm max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto p-4 sm:p-6 border border-stone-200 dark:border-stone-700 animate-modal-pop motion-reduce:animate-none space-y-3 sm:space-y-4 text-center"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-2.5">
@@ -587,11 +692,11 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
       {selectedKanji && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setSelectedKanji(null)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-3xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-in zoom-in-95 duration-150"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-3xl max-h-[85dvh] sm:max-h-[90dvh] flex flex-col overflow-hidden border border-stone-200 dark:border-stone-700 animate-modal-pop motion-reduce:animate-none"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}

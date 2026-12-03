@@ -43,10 +43,10 @@ const DEFAULT_PROGRESS: UserProgress = {
   totalStudyMinutes: 145,
   completedLessons: ['minna-1', 'irodori-starter-1'],
   masteredVocab: ['v-watashi', 'v-sensei', 'v-ohayou', 'v-arigatou'],
-  masteredKanji: ['k-n5-1', 'k-n5-2'],
+  masteredKanji: ['k-n5-01', 'k-n5-02'],
   completedGrammar: ['g-wa-desu', 'g-ka-question'],
   bookmarkedVocab: ['v-kaigo-1', 'v-shigoto'],
-  bookmarkedKanji: ['k-n5-3'],
+  bookmarkedKanji: ['k-n5-03'],
   bookmarkedGrammar: ['g-mo-particle'],
   dailyGoal: {
     vocabTarget: 10,

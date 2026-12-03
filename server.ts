@@ -20,6 +20,7 @@ function cleanTextFormatting(text: string): string {
     .trim();
 }
 
+dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -52,10 +53,26 @@ const PORT = resolveServerPort();
 
 app.use(express.json());
 
+function resolveGeminiApiKey(): string {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    process.env.API_KEY,
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  ];
+  for (const candidate of candidates) {
+    const trimmed = (candidate || '').trim();
+    if (trimmed && trimmed !== 'MY_GEMINI_API_KEY') {
+      return trimmed;
+    }
+  }
+  return '';
+}
+
 // Initialize GoogleGenAI client with required aistudio-build user agent header
 function getGeminiClient(): GoogleGenAI | null {
-  const key = (process.env.GEMINI_API_KEY || '').trim();
-  if (!key || key === 'MY_GEMINI_API_KEY') return null;
+  const key = resolveGeminiApiKey();
+  if (!key) return null;
   return new GoogleGenAI({
     apiKey: key,
     httpOptions: {

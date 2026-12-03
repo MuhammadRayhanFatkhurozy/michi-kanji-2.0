@@ -225,7 +225,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
                 setIsNotifOpen((prev) => !prev);
                 setIsProfileOpen(false);
               }}
-              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F4F1EB] hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B]"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#F4F1EB] hover:bg-white/[0.08] hover:scale-105 active:scale-95 transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5103B] motion-reduce:transition-none"
               aria-label="Notifikasi belajar"
               title="Pengingat & Target Hari Ini"
             >
@@ -239,7 +239,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
             </button>
 
             {isNotifOpen && (
-              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-scale-up">
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-modal-pop origin-top-right motion-reduce:animate-none">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2">
                   <span className="text-xs font-semibold text-[#F4F1EB]">
                     Pengingat Hari Ini
@@ -304,7 +304,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
                 setIsProfileOpen((prev) => !prev);
                 setIsNotifOpen(false);
               }}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4B3F9E] hover:bg-[#594BB8] border border-white/15 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center overflow-hidden shadow-sm active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE]"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4B3F9E] hover:bg-[#594BB8] border border-white/15 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center overflow-hidden shadow-sm hover:scale-105 active:scale-95 transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE] motion-reduce:transition-none"
               aria-label="Menu Profil & Akun"
               title={user ? user.displayName || 'Akun Google' : 'Profil & Akun'}
             >
@@ -323,7 +323,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
             </button>
 
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-scale-up">
+              <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#142443] border border-[#243963] text-[#F4F1EB] rounded-2xl shadow-2xl p-3.5 space-y-3 z-50 animate-modal-pop origin-top-right motion-reduce:animate-none">
                 {user ? (
                   <>
                     <div className="flex items-center gap-3 pb-2.5 border-b border-white/10">
@@ -483,7 +483,7 @@ const BottomNavBar: React.FC<BottomNavBarProps> = ({ currentPage, onNavigate }) 
               type="button"
               onClick={() => onNavigate(item.target)}
               aria-current={item.isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] min-w-[44px] transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D5103B] ${
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-[48px] min-w-[44px] transition-all duration-300 ease-out active:scale-95 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D5103B] motion-reduce:transition-none ${
                 item.isActive
                   ? 'text-[#EF233C]'
                   : 'text-[#9AAAC5] hover:text-[#F4F1EB]'
@@ -715,7 +715,7 @@ export default function App() {
 
         {/* Viewport Content Area with bottom clearance above mobile bottom navigation */}
         <main
-          className="flex-1 min-w-0 px-3.5 pt-4 pb-24 md:p-6 lg:p-8 md:pb-10 overflow-x-hidden animate-fade-in"
+          className="flex-1 min-w-0 px-3.5 pt-4 pb-24 md:p-6 lg:p-8 md:pb-10 overflow-x-hidden animate-page-fade motion-reduce:animate-none"
           key={currentPage}
         >
           {currentPage === 'dashboard' && (

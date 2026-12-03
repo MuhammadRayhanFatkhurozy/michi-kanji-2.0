@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { PWAInstallButton } from '../common/PWAInstallButton';
+import { ScrollReveal } from '../common/MotionPrimitives';
 
 interface SettingsPageProps {
   settings: AppSettings;
@@ -102,26 +103,29 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-3xl animate-fade-in">
+    <div className="space-y-6 max-w-3xl">
       {/* Header */}
-      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs animate-fade-in-up">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#18233C] text-white">
-            Konfigurasi Sistem
-          </span>
-          <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">Preferensi Belajar & Database</span>
+      <ScrollReveal>
+        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#18233C] text-white">
+              Konfigurasi Sistem
+            </span>
+            <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">Preferensi Belajar & Database</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0F1D38] dark:text-white mt-1">
+            Pengaturan Aplikasi Kanji Michi
+          </h1>
+          <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+            Sesuaikan tampilan aksara Furigana/Romaji, kecepatan suara default, dan konfigurasi persistensi data.
+          </p>
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#0F1D38] dark:text-white mt-1">
-          Pengaturan Aplikasi Kanji Michi
-        </h1>
-        <p className="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
-          Sesuaikan tampilan aksara Furigana/Romaji, kecepatan suara default, dan konfigurasi persistensi data.
-        </p>
-      </div>
+      </ScrollReveal>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Firebase Authentication & Cloud Firestore Status */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up">
+        <ScrollReveal staggerIndex={0}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
               <CloudCheck size={18} className="text-[#C8102E] shrink-0" />
@@ -189,9 +193,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           )}
         </div>
+        </ScrollReveal>
 
         {/* PWA & Android App Installation */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up">
+        <ScrollReveal staggerIndex={1}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
               <Smartphone size={18} className="text-[#0F1D38] dark:text-amber-300 shrink-0" />
@@ -235,8 +241,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             )}
           </div>
         </div>
+        </ScrollReveal>
         {/* Theme Mode Selection (Light / Dark Mode) */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up">
+        <ScrollReveal staggerIndex={2}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
               {isDarkMode ? (
@@ -283,9 +291,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </button>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Visual & Typography Preferences */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up">
+        <ScrollReveal staggerIndex={3}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <Sparkles size={16} className="text-[#C8102E]" />
             <span>Tampilan Aksara & Teks</span>
@@ -331,9 +341,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </label>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Audio & SpeechSynthesis Preferences */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+        <ScrollReveal staggerIndex={4}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
             <Volume2 size={16} className="text-[#0F1D38] dark:text-white" />
             <span>Pengaturan Suara & Audio (ja-JP)</span>
@@ -390,9 +402,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             )}
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Database & Persistence Architecture */}
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+        <ScrollReveal staggerIndex={5}>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 card-hover-effect">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
               <Database size={16} className="text-emerald-600 shrink-0" />
@@ -465,12 +479,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Save button & Reset */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
           <button
             type="submit"
-            className="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-xl shadow-xs transition-all btn-interactive active:scale-95"
+            className="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-xl shadow-xs transition-all duration-300 ease-out hover:scale-105 active:scale-95"
           >
             {saveSuccess ? 'Pengaturan Tersimpan!' : 'Simpan Pengaturan'}
           </button>
@@ -479,25 +494,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <button
               type="button"
               onClick={() => setShowResetConfirm(true)}
-              className="flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 font-semibold p-2 btn-interactive active:scale-95"
+              className="flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300 font-semibold p-2 transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               <Trash2 size={14} />
               <span>Reset Semua Progres Belajar</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 animate-scale-up">
+            <div className="flex items-center gap-2 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 animate-modal-pop motion-reduce:animate-none">
               <span className="text-xs text-rose-800 dark:text-rose-300 font-medium">Hapus semua data progres?</span>
               <button
                 type="button"
                 onClick={handleExecuteReset}
-                className="px-3 py-1 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs btn-interactive active:scale-95"
+                className="px-3 py-1 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs transition-all duration-300 ease-out hover:scale-105 active:scale-95"
               >
                 Ya, Hapus
               </button>
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="px-3 py-1 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-800 dark:hover:text-white bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg btn-interactive active:scale-95"
+                className="px-3 py-1 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-800 dark:hover:text-white bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg transition-all duration-300 ease-out hover:scale-105 active:scale-95"
               >
                 Batal
               </button>
@@ -508,24 +523,26 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Tentang Kanji Michi section inside Profil / Pengaturan */}
       {onNavigateAbout && (
-        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
-              <Info size={16} className="text-[#C8102E] shrink-0" />
-              <span>Tentang Kanji Michi (漢字道)</span>
-            </h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
-              Informasi kurikulum bertahap, referensi Minna no Nihongo / Irodori, dan panduan belajar.
-            </p>
+        <ScrollReveal>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 card-hover-effect">
+            <div className="space-y-1">
+              <h2 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                <Info size={16} className="text-[#C8102E] shrink-0" />
+                <span>Tentang Kanji Michi (漢字道)</span>
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Informasi kurikulum bertahap, referensi Minna no Nihongo / Irodori, dan panduan belajar.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateAbout}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#18233C] hover:bg-stone-200 dark:hover:bg-[#223456] border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-800 dark:text-white transition-all duration-300 ease-out hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
+            >
+              Buka Halaman Tentang →
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onNavigateAbout}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#18233C] hover:bg-stone-200 dark:hover:bg-[#223456] border border-stone-200 dark:border-stone-700 text-xs font-semibold text-stone-800 dark:text-white transition-colors shrink-0 cursor-pointer"
-          >
-            Buka Halaman Tentang →
-          </button>
-        </div>
+        </ScrollReveal>
       )}
     </div>
   );

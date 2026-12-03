@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { audioService } from '../../services/audioService';
 import { generateSenseiResponse } from '../../services/senseiKnowledgeEngine';
+import { SkeletonLine } from './MotionPrimitives';
 import mascotGif from '../../assets/ai_sensei_mascot.gif';
 
 interface ChatMessage {
@@ -793,7 +794,6 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
 
           {/* Subtle online indicator dot attached naturally near mascot shoulder */}
           <div className="absolute top-1 right-1 flex h-3 w-3 md:h-3.5 md:w-3.5 pointer-events-none">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-3 w-3 md:h-3.5 md:w-3.5 bg-emerald-500 border-2 border-white dark:border-[#090D16] shadow-xs" />
           </div>
         </div>
@@ -804,7 +804,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
         <div
           aria-hidden="true"
           onClick={() => setIsChatOpen(false)}
-          className="fixed inset-0 z-[70] bg-black/35 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 z-[70] bg-black/35 backdrop-blur-[1px] md:hidden animate-fade-in motion-reduce:animate-none"
         />
       )}
 
@@ -818,7 +818,7 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
               ? { left: `${safeBounds.minX}px` }
               : {}),
           }}
-          className={`fixed inset-x-3 bottom-[80px] md:bottom-6 md:inset-x-auto w-auto md:w-[420px] max-w-[calc(100vw-24px)] h-[min(520px,calc(100dvh-156px))] md:h-[min(540px,82dvh)] bg-white dark:bg-[#131B2E] rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-700/90 flex flex-col overflow-hidden animate-scale-up duration-200 ${
+          className={`fixed inset-x-3 bottom-[80px] md:bottom-6 md:inset-x-auto w-auto md:w-[420px] max-w-[calc(100vw-24px)] h-[min(520px,calc(100dvh-156px))] md:h-[min(540px,82dvh)] bg-white dark:bg-[#131B2E] rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-700/90 flex flex-col overflow-hidden animate-modal-pop motion-reduce:animate-none ${
             isRightSided ? 'md:right-6' : 'md:left-6'
           }`}
         >
@@ -996,15 +996,17 @@ export const DraggableFloatingAiButton: React.FC<DraggableFloatingAiButtonProps>
             })}
 
             {isLoadingReply && !messages.some((m) => m.isStreaming) && (
-              <div className="flex gap-2.5 justify-start">
+              <div className="flex gap-2.5 justify-start animate-slide-up-reveal motion-reduce:animate-none">
                 <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
                   <img src={mascotGif} alt="Sensei" className="w-full h-full object-contain" />
                 </div>
-                <div className="p-3 bg-white dark:bg-[#18233C] border border-stone-200 dark:border-stone-700 rounded-2xl rounded-tl-none shadow-2xs">
+                <div className="p-3 bg-white dark:bg-[#18233C] border border-stone-200 dark:border-stone-700 rounded-2xl rounded-tl-none shadow-2xs space-y-2 min-w-[180px]">
                   <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 font-medium">
-                    <span className="inline-block w-2 h-2 rounded-full bg-[#C8102E] animate-ping" />
+                    <span className="inline-block w-2 h-2 rounded-full bg-[#C8102E] animate-pulse" />
                     <span>Sensei sedang mengetik...</span>
                   </div>
+                  <SkeletonLine className="h-2.5 w-36 rounded bg-stone-200 dark:bg-stone-700/70" />
+                  <SkeletonLine className="h-2.5 w-24 rounded bg-stone-100 dark:bg-stone-700/50" />
                 </div>
               </div>
             )}

@@ -22,6 +22,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ScrollReveal } from '../common/MotionPrimitives';
 
 interface FlashcardsPageProps {
   onProgressUpdated?: (newProgress: any) => void;
@@ -130,7 +131,7 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="self-start md:self-auto flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] active:scale-95 btn-interactive rounded-xl shadow-xs transition-all shrink-0"
+            className="self-start md:self-auto flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#C8102E] hover:bg-[#A00C24] hover:scale-105 active:scale-95 btn-interactive rounded-xl shadow-xs transition-all duration-300 ease-out shrink-0 motion-reduce:transition-none"
           >
             <Plus size={15} />
             <span>Buat Kartu Baru</span>
@@ -162,7 +163,8 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
 
       {/* Main Flashcard Stage */}
       {filteredCards.length > 0 && currentCard ? (
-        <div className="max-w-xl mx-auto space-y-5 animate-scale-up">
+        <ScrollReveal>
+        <div className="max-w-xl mx-auto space-y-5">
           {/* Progress Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 font-mono">
             <span>Kartu {currentCardIndex + 1} dari {filteredCards.length}</span>
@@ -171,25 +173,40 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
 
           {/* Interactive 3D Flip Card */}
           <div
-            onClick={() => setIsFlipped(!isFlipped)}
-            className="w-full min-h-[215px] sm:min-h-[300px] bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border-2 border-stone-200/90 dark:border-stone-700 shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col justify-between text-center select-none relative group card-hover-effect active:scale-99"
+            role="button"
+            tabIndex={0}
+            aria-pressed={isFlipped}
+            aria-label={
+              isFlipped
+                ? `Sisi belakang kartu: ${currentCard.backIndonesian}. Klik untuk membalik kembali.`
+                : `Sisi depan kartu: ${currentCard.frontJapanese}. Klik untuk membalik kartu.`
+            }
+            onClick={() => setIsFlipped((prev) => !prev)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIsFlipped((prev) => !prev);
+              }
+            }}
+            className="km-flip-scene w-full cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E] rounded-2xl sm:rounded-3xl"
           >
-            {/* Top row */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-                {currentCard.type.toUpperCase()}
-              </span>
-              <span className="text-stone-400 flex items-center gap-1 text-[11px]">
-                <RotateCw size={13} className="group-hover:rotate-180 transition-transform duration-500" />
-                <span>Klik untuk membalik kartu</span>
-              </span>
-            </div>
+            <div
+              data-flipped={isFlipped ? 'true' : 'false'}
+              className="km-flip-card w-full min-h-[225px] sm:min-h-[300px]"
+            >
+              {/* FRONT FACE */}
+              <div className="km-flip-face w-full min-h-[225px] sm:min-h-[300px] bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border-2 border-stone-200/90 dark:border-stone-700 shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col justify-between text-center group">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+                    {currentCard.type.toUpperCase()}
+                  </span>
+                  <span className="text-stone-400 flex items-center gap-1 text-[11px]">
+                    <RotateCw size={13} className="group-hover:rotate-180 transition-transform duration-500 ease-out" />
+                    <span>Klik untuk membalik kartu</span>
+                  </span>
+                </div>
 
-            {/* Content (Front vs Back) */}
-            <div className="my-4 sm:my-8 space-y-2.5 sm:space-y-3">
-              {!isFlipped ? (
-                /* FRONT: Japanese */
-                <div className="space-y-2 animate-fade-in">
+                <div className="my-4 sm:my-8 space-y-2">
                   <div className="text-3xl sm:text-5xl font-kanji font-bold text-[#0F1D38] dark:text-white break-words">
                     {currentCard.frontJapanese}
                   </div>
@@ -198,14 +215,30 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
                       {currentCard.frontSub}
                     </div>
                   )}
-                  <div className="pt-2">
+                  <div className="pt-2 inline-block" onClick={(e) => e.stopPropagation()}>
                     <AudioButton text={currentCard.frontJapanese} size="sm" />
                   </div>
                 </div>
-              ) : (
-                /* BACK: Indonesian Meaning & Example */
-                <div className="space-y-3 animate-fade-in">
-                  <div className="text-2xl sm:text-3xl font-bold text-[#C8102E] break-words">
+
+                <div className="text-xs text-stone-400 font-medium">
+                  Klik kartu untuk melihat arti
+                </div>
+              </div>
+
+              {/* BACK FACE */}
+              <div className="km-flip-face km-flip-face-back w-full min-h-[225px] sm:min-h-[300px] bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl p-4 sm:p-8 border-2 border-[#C8102E]/40 dark:border-[#F18BAE]/40 shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col justify-between text-center group">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FDF2F4] dark:bg-[#C8102E]/20 text-[#C8102E] dark:text-[#F18BAE]">
+                    ARTI JAWABAN
+                  </span>
+                  <span className="text-stone-400 flex items-center gap-1 text-[11px]">
+                    <RotateCw size={13} className="group-hover:rotate-180 transition-transform duration-500 ease-out" />
+                    <span>Klik untuk balik depan</span>
+                  </span>
+                </div>
+
+                <div className="my-4 sm:my-6 space-y-3">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#C8102E] dark:text-[#FB7185] break-words">
                     {currentCard.backIndonesian}
                   </div>
 
@@ -219,22 +252,21 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
                     Interval SRS berikutnya: {currentCard.intervalDays} hari · Repetisi: {currentCard.repetitions}x
                   </div>
                 </div>
-              )}
-            </div>
 
-            {/* Bottom prompt */}
-            <div className="text-xs text-stone-400 font-medium">
-              {!isFlipped ? 'Klik kartu untuk melihat arti' : 'Pilih tingkat kemudahan di bawah:'}
+                <div className="text-xs text-stone-400 font-medium">
+                  Pilih tingkat kemudahan di bawah:
+                </div>
+              </div>
             </div>
           </div>
 
           {/* SRS Rating Action Buttons */}
           {isFlipped ? (
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 animate-fade-in-up">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 animate-slide-up-reveal motion-reduce:animate-none">
               <button
                 type="button"
                 onClick={() => handleSRSReview('difficult')}
-                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-all flex flex-col items-center justify-center text-center gap-1 card-hover-effect btn-interactive active:scale-95"
+                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-all duration-300 ease-out flex flex-col items-center justify-center text-center gap-1 card-hover-effect hover:scale-105 active:scale-95 motion-reduce:transition-none"
               >
                 <AlertCircle size={16} />
                 <span>Sulit (1 Hari)</span>
@@ -243,7 +275,7 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
               <button
                 type="button"
                 onClick={() => handleSRSReview('learning')}
-                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-all flex flex-col items-center justify-center text-center gap-1 card-hover-effect btn-interactive active:scale-95"
+                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-all duration-300 ease-out flex flex-col items-center justify-center text-center gap-1 card-hover-effect hover:scale-105 active:scale-95 motion-reduce:transition-none"
               >
                 <RotateCw size={16} />
                 <span>Cukup Hafal</span>
@@ -252,7 +284,7 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
               <button
                 type="button"
                 onClick={() => handleSRSReview('mastered')}
-                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-all flex flex-col items-center justify-center text-center gap-1 card-hover-effect btn-interactive active:scale-95"
+                className="p-2.5 sm:p-3 text-[11px] sm:text-xs font-semibold rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-all duration-300 ease-out flex flex-col items-center justify-center text-center gap-1 card-hover-effect hover:scale-105 active:scale-95 motion-reduce:transition-none"
               >
                 <CheckCircle2 size={16} />
                 <span>Sangat Mudah</span>
@@ -262,31 +294,34 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
             <button
               type="button"
               onClick={() => setIsFlipped(true)}
-              className="w-full py-3 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-xl shadow-xs transition-all btn-interactive active:scale-98 animate-pulse-subtle"
+              className="w-full py-3 text-xs font-semibold text-white bg-[#0F1D38] hover:bg-[#0A1224] rounded-xl shadow-xs transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
             >
               Buka Arti Jawaban
             </button>
           )}
         </div>
+        </ScrollReveal>
       ) : (
-        <div className="p-12 text-center bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md mx-auto animate-fade-in card-hover-effect">
+        <ScrollReveal>
+        <div className="p-12 text-center bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md mx-auto card-hover-effect">
           <Layers size={36} className="mx-auto text-stone-300 dark:text-stone-600 mb-3" />
           <h3 className="text-base font-semibold text-stone-800 dark:text-white">Deck Kosong</h3>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
             Belum ada kartu di deck ini. Tambahkan kartu dari daftar kosakata atau klik tombol Buat Kartu Baru.
           </p>
         </div>
+        </ScrollReveal>
       )}
 
       {/* Create Card Modal */}
       {isAddModalOpen && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setIsAddModalOpen(false)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-md max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto p-4 sm:p-6 border border-stone-200 dark:border-stone-700 animate-in zoom-in-95 space-y-3.5 sm:space-y-4"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-md max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto p-4 sm:p-6 border border-stone-200 dark:border-stone-700 animate-modal-pop motion-reduce:animate-none space-y-3.5 sm:space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-3">

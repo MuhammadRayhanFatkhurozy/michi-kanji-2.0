@@ -7,6 +7,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { VocabItem, VocabCategory, JLPTLevel, UserProgress } from '../../types';
 import { AudioButton } from '../common/AudioButton';
+import { ScrollReveal } from '../common/MotionPrimitives';
 import { storageService } from '../../services/storageService';
 import {
   Search,
@@ -118,7 +119,8 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs">
+      <ScrollReveal>
+        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -227,7 +229,8 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
             </button>
           ))}
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* Results Count & Quick Pagination Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 dark:text-stone-400 px-1">
@@ -277,16 +280,16 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
 
       {/* Vocabulary Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        {paginatedVocab.map((item) => {
+        {paginatedVocab.map((item, idx) => {
           const isBookmarked = progress.bookmarkedVocab.includes(item.id);
           const isMastered = progress.masteredVocab.includes(item.id);
           const isAdded = addedCardId === item.id;
 
           return (
-            <div
-              key={item.id}
-              className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect animate-fade-in flex flex-col justify-between space-y-2.5 sm:space-y-4"
-            >
+            <ScrollReveal key={item.id} staggerIndex={idx % 6} staggerMs={40} maxDelayMs={200}>
+              <div
+                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect transition-all duration-300 ease-out flex flex-col justify-between space-y-2.5 sm:space-y-4 h-full"
+              >
               <div>
                 {/* Header row */}
                 <div className="flex items-center justify-between">
@@ -396,6 +399,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 </button>
               </div>
             </div>
+            </ScrollReveal>
           );
         })}
       </div>
@@ -415,7 +419,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage(1);
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               Awal
             </button>
@@ -426,7 +430,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.max(1, p - 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               <ChevronLeft size={16} />
             </button>
@@ -452,7 +456,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                     setCurrentPage(pageNum);
                     window.scrollTo({ top: 120, behavior: 'smooth' });
                   }}
-                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
+                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all duration-300 ease-out hover:scale-105 active:scale-95 ${
                     currentPage === pageNum
                       ? 'bg-[#C8102E] text-white shadow-xs'
                       : 'bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -470,7 +474,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage((p) => Math.min(totalPages, p + 1));
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               <ChevronRight size={16} />
             </button>
@@ -481,7 +485,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 setCurrentPage(totalPages);
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
-              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2.5 py-1 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 ease-out hover:scale-105 active:scale-95"
             >
               Akhir
             </button>

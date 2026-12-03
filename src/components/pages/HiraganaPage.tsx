@@ -10,16 +10,18 @@ import { HIRAGANA_DATA, KANA_RULES_INFO } from '../../data/kanaData';
 import { AudioButton } from '../common/AudioButton';
 import { CanvasWriter } from '../common/CanvasWriter';
 import { ModalPortal } from '../common/ModalPortal';
+import { InteractiveQuizSession } from '../common/InteractiveQuizSession';
+import { ScrollReveal } from '../common/MotionPrimitives';
+import {
+  buildQuiz,
+  buildKanaMatchingPairs,
+  BuildQuizResult,
+  KanaPairMatchItem,
+} from '../../utils/quizEngine';
 import { storageService } from '../../services/storageService';
 import {
   Search,
-  BookOpen,
-  HelpCircle,
-  Sparkles,
   X,
-  Volume2,
-  RefreshCw,
-  Check,
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
@@ -41,16 +43,20 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
-  // Interactive Quiz state
-  const [quizQuestionIndex, setQuizQuestionIndex] = useState(0);
-  const [quizScore, setQuizScore] = useState(0);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
+  // Dynamic Quiz session powered by quizEngine (initialized lazily when Quiz tab is opened)
+  const [quizSession, setQuizSession] = useState<BuildQuizResult | null>(null);
 
-  // Matching game state
+  // Dynamic Matching game state (Hiragana <-> Romaji or Hiragana <-> Katakana)
+  const [matchMode, setMatchMode] = useState<'katakana' | 'romaji'>('katakana');
+  const [matchingState, setMatchingState] = useState<{
+    pairs: KanaPairMatchItem[];
+    rightColumnKatakana: string[];
+    rightColumnRomaji: string[];
+  }>(() => buildKanaMatchingPairs({ count: 5 }));
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [selectedCardA, setSelectedCardA] = useState<string | null>(null);
   const [selectedCardB, setSelectedCardB] = useState<string | null>(null);
+  const [wrongMatchPair, setWrongMatchPair] = useState<{ left: string; right: string } | null>(null);
 
   const filteredList = HIRAGANA_DATA.filter((k) => {
     if (selectedCategory !== 'all' && k.category !== selectedCategory) return false;
@@ -104,50 +110,22 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
     touchStartYRef.current = null;
   };
 
-  // 5 Quiz questions
-  const quizList = [
-    { char: 'あ', correctRomaji: 'a', options: ['a', 'o', 'e', 'u'] },
-    { char: 'し', correctRomaji: 'shi', options: ['sa', 'shi', 'su', 'se'] },
-    { char: 'ん', correctRomaji: 'n', options: ['m', 'n', 'ng', 'r'] },
-    { char: 'が', correctRomaji: 'ga', options: ['ka', 'ga', 'ba', 'da'] },
-    { char: 'きょ', correctRomaji: 'kyo', options: ['kyo', 'kya', 'kyu', 'sho'] },
-  ];
-
-  const handleSelectQuizAnswer = (optionIdx: number) => {
-    if (selectedQuizOption !== null) return;
-    setSelectedQuizOption(optionIdx);
-
-    const isCorrect = quizList[quizQuestionIndex].options[optionIdx] === quizList[quizQuestionIndex].correctRomaji;
-    if (isCorrect) {
-      setQuizScore((prev) => prev + 1);
-    }
-
-    setTimeout(() => {
-      if (quizQuestionIndex + 1 < quizList.length) {
-        setQuizQuestionIndex((prev) => prev + 1);
-        setSelectedQuizOption(null);
-      } else {
-        setQuizFinished(true);
-        try {
-          storageService.incrementStudyMinutes(2);
-        } catch {}
-        try {
-          confetti({ particleCount: 50 });
-        } catch {}
-      }
-    }, 1200);
-  };
-
   const resetQuiz = () => {
-    setQuizQuestionIndex(0);
-    setQuizScore(0);
-    setQuizFinished(false);
-    setSelectedQuizOption(null);
+    setQuizSession(buildQuiz({ bank: 'hiragana', count: 8 }));
   };
 
-  // Matching game items (4 pairs)
-  const matchChars = ['あ', 'い', 'う', 'え'];
-  const matchRomajis = ['u', 'a', 'e', 'i'];
+  const resetMatchingGame = (nextMode: 'katakana' | 'romaji' = matchMode) => {
+    setMatchMode(nextMode);
+    setMatchingState(buildKanaMatchingPairs({ count: 5 }));
+    setMatchedPairs([]);
+    setSelectedCardA(null);
+    setSelectedCardB(null);
+  };
+
+  const rightColumnItems =
+    matchMode === 'katakana'
+      ? matchingState.rightColumnKatakana
+      : matchingState.rightColumnRomaji;
 
   const handleSelectMatchA = (char: string) => {
     if (matchedPairs.includes(char)) return;
@@ -155,23 +133,26 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
     checkMatch(char, selectedCardB);
   };
 
-  const handleSelectMatchB = (romaji: string) => {
-    const pairChar = matchChars.find(
-      (c) => HIRAGANA_DATA.find((item) => item.char === c)?.romaji === romaji
+  const handleSelectMatchB = (rightVal: string) => {
+    const pairItem = matchingState.pairs.find((p) =>
+      matchMode === 'katakana' ? p.katakana === rightVal : p.romaji === rightVal
     );
-    if (!pairChar || matchedPairs.includes(pairChar)) return;
-    setSelectedCardB(romaji);
-    checkMatch(selectedCardA, romaji);
+    if (!pairItem || matchedPairs.includes(pairItem.hiragana)) return;
+    setSelectedCardB(rightVal);
+    checkMatch(selectedCardA, rightVal);
   };
 
-  const checkMatch = (char: string | null, romaji: string | null) => {
-    if (!char || !romaji) return;
-    const targetRomaji = HIRAGANA_DATA.find((k) => k.char === char)?.romaji;
-    if (targetRomaji === romaji) {
+  const checkMatch = (char: string | null, rightVal: string | null) => {
+    if (!char || !rightVal) return;
+    const pairItem = matchingState.pairs.find((p) => p.hiragana === char);
+    const expectedRight =
+      matchMode === 'katakana' ? pairItem?.katakana : pairItem?.romaji;
+    if (expectedRight && expectedRight === rightVal) {
+      const nextCount = matchedPairs.length + 1;
       setMatchedPairs((prev) => [...prev, char]);
       setSelectedCardA(null);
       setSelectedCardB(null);
-      if (matchedPairs.length + 1 === matchChars.length) {
+      if (nextCount === matchingState.pairs.length) {
         try {
           storageService.incrementStudyMinutes(2);
         } catch {}
@@ -180,10 +161,12 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
         } catch {}
       }
     } else {
+      setWrongMatchPair({ left: char, right: rightVal });
       setTimeout(() => {
+        setWrongMatchPair(null);
         setSelectedCardA(null);
         setSelectedCardB(null);
-      }, 700);
+      }, 550);
     }
   };
 
@@ -211,7 +194,7 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
             <button
               type="button"
               onClick={onNavigateToKatakana}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
             >
               Beralih ke Katakana (ア) →
             </button>
@@ -245,7 +228,12 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('quiz')}
+                onClick={() => {
+                  if (!quizSession) {
+                    setQuizSession(buildQuiz({ bank: 'hiragana', count: 8 }));
+                  }
+                  setActiveTab('quiz');
+                }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'quiz'
                     ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
@@ -315,7 +303,7 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
               <div
                 key={item.char}
                 onClick={() => setSelectedChar(item)}
-                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect active:scale-95 animate-fade-in cursor-pointer flex flex-col items-center justify-between group"
+                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect transition-all duration-300 ease-out active:scale-95 animate-fade-in motion-reduce:transition-none motion-reduce:animate-none cursor-pointer flex flex-col items-center justify-between group"
               >
                 <div className="w-full flex items-center justify-between text-[10px] sm:text-[11px] text-stone-400">
                   <span className="font-mono">{item.strokeCount}g</span>
@@ -340,155 +328,140 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
       {/* TAB 2: Rules */}
       {activeTab === 'rules' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white">
-              {KANA_RULES_INFO.sokuon.title}
-            </h3>
-            <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-              {KANA_RULES_INFO.sokuon.description}
-            </p>
-            <div className="space-y-2 pt-2">
-              {KANA_RULES_INFO.sokuon.examples.map((ex, idx) => (
-                <div key={idx} className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 flex items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="font-bold text-stone-900 dark:text-white font-jp text-sm">{ex.word}</div>
-                    <div className="text-xs text-stone-500 dark:text-stone-400 font-mono">{ex.romaji} — {ex.meaning}</div>
-                    <div className="text-[11px] text-stone-600 dark:text-stone-300 mt-0.5">{ex.note}</div>
+          <ScrollReveal staggerIndex={0}>
+            <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4 card-hover-effect h-full">
+              <h3 className="text-base font-bold text-stone-900 dark:text-white">
+                {KANA_RULES_INFO.sokuon.title}
+              </h3>
+              <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                {KANA_RULES_INFO.sokuon.description}
+              </p>
+              <div className="space-y-2 pt-2">
+                {KANA_RULES_INFO.sokuon.examples.map((ex, idx) => (
+                  <div key={idx} className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 flex items-center justify-between gap-3 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-stone-900 dark:text-white font-jp text-sm">{ex.word}</div>
+                      <div className="text-xs text-stone-500 dark:text-stone-400 font-mono">{ex.romaji} — {ex.meaning}</div>
+                      <div className="text-[11px] text-stone-600 dark:text-stone-300 mt-0.5">{ex.note}</div>
+                    </div>
+                    <div className="shrink-0">
+                      <AudioButton text={ex.word} size="sm" />
+                    </div>
                   </div>
-                  <div className="shrink-0">
-                    <AudioButton text={ex.word} size="sm" />
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal staggerIndex={1}>
+            <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4 card-hover-effect h-full">
+              <h3 className="text-base font-bold text-stone-900 dark:text-white">
+                {KANA_RULES_INFO.longVowels.title}
+              </h3>
+              <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                {KANA_RULES_INFO.longVowels.description}
+              </p>
+              <div className="space-y-2 pt-2">
+                {KANA_RULES_INFO.longVowels.examples.map((ex, idx) => (
+                  <div key={idx} className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                    <div className="font-semibold text-stone-900 dark:text-white text-xs">{ex.word}</div>
+                    <div className="text-xs text-[#C8102E] dark:text-[#FB7185] font-medium mt-0.5">{ex.contrast}</div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white">
-              {KANA_RULES_INFO.longVowels.title}
-            </h3>
-            <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-              {KANA_RULES_INFO.longVowels.description}
-            </p>
-            <div className="space-y-2 pt-2">
-              {KANA_RULES_INFO.longVowels.examples.map((ex, idx) => (
-                <div key={idx} className="p-3 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700">
-                  <div className="font-semibold text-stone-900 dark:text-white text-xs">{ex.word}</div>
-                  <div className="text-xs text-[#C8102E] dark:text-[#FB7185] font-medium mt-0.5">{ex.contrast}</div>
-                </div>
-              ))}
+          <ScrollReveal staggerIndex={2} className="md:col-span-2">
+            <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4 card-hover-effect">
+              <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                <AlertTriangle size={18} className="text-amber-500 shrink-0" />
+                <span>Kesalahan Membaca Paling Sering Terjadi (Trap)</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {KANA_RULES_INFO.commonMistakes.map((m, idx) => (
+                  <div key={idx} className="p-3.5 bg-amber-50/50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800 space-y-1 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                    <div className="font-bold text-xs text-amber-900 dark:text-amber-200">{m.title}</div>
+                    <div className="text-xs text-stone-600 dark:text-amber-100/85 leading-relaxed">{m.desc}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div className="md:col-span-2 p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
-              <AlertTriangle size={18} className="text-amber-500 shrink-0" />
-              <span>Kesalahan Membaca Paling Sering Terjadi (Trap)</span>
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {KANA_RULES_INFO.commonMistakes.map((m, idx) => (
-                <div key={idx} className="p-3.5 bg-amber-50/50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800 space-y-1">
-                  <div className="font-bold text-xs text-amber-900 dark:text-amber-200">{m.title}</div>
-                  <div className="text-xs text-stone-600 dark:text-amber-100/85 leading-relaxed">{m.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
       )}
 
       {/* TAB 3: Quiz */}
-      {activeTab === 'quiz' && (
-        <div className="max-w-md mx-auto p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm text-center space-y-6">
-          {!quizFinished ? (
-            <>
-              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 font-mono">
-                <span>Soal {quizQuestionIndex + 1} dari {quizList.length}</span>
-                <span>Skor: {quizScore}</span>
-              </div>
-
-              <div>
-                <div className="text-xs text-stone-500 dark:text-stone-400 font-semibold uppercase">Pilihlah Romaji yang Sesuai:</div>
-                <div className="text-7xl font-jp font-bold text-stone-900 dark:text-white my-4">
-                  {quizList[quizQuestionIndex].char}
-                </div>
-                <AudioButton text={quizList[quizQuestionIndex].char} size="sm" />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {quizList[quizQuestionIndex].options.map((opt, optIdx) => {
-                  const isSelected = selectedQuizOption === optIdx;
-                  const isCorrect = opt === quizList[quizQuestionIndex].correctRomaji;
-
-                  let btnStyle = 'bg-stone-50 dark:bg-[#18233C] hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700';
-                  if (selectedQuizOption !== null) {
-                    if (isCorrect) {
-                      btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-bold';
-                    } else if (isSelected) {
-                      btnStyle = 'bg-rose-600 text-white border-rose-600';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => handleSelectQuizAnswer(optIdx)}
-                      className={`p-3 text-sm font-mono font-bold rounded-xl border transition-all ${btnStyle}`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <div className="space-y-4 py-4">
-              <Sparkles size={48} className="mx-auto text-amber-500" />
-              <h3 className="text-xl font-bold text-stone-900 dark:text-white">Kuis Selesai!</h3>
-              <p className="text-sm text-stone-600 dark:text-stone-300">
-                Skor Anda: <strong className="text-[#C8102E] dark:text-[#FB7185] font-mono">{quizScore} / {quizList.length}</strong>
-              </p>
-              <button
-                type="button"
-                onClick={resetQuiz}
-                className="flex items-center gap-2 mx-auto px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] dark:bg-[#C8102E] rounded-xl hover:bg-[#0A1224] dark:hover:bg-[#A00C24]"
-              >
-                <RefreshCw size={14} />
-                <span>Ulangi Kuis</span>
-              </button>
-            </div>
-          )}
-        </div>
+      {activeTab === 'quiz' && quizSession && (
+        <InteractiveQuizSession
+          questions={quizSession.questions}
+          meta={quizSession.meta}
+          finishTitle="Kuis Hiragana Selesai!"
+          onRestart={resetQuiz}
+        />
       )}
 
       {/* TAB 4: Matching */}
       {activeTab === 'matching' && (
         <div className="max-w-lg mx-auto p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm space-y-4 sm:space-y-5">
-          <div className="text-center">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white">Game Pasangan Aksara & Romaji</h3>
+          <div className="text-center space-y-2">
+            <h3 className="text-base font-bold text-stone-900 dark:text-white">
+              {matchMode === 'katakana'
+                ? 'Game Pasangan Hiragana ↔ Katakana'
+                : 'Game Pasangan Aksara & Romaji'}
+            </h3>
             <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              Klik satu huruf Hiragana di kolom kiri, lalu klik romaji yang cocok di kolom kanan.
+              {matchMode === 'katakana'
+                ? 'Klik satu huruf Hiragana di kolom kiri, lalu klik Katakana pasangannya di kolom kanan.'
+                : 'Klik satu huruf Hiragana di kolom kiri, lalu klik romaji yang cocok di kolom kanan.'}
             </p>
+            <div className="inline-flex items-center gap-1 p-1 bg-stone-100 dark:bg-[#18233C] rounded-xl text-xs">
+              <button
+                type="button"
+                onClick={() => resetMatchingGame('katakana')}
+                className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                  matchMode === 'katakana'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400'
+                }`}
+              >
+                Hiragana ↔ Katakana
+              </button>
+              <button
+                type="button"
+                onClick={() => resetMatchingGame('romaji')}
+                className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                  matchMode === 'romaji'
+                    ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
+                    : 'text-stone-600 dark:text-stone-400'
+                }`}
+              >
+                Hiragana ↔ Romaji
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {/* Left Column */}
             <div className="space-y-2">
               <div className="text-xs font-bold text-stone-400 text-center uppercase tracking-wider">Hiragana</div>
-              {matchChars.map((char) => {
+              {matchingState.pairs.map((pair) => {
+                const char = pair.hiragana;
                 const isMatched = matchedPairs.includes(char);
+                const isWrong = wrongMatchPair?.left === char;
                 const isSelected = selectedCardA === char;
 
                 return (
                   <button
-                    key={char}
+                    key={pair.id}
                     type="button"
                     disabled={isMatched}
                     onClick={() => handleSelectMatchA(char)}
-                    className={`w-full p-3 sm:p-4 rounded-xl text-xl sm:text-2xl font-jp font-bold border transition-all active:scale-95 ${
+                    className={`w-full p-3 sm:p-4 rounded-xl text-xl sm:text-2xl font-jp font-bold border transition-all duration-300 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:animate-none ${
                       isMatched
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 opacity-60'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 opacity-60 animate-quiz-correct-pulse'
+                        : isWrong
+                        ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-500 animate-quiz-shake'
                         : isSelected
                         ? 'bg-[#0F1D38] text-white border-[#0F1D38]'
                         : 'bg-stone-50 dark:bg-[#18233C] hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700'
@@ -502,42 +475,51 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
 
             {/* Right Column */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-stone-400 text-center uppercase tracking-wider">Romaji</div>
-              {matchRomajis.map((romaji) => {
-                const pairChar = matchChars.find(
-                  (c) => HIRAGANA_DATA.find((item) => item.char === c)?.romaji === romaji
+              <div className="text-xs font-bold text-stone-400 text-center uppercase tracking-wider">
+                {matchMode === 'katakana' ? 'Katakana' : 'Romaji'}
+              </div>
+              {rightColumnItems.map((rightVal) => {
+                const pairItem = matchingState.pairs.find((p) =>
+                  matchMode === 'katakana' ? p.katakana === rightVal : p.romaji === rightVal
                 );
-                const isMatched = Boolean(pairChar && matchedPairs.includes(pairChar));
-                const isSelected = selectedCardB === romaji;
+                const isMatched = Boolean(pairItem && matchedPairs.includes(pairItem.hiragana));
+                const isWrong = wrongMatchPair?.right === rightVal;
+                const isSelected = selectedCardB === rightVal;
 
                 return (
                   <button
-                    key={romaji}
+                    key={rightVal}
                     type="button"
                     disabled={isMatched}
-                    onClick={() => handleSelectMatchB(romaji)}
-                    className={`w-full p-3 sm:p-4 rounded-xl text-base sm:text-lg font-mono font-bold border transition-all active:scale-95 ${
+                    onClick={() => handleSelectMatchB(rightVal)}
+                    className={`w-full p-3 sm:p-4 rounded-xl ${
+                      matchMode === 'katakana'
+                        ? 'text-xl sm:text-2xl font-jp'
+                        : 'text-base sm:text-lg font-mono'
+                    } font-bold border transition-all duration-300 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:animate-none ${
                       isMatched
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 opacity-60'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 opacity-60 animate-quiz-correct-pulse'
+                        : isWrong
+                        ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-500 animate-quiz-shake'
                         : isSelected
                         ? 'bg-[#C8102E] text-white border-[#C8102E]'
                         : 'bg-stone-50 dark:bg-[#18233C] hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700'
                     }`}
                   >
-                    {romaji}
+                    {rightVal}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {matchedPairs.length === matchChars.length && (
-            <div className="text-center pt-2">
+          {matchedPairs.length === matchingState.pairs.length && (
+            <div className="text-center pt-2 animate-slide-up-reveal motion-reduce:animate-none">
               <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2">Semua Pasangan Cocok!</div>
               <button
                 type="button"
-                onClick={() => setMatchedPairs([])}
-                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200"
+                onClick={() => resetMatchingGame(matchMode)}
+                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all duration-300 ease-out hover:scale-105 active:scale-95"
               >
                 Main Lagi
               </button>
@@ -550,11 +532,11 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
       {selectedChar && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setSelectedChar(null)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl shadow-2xl w-[94vw] max-w-sm sm:max-w-md p-3.5 sm:p-4.5 border border-stone-200 dark:border-stone-700/80 max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto space-y-2.5 sm:space-y-3"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl shadow-2xl w-[94vw] max-w-sm sm:max-w-md p-3.5 sm:p-4.5 border border-stone-200 dark:border-stone-700/80 max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto space-y-2.5 sm:space-y-3 animate-modal-pop motion-reduce:animate-none"
               onClick={(e) => e.stopPropagation()}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}

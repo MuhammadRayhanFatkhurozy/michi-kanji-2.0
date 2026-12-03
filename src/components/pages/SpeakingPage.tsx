@@ -8,6 +8,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { SpeakingItem, UserProgress } from '../../types';
 import { SPEAKING_DATA } from '../../data/speakingData';
 import { AudioButton } from '../common/AudioButton';
+import { ScrollReveal } from '../common/MotionPrimitives';
 import { audioService, createSpeechRecognizer } from '../../services/audioService';
 import { storageService } from '../../services/storageService';
 import {
@@ -202,9 +203,10 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs animate-fade-in-up">
+      <ScrollReveal>
+        <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#C8102E] text-white">
@@ -244,10 +246,12 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
             </button>
           ))}
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* Main Practice Card */}
-      <div className="max-w-3xl mx-auto bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 md:p-8 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-6 animate-fade-in-up">
+      <ScrollReveal staggerIndex={1}>
+        <div className="max-w-3xl mx-auto bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 md:p-8 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-6">
         {/* Context badge */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold px-2.5 py-1 rounded bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
@@ -328,11 +332,11 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
             )}
 
             {recordedAudioUrl && !isRecording && (
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 animate-scale-up">
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1 animate-modal-pop motion-reduce:animate-none">
                 <button
                   type="button"
                   onClick={handlePlayRecording}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 btn-interactive active:scale-95 transition-all shadow-xs"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 btn-interactive hover:scale-105 active:scale-95 transition-all duration-300 ease-out shadow-xs"
                 >
                   <Play size={13} />
                   <span>{isPlayingRecording ? 'Jeda' : 'Putar Rekaman Saya'}</span>
@@ -340,7 +344,7 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
                 <button
                   type="button"
                   onClick={handleResetRecording}
-                  className="p-1.5 text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 btn-interactive active:scale-95"
+                  className="p-1.5 text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 btn-interactive hover:scale-105 active:scale-95 transition-all duration-300 ease-out"
                   title="Rekam ulang"
                 >
                   <RotateCcw size={14} />
@@ -352,7 +356,7 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
 
         {/* Microphone Error Banner */}
         {micError && (
-          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5 animate-fade-in">
+          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5 animate-slide-up-reveal motion-reduce:animate-none">
             <AlertCircle size={16} className="text-amber-600 shrink-0 mt-0.5" />
             <span>{micError}</span>
           </div>
@@ -360,7 +364,7 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
 
         {/* Speech Recognition Feedback (ja-JP) */}
         {recognizedText && (
-          <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-1 text-xs animate-scale-up">
+          <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-1 text-xs animate-modal-pop motion-reduce:animate-none">
             <span className="font-bold text-blue-900 dark:text-blue-300">
               Teks yang Berhasil Dikenali (Speech-to-Text):
             </span>
@@ -376,12 +380,13 @@ export const SpeakingPage: React.FC<SpeakingPageProps> = ({ onProgressUpdated })
         {/* Pronunciation Notes */}
         <div className="p-4 rounded-xl bg-stone-50 dark:bg-[#18233C] border border-stone-200 dark:border-stone-700 space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
           <div className="font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
-            <Sparkles size={14} className="text-amber-600 animate-pulse" />
+            <Sparkles size={14} className="text-amber-600" />
             <span>Panduan Pengucapan & Aksen Nada (Pitch Accent):</span>
           </div>
           <p className="leading-relaxed">{selectedItem.pronunciationNotes}</p>
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 };

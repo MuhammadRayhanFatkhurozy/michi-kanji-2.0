@@ -6,22 +6,20 @@
 
 import React, { useState, useRef } from 'react';
 import { KanaCharacter, KanaCategory } from '../../types';
-import { KATAKANA_DATA, KANA_RULES_INFO } from '../../data/kanaData';
+import { KATAKANA_DATA } from '../../data/kanaData';
 import { AudioButton } from '../common/AudioButton';
 import { CanvasWriter } from '../common/CanvasWriter';
 import { ModalPortal } from '../common/ModalPortal';
-import { storageService } from '../../services/storageService';
+import { InteractiveQuizSession } from '../common/InteractiveQuizSession';
+import { ScrollReveal } from '../common/MotionPrimitives';
+import { buildQuiz, BuildQuizResult } from '../../utils/quizEngine';
 import {
   Search,
-  Sparkles,
   X,
-  RefreshCw,
   AlertTriangle,
-  FileCode2,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 
 interface KatakanaPageProps {
   onNavigateToHiragana: () => void;
@@ -38,11 +36,8 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
-  // Quiz state
-  const [quizQuestionIndex, setQuizQuestionIndex] = useState(0);
-  const [quizScore, setQuizScore] = useState(0);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
+  // Dynamic Katakana quiz powered by quizEngine (initialized lazily when Quiz tab is opened)
+  const [quizSession, setQuizSession] = useState<BuildQuizResult | null>(null);
 
   const filteredList = KATAKANA_DATA.filter((k) => {
     if (selectedCategory !== 'all' && k.category !== selectedCategory) return false;
@@ -96,46 +91,8 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
     touchStartYRef.current = null;
   };
 
-  const katakanaQuizList = [
-    { char: 'ア', correctRomaji: 'a', options: ['a', 'i', 'u', 'e'] },
-    { char: 'シ', correctRomaji: 'shi', options: ['tsu', 'shi', 'so', 'n'] },
-    { char: 'ツ', correctRomaji: 'tsu', options: ['shi', 'tsu', 'so', 'n'] },
-    { char: 'コーヒー', correctRomaji: 'koohii', options: ['koohii (kopi)', 'koora (cola)', 'keeki (kue)', 'kamera'] },
-    { char: 'ン', correctRomaji: 'n', options: ['so', 'shi', 'n', 'tsu'] },
-  ];
-
-  const handleSelectQuizAnswer = (optionIdx: number) => {
-    if (selectedQuizOption !== null) return;
-    setSelectedQuizOption(optionIdx);
-
-    const isCorrect = katakanaQuizList[quizQuestionIndex].options[optionIdx].startsWith(
-      katakanaQuizList[quizQuestionIndex].correctRomaji
-    );
-    if (isCorrect) {
-      setQuizScore((prev) => prev + 1);
-    }
-
-    setTimeout(() => {
-      if (quizQuestionIndex + 1 < katakanaQuizList.length) {
-        setQuizQuestionIndex((prev) => prev + 1);
-        setSelectedQuizOption(null);
-      } else {
-        setQuizFinished(true);
-        try {
-          storageService.incrementStudyMinutes(2);
-        } catch {}
-        try {
-          confetti({ particleCount: 50 });
-        } catch {}
-      }
-    }, 1200);
-  };
-
   const resetQuiz = () => {
-    setQuizQuestionIndex(0);
-    setQuizScore(0);
-    setQuizFinished(false);
-    setSelectedQuizOption(null);
+    setQuizSession(buildQuiz({ bank: 'katakana', count: 8 }));
   };
 
   const popularLoanwords = [
@@ -173,7 +130,7 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
             <button
               type="button"
               onClick={onNavigateToHiragana}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all duration-300 ease-out hover:scale-105 active:scale-95 motion-reduce:transition-none"
             >
               ← Beralih ke Hiragana (あ)
             </button>
@@ -218,7 +175,12 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('quiz')}
+                onClick={() => {
+                  if (!quizSession) {
+                    setQuizSession(buildQuiz({ bank: 'katakana', count: 8 }));
+                  }
+                  setActiveTab('quiz');
+                }}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                   activeTab === 'quiz'
                     ? 'bg-white dark:bg-[#131B2E] text-[#0F1D38] dark:text-white shadow-xs'
@@ -274,7 +236,7 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
               <div
                 key={item.char}
                 onClick={() => setSelectedChar(item)}
-                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect active:scale-95 animate-fade-in cursor-pointer flex flex-col items-center justify-between group"
+                className="bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border border-stone-200/90 dark:border-stone-800 shadow-xs card-hover-effect transition-all duration-300 ease-out active:scale-95 animate-fade-in motion-reduce:transition-none motion-reduce:animate-none cursor-pointer flex flex-col items-center justify-between group"
               >
                 <div className="w-full flex items-center justify-between text-[10px] sm:text-[11px] text-stone-400">
                   <span className="font-mono">{item.strokeCount}g</span>
@@ -299,20 +261,21 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
       {/* TAB 2: Loanwords */}
       {activeTab === 'loanwords' && (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          {popularLoanwords.map((lw) => (
-            <div
-              key={lw.jp}
-              className="p-3 sm:p-4 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs space-y-1.5 sm:space-y-2 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-base sm:text-xl font-bold font-jp text-stone-900 dark:text-white truncate">{lw.jp}</span>
-                  <AudioButton text={lw.jp} size="xs" />
+          {popularLoanwords.map((lw, idx) => (
+            <ScrollReveal key={lw.jp} staggerIndex={idx % 6} staggerMs={45} maxDelayMs={220}>
+              <div
+                className="p-3 sm:p-4 bg-white dark:bg-[#131B2E] rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs space-y-1.5 sm:space-y-2 flex flex-col justify-between h-full card-hover-effect transition-all duration-300 ease-out active:scale-95"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-base sm:text-xl font-bold font-jp text-stone-900 dark:text-white truncate">{lw.jp}</span>
+                    <AudioButton text={lw.jp} size="xs" />
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-mono font-semibold text-stone-500 dark:text-stone-400">{lw.romaji}</div>
+                  <div className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 mt-1 font-medium leading-snug">{lw.id}</div>
                 </div>
-                <div className="text-[11px] sm:text-xs font-mono font-semibold text-stone-500 dark:text-stone-400">{lw.romaji}</div>
-                <div className="text-[11px] sm:text-xs text-stone-700 dark:text-stone-300 mt-1 font-medium leading-snug">{lw.id}</div>
               </div>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       )}
@@ -321,141 +284,90 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
       {activeTab === 'lookalikes' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* Shi vs Tsu */}
-          <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
-              <AlertTriangle size={18} className="text-amber-500 shrink-0" />
-              <span>Perbedaan Vital: シ (shi) vs ツ (tsu)</span>
-            </h3>
+          <ScrollReveal staggerIndex={0}>
+            <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4 card-hover-effect h-full">
+              <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                <AlertTriangle size={18} className="text-amber-500 shrink-0" />
+                <span>Perbedaan Vital: シ (shi) vs ツ (tsu)</span>
+              </h3>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700">
-                <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">シ</div>
-                <div className="text-xs font-bold text-stone-800 dark:text-stone-200">SHI</div>
-                <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
-                  • 2 titik sejajar vertikal.<br />
-                  • Tarikan sapuan panjang dari <strong>kiri bawah mendatar ke atas</strong>.
-                </p>
-                <AudioButton text="シ" size="sm" />
-              </div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                  <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">シ</div>
+                  <div className="text-xs font-bold text-stone-800 dark:text-stone-200">SHI</div>
+                  <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
+                    • 2 titik sejajar vertikal.<br />
+                    • Tarikan sapuan panjang dari <strong>kiri bawah mendatar ke atas</strong>.
+                  </p>
+                  <AudioButton text="シ" size="sm" />
+                </div>
 
-              <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700">
-                <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ツ</div>
-                <div className="text-xs font-bold text-stone-800 dark:text-stone-200">TSU</div>
-                <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
-                  • 2 titik sejajar horizontal atas.<br />
-                  • Tarikan sapuan panjang dari <strong>kanan atas curam ke kiri bawah</strong>.
-                </p>
-                <AudioButton text="ツ" size="sm" />
+                <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                  <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ツ</div>
+                  <div className="text-xs font-bold text-stone-800 dark:text-stone-200">TSU</div>
+                  <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
+                    • 2 titik sejajar horizontal atas.<br />
+                    • Tarikan sapuan panjang dari <strong>kanan atas curam ke kiri bawah</strong>.
+                  </p>
+                  <AudioButton text="ツ" size="sm" />
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* So vs N */}
-          <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4">
-            <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
-              <AlertTriangle size={18} className="text-amber-500 shrink-0" />
-              <span>Perbedaan Vital: ソ (so) vs ン (n)</span>
-            </h3>
+          <ScrollReveal staggerIndex={1}>
+            <div className="p-4 sm:p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 space-y-4 card-hover-effect h-full">
+              <h3 className="text-base font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                <AlertTriangle size={18} className="text-amber-500 shrink-0" />
+                <span>Perbedaan Vital: ソ (so) vs ン (n)</span>
+              </h3>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700">
-                <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ソ</div>
-                <div className="text-xs font-bold text-stone-800 dark:text-stone-200">SO</div>
-                <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
-                  • Titik di kiri atas.<br />
-                  • Tarikan kedua ditarik dari <strong>kanan atas turun ke bawah</strong>.
-                </p>
-                <AudioButton text="ソ" size="sm" />
-              </div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                  <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ソ</div>
+                  <div className="text-xs font-bold text-stone-800 dark:text-stone-200">SO</div>
+                  <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
+                    • Titik di kiri atas.<br />
+                    • Tarikan kedua ditarik dari <strong>kanan atas turun ke bawah</strong>.
+                  </p>
+                  <AudioButton text="ソ" size="sm" />
+                </div>
 
-              <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700">
-                <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ン</div>
-                <div className="text-xs font-bold text-stone-800 dark:text-stone-200">N</div>
-                <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
-                  • Titik di kiri bawah.<br />
-                  • Tarikan kedua menyapu mendatar dari <strong>kiri bawah naik ke atas</strong>.
-                </p>
-                <AudioButton text="ン" size="sm" />
+                <div className="p-3 sm:p-4 bg-stone-50 dark:bg-[#18233C] rounded-xl text-center space-y-2 border border-stone-200/70 dark:border-stone-700 transition-all duration-300 ease-out hover:-translate-y-0.5">
+                  <div className="text-5xl sm:text-6xl font-jp font-bold text-stone-900 dark:text-white">ン</div>
+                  <div className="text-xs font-bold text-stone-800 dark:text-stone-200">N</div>
+                  <p className="text-[11px] text-stone-600 dark:text-stone-300 text-left leading-relaxed">
+                    • Titik di kiri bawah.<br />
+                    • Tarikan kedua menyapu mendatar dari <strong>kiri bawah naik ke atas</strong>.
+                  </p>
+                  <AudioButton text="ン" size="sm" />
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       )}
 
       {/* TAB 4: Quiz */}
-      {activeTab === 'quiz' && (
-        <div className="max-w-md mx-auto p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm text-center space-y-6">
-          {!quizFinished ? (
-            <>
-              <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 font-mono">
-                <span>Soal {quizQuestionIndex + 1} dari {katakanaQuizList.length}</span>
-                <span>Skor: {quizScore}</span>
-              </div>
-
-              <div>
-                <div className="text-xs text-stone-500 dark:text-stone-400 font-semibold uppercase">Pilihlah Romaji / Arti:</div>
-                <div className="text-6xl font-jp font-bold text-stone-900 dark:text-white my-4">
-                  {katakanaQuizList[quizQuestionIndex].char}
-                </div>
-                <AudioButton text={katakanaQuizList[quizQuestionIndex].char} size="sm" />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {katakanaQuizList[quizQuestionIndex].options.map((opt, optIdx) => {
-                  const isSelected = selectedQuizOption === optIdx;
-                  const isCorrect = opt.startsWith(katakanaQuizList[quizQuestionIndex].correctRomaji);
-
-                  let btnStyle = 'bg-stone-50 dark:bg-[#18233C] hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 border-stone-200 dark:border-stone-700';
-                  if (selectedQuizOption !== null) {
-                    if (isCorrect) {
-                      btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-bold';
-                    } else if (isSelected) {
-                      btnStyle = 'bg-rose-600 text-white border-rose-600';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => handleSelectQuizAnswer(optIdx)}
-                      className={`p-3 text-xs font-mono font-bold rounded-xl border transition-all ${btnStyle}`}
-                    >
-                      {opt}
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <div className="space-y-4 py-4">
-              <Sparkles size={48} className="mx-auto text-amber-500" />
-              <h3 className="text-xl font-bold text-stone-900 dark:text-white">Kuis Katakana Selesai!</h3>
-              <p className="text-sm text-stone-600 dark:text-stone-300">
-                Skor Anda: <strong className="text-[#C8102E] dark:text-[#FB7185] font-mono">{quizScore} / {katakanaQuizList.length}</strong>
-              </p>
-              <button
-                type="button"
-                onClick={resetQuiz}
-                className="flex items-center gap-2 mx-auto px-4 py-2 text-xs font-semibold text-white bg-[#0F1D38] dark:bg-[#C8102E] rounded-xl hover:bg-[#0A1224] dark:hover:bg-[#A00C24]"
-              >
-                <RefreshCw size={14} />
-                <span>Ulangi Kuis</span>
-              </button>
-            </div>
-          )}
-        </div>
+      {activeTab === 'quiz' && quizSession && (
+        <InteractiveQuizSession
+          questions={quizSession.questions}
+          meta={quizSession.meta}
+          finishTitle="Kuis Katakana Selesai!"
+          onRestart={resetQuiz}
+        />
       )}
 
       {/* Character Modal - Compact & Swipeable with Smooth Animation */}
       {selectedChar && (
         <ModalPortal>
           <div
-            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 animate-fade-in motion-reduce:animate-none"
             onClick={() => setSelectedChar(null)}
           >
             <div
-              className="bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl shadow-2xl w-[94vw] max-w-sm sm:max-w-md p-3.5 sm:p-4.5 border border-stone-200 dark:border-stone-700/80 max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto space-y-2.5 sm:space-y-3"
+              className="bg-white dark:bg-[#131B2E] rounded-2xl sm:rounded-3xl shadow-2xl w-[94vw] max-w-sm sm:max-w-md p-3.5 sm:p-4.5 border border-stone-200 dark:border-stone-700/80 max-h-[85dvh] sm:max-h-[90dvh] overflow-y-auto space-y-2.5 sm:space-y-3 animate-modal-pop motion-reduce:animate-none"
               onClick={(e) => e.stopPropagation()}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}

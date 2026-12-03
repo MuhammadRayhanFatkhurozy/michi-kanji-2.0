@@ -17,6 +17,7 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
+import { ScrollReveal, ScaleProgressBar } from '../common/MotionPrimitives';
 
 interface ProgressPageProps {
   progress: UserProgress;
@@ -47,9 +48,10 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
     totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs animate-fade-in-up">
+      <ScrollReveal>
+      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#18233C] text-white">
             Analisis Progres Belajar
@@ -63,11 +65,13 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           Pantau penguasaan materi menuju target JLPT N3 dan kesiapan komunikasi dunia kerja di Jepang berdasarkan data waktu belajar nyata.
         </p>
       </div>
+      </ScrollReveal>
 
       {/* Roadmap Target Card for Mobile (< 768px) replacing removed mobile drawer footer */}
+      <ScrollReveal staggerIndex={1}>
       <section
         aria-label="Roadmap Target JLPT N3"
-        className="md:hidden bg-[#142443] border border-[#243963] rounded-2xl p-4 text-[#F4F1EB] space-y-2.5 shadow-sm"
+        className="md:hidden bg-[#142443] border border-[#243963] rounded-2xl p-4 text-[#F4F1EB] space-y-2.5 shadow-sm card-hover-effect"
       >
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#F4F1EB]">Roadmap Target</span>
@@ -76,12 +80,14 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </span>
         </div>
 
-        <div className="w-full h-2 rounded-full bg-[#24375E] overflow-hidden">
-          <div
-            className="h-full rounded-full bg-[#D5103B] transition-all duration-500"
-            style={{ width: `${Math.max(overallRoadmapPct, completedUnits > 0 ? 4 : 0)}%` }}
-          />
-        </div>
+        <ScaleProgressBar
+          value={overallRoadmapPct}
+          max={100}
+          minVisibleRatio={completedUnits > 0 ? 0.04 : 0}
+          ariaLabel="Progres Roadmap Target JLPT N3"
+          trackClassName="w-full h-2 rounded-full bg-[#24375E] overflow-hidden"
+          fillClassName="h-full w-full rounded-full bg-[#D5103B]"
+        />
 
         <div className="flex items-center justify-between gap-2 text-xs text-[#9AAAC5]">
           <span>
@@ -92,66 +98,77 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </span>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* 3 Progress Bars Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Kanji Progress */}
-        <div className="p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect animate-fade-in-up">
+        <ScrollReveal staggerIndex={0} staggerMs={75}>
+        <div className="h-full p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-stone-700 dark:text-stone-200">Penguasaan Kanji (N5-N3)</span>
             <span className="text-[#C8102E] font-mono">{kanjiPct}%</span>
           </div>
-          <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden">
-            <div
-              className="bg-[#C8102E] h-2.5 rounded-full progress-bar-smooth"
-              style={{ width: `${kanjiPct}%` }}
-            />
-          </div>
+          <ScaleProgressBar
+            value={kanjiPct}
+            max={100}
+            ariaLabel="Progres penguasaan kanji"
+            trackClassName="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden"
+            fillClassName="bg-[#C8102E] h-2.5 w-full rounded-full"
+          />
           <div className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
             {progress.masteredKanji.length} dari {kanjiList.length} aksara dikuasai
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Vocab Progress */}
-        <div className="p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect animate-fade-in-up" style={{ animationDelay: '100ms' }}>
+        <ScrollReveal staggerIndex={1} staggerMs={75}>
+        <div className="h-full p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-stone-700 dark:text-stone-200">Bank Kosakata (Kotoba)</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-mono">{vocabPct}%</span>
           </div>
-          <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden">
-            <div
-              className="bg-emerald-600 h-2.5 rounded-full progress-bar-smooth"
-              style={{ width: `${vocabPct}%` }}
-            />
-          </div>
+          <ScaleProgressBar
+            value={vocabPct}
+            max={100}
+            ariaLabel="Progres bank kosakata"
+            trackClassName="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden"
+            fillClassName="bg-emerald-600 h-2.5 w-full rounded-full"
+          />
           <div className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
             {progress.masteredVocab.length} dari {vocabList.length} kata hafal
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Grammar Progress */}
-        <div className="p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+        <ScrollReveal staggerIndex={2} staggerMs={75}>
+        <div className="h-full p-6 bg-white dark:bg-[#131B2E] rounded-2xl border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-3 card-hover-effect">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-stone-700 dark:text-stone-200">Pola Tata Bahasa (Bunpou)</span>
             <span className="text-blue-600 dark:text-blue-400 font-mono">{grammarPct}%</span>
           </div>
-          <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden">
-            <div
-              className="bg-blue-600 h-2.5 rounded-full progress-bar-smooth"
-              style={{ width: `${grammarPct}%` }}
-            />
-          </div>
+          <ScaleProgressBar
+            value={grammarPct}
+            max={100}
+            ariaLabel="Progres pola tata bahasa"
+            trackClassName="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 overflow-hidden"
+            fillClassName="bg-blue-600 h-2.5 w-full rounded-full"
+          />
           <div className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
             {progress.completedGrammar.length} dari {grammarList.length} pola dipahami
           </div>
         </div>
+        </ScrollReveal>
       </div>
 
       {/* Exam Simulation History */}
-      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4 animate-fade-in-up">
+      <ScrollReveal staggerIndex={3} staggerMs={75}>
+      <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Award size={18} className="text-[#C8102E] animate-pulse-subtle shrink-0" />
+            <Award size={18} className="text-[#C8102E] shrink-0" />
             <h2 className="text-base font-bold text-stone-900 dark:text-white">
               Riwayat Skor Simulasi Ujian JLPT
             </h2>
@@ -206,6 +223,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
           </div>
         )}
       </div>
+      </ScrollReveal>
     </div>
   );
 };

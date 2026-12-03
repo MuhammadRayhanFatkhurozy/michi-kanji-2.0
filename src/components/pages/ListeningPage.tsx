@@ -22,6 +22,7 @@ import {
   Music,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { CountUpNumber } from '../common/MotionPrimitives';
 
 interface ListeningPageProps {
   onProgressUpdated?: (newProgress: UserProgress) => void;
@@ -277,13 +278,16 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                   type="button"
                   onClick={handlePlayDemoAsset}
                   title="Putar sampel rekaman audio penutur asli"
-                  className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition-all btn-interactive active:scale-95 ${
+                  className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition-all duration-300 ease-out btn-interactive hover:scale-105 active:scale-95 motion-reduce:transition-none ${
                     isPlayingDemoAsset
                       ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700'
                       : 'bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
                   }`}
                 >
-                  <Music size={14} className="text-amber-600 animate-pulse" />
+                  <Music
+                    size={14}
+                    className={`text-amber-600 ${isPlayingDemoAsset ? 'animate-pulse' : ''}`}
+                  />
                   <span>Sampel Demo Audio</span>
                 </button>
               </div>
@@ -374,16 +378,21 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                   <div className="space-y-1.5">
                     {q.options.map((opt, optIdx) => {
                       const isChosen = selectedAns === optIdx;
-                      let btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800';
+                      const isRightOpt = optIdx === q.correctIndex;
+                      let btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:-translate-y-0.5';
 
                       if (isAnswered) {
-                        if (optIdx === q.correctIndex) {
-                          btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-semibold';
+                        if (isRightOpt) {
+                          btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-semibold animate-quiz-correct-pulse motion-reduce:animate-none';
                         } else if (isChosen) {
-                          btnStyle = 'bg-rose-600 text-white border-rose-600';
+                          btnStyle = 'bg-rose-600 text-white border-rose-600 animate-quiz-shake motion-reduce:animate-none';
+                        } else {
+                          btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-700 opacity-60';
                         }
                       } else if (isChosen) {
                         btnStyle = 'bg-[#0F1D38] text-white border-[#0F1D38] font-semibold';
+                      } else if (selectedAns !== undefined) {
+                        btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 opacity-60 hover:opacity-100';
                       }
 
                       return (
@@ -391,16 +400,19 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                           key={optIdx}
                           type="button"
                           onClick={() => handleSelectAnswer(qIdx, optIdx)}
-                          className={`w-full text-left p-2.5 text-xs rounded-lg border transition-all btn-interactive active:scale-98 ${btnStyle}`}
+                          className={`w-full text-left p-2.5 text-xs rounded-lg border transition-all duration-300 ease-out active:scale-95 flex items-center justify-between gap-2 motion-reduce:transition-none ${btnStyle}`}
                         >
-                          {opt}
+                          <span>{opt}</span>
+                          {isAnswered && isRightOpt && (
+                            <Check size={14} className="shrink-0 animate-check-appear motion-reduce:animate-none" />
+                          )}
                         </button>
                       );
                     })}
                   </div>
 
                   {isAnswered && (
-                    <div className="text-[11px] text-stone-600 dark:text-stone-300 pt-1 leading-relaxed border-t border-stone-200 dark:border-stone-700 animate-fade-in">
+                    <div className="text-[11px] text-stone-600 dark:text-stone-300 pt-1 leading-relaxed border-t border-stone-200 dark:border-stone-700 animate-slide-up-reveal motion-reduce:animate-none">
                       <strong>Penjelasan:</strong> {q.explanation}
                     </div>
                   )}
@@ -414,21 +426,21 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
               type="button"
               disabled={Object.keys(userAnswers).length < selectedScenario.questions.length}
               onClick={handleSubmitQuiz}
-              className={`w-full py-2.5 text-xs font-semibold rounded-xl transition-all btn-interactive ${
+              className={`w-full py-2.5 text-xs font-semibold rounded-xl transition-all duration-300 ease-out motion-reduce:transition-none ${
                 Object.keys(userAnswers).length === selectedScenario.questions.length
-                  ? 'bg-[#C8102E] hover:bg-[#A00C24] text-white shadow-sm active:scale-98'
+                  ? 'bg-[#C8102E] hover:bg-[#A00C24] text-white shadow-sm hover:scale-105 active:scale-95'
                   : 'bg-stone-200 dark:bg-stone-800 text-stone-400 cursor-not-allowed'
               }`}
             >
               Periksa Jawaban Menyimak
             </button>
           ) : (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center animate-scale-up">
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-center animate-modal-pop motion-reduce:animate-none">
               <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                 Skor Listening Anda:
               </div>
               <div className="text-xl font-bold text-emerald-900 dark:text-emerald-200 font-mono mt-0.5">
-                {quizScore} / {selectedScenario.questions.length} Benar
+                <CountUpNumber target={quizScore} durationMs={800} /> / {selectedScenario.questions.length} Benar
               </div>
             </div>
           )}

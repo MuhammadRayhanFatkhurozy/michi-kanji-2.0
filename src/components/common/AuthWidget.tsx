@@ -121,7 +121,7 @@ export const AuthWidget: React.FC<AuthWidgetProps> = ({
         </button>
 
         {authError && (
-          <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] p-3 bg-rose-50 dark:bg-rose-950/95 border border-rose-200 dark:border-rose-800 rounded-xl shadow-xl text-[11px] text-rose-700 dark:text-rose-300 z-50 animate-scale-up">
+          <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] p-3 bg-rose-50 dark:bg-rose-950/95 border border-rose-200 dark:border-rose-800 rounded-xl shadow-xl text-[11px] text-rose-700 dark:text-rose-300 z-50 animate-modal-pop origin-top-right motion-reduce:animate-none">
             <div className="flex items-start gap-2">
               <AlertCircle size={15} className="text-rose-600 shrink-0 mt-0.5" />
               <div>
@@ -170,14 +170,14 @@ export const AuthWidget: React.FC<AuthWidgetProps> = ({
             {user.displayName || 'Siswa'}
           </div>
           <div className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 leading-tight font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             Cloud Firestore
           </div>
         </div>
 
         <ChevronDown
           size={14}
-          className={`text-stone-400 group-hover:text-stone-600 transition-transform duration-200 hidden sm:block ${
+          className={`text-stone-400 group-hover:text-stone-600 transition-transform duration-300 ease-out hidden sm:block ${
             isDropdownOpen ? 'rotate-180' : ''
           }`}
         />
@@ -185,7 +185,7 @@ export const AuthWidget: React.FC<AuthWidgetProps> = ({
 
       {/* Profile & Cloud Sync Dropdown Menu */}
       {isDropdownOpen && (
-        <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#18233C] rounded-2xl shadow-xl border border-stone-200 dark:border-stone-700 p-3 space-y-3 animate-in fade-in zoom-in-95 duration-150 z-50">
+        <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#18233C] rounded-2xl shadow-xl border border-stone-200 dark:border-stone-700 p-3 space-y-3 animate-modal-pop origin-top-right motion-reduce:animate-none z-50">
           {/* User Details */}
           <div className="flex items-center gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
             {user.photoURL ? (

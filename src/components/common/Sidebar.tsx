@@ -8,6 +8,7 @@ import React, { useState, useRef } from 'react';
 import { PageId, UserProgress } from '../../types';
 import { MENU_GROUPS } from '../../config/menuItems';
 import { ChevronRight } from 'lucide-react';
+import { ScaleProgressBar } from './MotionPrimitives';
 
 interface SidebarProps {
   currentPage: PageId;
@@ -193,10 +194,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </div>
 
-            <div className="mt-2 w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#C8102E] transition-all duration-500"
-                style={{ width: `${Math.max(overallPercent, completedUnits > 0 ? 4 : 0)}%` }}
+            <div className="mt-2">
+              <ScaleProgressBar
+                value={overallPercent}
+                max={100}
+                minVisibleRatio={completedUnits > 0 ? 0.04 : 0}
+                ariaLabel="Progres Roadmap Target JLPT N3"
+                trackClassName="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"
+                fillClassName="h-full w-full rounded-full bg-[#C8102E]"
               />
             </div>
 

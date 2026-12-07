@@ -99,7 +99,7 @@ export const CanvasWriter: React.FC<CanvasWriterProps> = ({
 
   const handleVerify = () => {
     setIsDoneFeedback(true);
-    storageService.incrementStudyMinutes(1);
+    storageService.recordLearningActivity(1, 1);
     if (onCompletePractice) {
       onCompletePractice();
     }

@@ -61,6 +61,9 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
   const [pairWrongFlash, setPairWrongFlash] = useState(false);
   const [pairQuestionDone, setPairQuestionDone] = useState(false);
 
+  // Synchronous guard preventing double-tap / double-submit on finish
+  const finishLockRef = useRef<boolean>(false);
+
   // Reset internal cursor whenever a new set of questions is passed
   const sessionKey = useMemo(
     () => questions.map((q) => q.id).join('|'),
@@ -72,6 +75,7 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       window.clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
     }
+    finishLockRef.current = false;
     setQuestionIndex(0);
     setScore(0);
     setStreak(0);
@@ -112,18 +116,32 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
     selectedOption !== null || typedResult !== null || pairQuestionDone;
 
   const finishSession = () => {
+    if (finishLockRef.current) return;
+    finishLockRef.current = true;
     setIsFinished(true);
     try {
-      const progress = storageService.incrementStudyMinutes(2);
-      const updated = {
+      const qCount = Math.max(1, questions.length);
+      storageService.recordLearningActivity(qCount, 2);
+      let latest = storageService.updateProgress((progress) => ({
         ...progress,
         dailyTodayStats: {
           ...progress.dailyTodayStats,
           quizzesCompleted: (progress.dailyTodayStats?.quizzesCompleted || 0) + 1,
         },
-      };
-      storageService.saveProgress(updated);
-      if (onProgressUpdated) onProgressUpdated(updated);
+      }));
+      latest = storageService.recordDailyMissionEvent(
+        'quiz',
+        qCount,
+        `iq:${meta?.bank || 'general'}:${sessionKey}`
+      );
+      if (
+        (meta?.bank === 'hiragana' || meta?.bank === 'katakana') &&
+        questions.length > 0 &&
+        score / questions.length >= 0.7
+      ) {
+        latest = storageService.markKanaQuizPassed(meta.bank);
+      }
+      if (onProgressUpdated) onProgressUpdated(latest);
     } catch {}
     try {
       confetti({ particleCount: 50 });

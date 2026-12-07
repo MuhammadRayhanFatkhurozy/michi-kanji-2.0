@@ -1,0 +1,2794 @@
+[
+  {
+    "id": "situasi-01",
+    "order": 1,
+    "title": "Perkenalan diri",
+    "level": "N5",
+    "icon": "user-round",
+    "goal": "Mampu memperkenalkan nama, asal negara, dan pekerjaan atau status diri secara sopan dalam bahasa Jepang.",
+    "vocab": [
+      {
+        "kanji": "初めまして",
+        "kana": "はじめまして",
+        "romaji": "hajimemashite",
+        "id": "perkenalkan / senang bertemu dengan Anda"
+      },
+      {
+        "kanji": "私",
+        "kana": "わたし",
+        "romaji": "watashi",
+        "id": "saya"
+      },
+      {
+        "kanji": "名前",
+        "kana": "なまえ",
+        "romaji": "namae",
+        "id": "nama"
+      },
+      {
+        "kanji": "インドネシア",
+        "kana": "インドネシア",
+        "romaji": "indoneshia",
+        "id": "Indonesia"
+      },
+      {
+        "kanji": "日本",
+        "kana": "にほん",
+        "romaji": "nihon",
+        "id": "Jepang"
+      },
+      {
+        "kanji": "学生",
+        "kana": "がくせい",
+        "romaji": "gakusei",
+        "id": "mahasiswa / pelajar"
+      },
+      {
+        "kanji": "会社員",
+        "kana": "かいしゃいん",
+        "romaji": "kaishain",
+        "id": "karyawan perusahaan"
+      },
+      {
+        "kanji": "先生",
+        "kana": "せんせい",
+        "romaji": "sensei",
+        "id": "guru / dosen"
+      },
+      {
+        "kanji": "東京",
+        "kana": "とうきょう",
+        "romaji": "toukyou",
+        "id": "Tokyo"
+      },
+      {
+        "kanji": "よろしくお願いします",
+        "kana": "よろしくおねがいします",
+        "romaji": "yoroshiku onegaishimasu",
+        "id": "mohon kerja samanya / salam kenal"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "KB1 は KB2 です",
+        "explain": "Pola dasar untuk menyatakan identitas, nama, atau status. Partikel は (dibaca 'wa') menandai topik pembicaraan, sedangkan です (desu) membuat kalimat menjadi sopan.",
+        "examples": [
+          {
+            "ja": "私はリナです。",
+            "kana": "わたしはリナです。",
+            "id": "Saya adalah Rina.",
+            "audio": "/audio/situasi/situasi-01-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "田中さんは会社員です。",
+            "kana": "たなかさんはかいしゃいんです。",
+            "id": "Saudara Tanaka adalah karyawan perusahaan.",
+            "audio": "/audio/situasi/situasi-01-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜から来ました",
+        "explain": "Digunakan untuk menyatakan asal negara, kota, atau tempat tinggal sebelumnya. Letakkan nama tempat sebelum から来ました (kara kimashita).",
+        "examples": [
+          {
+            "ja": "インドネシアから来ました。",
+            "kana": "インドネシアからきました。",
+            "id": "Saya berasal dari Indonesia.",
+            "audio": "/audio/situasi/situasi-01-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "大阪から来ました。",
+            "kana": "おおさかからきました。",
+            "id": "Saya berasal dari Osaka.",
+            "audio": "/audio/situasi/situasi-01-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "初めまして。私はリナです。",
+        "kana": "はじめまして。わたしはリナです。",
+        "romaji": "Hajimemashite. Watashi wa Rina desu.",
+        "id": "Perkenalkan. Saya Rina.",
+        "audio": "/audio/situasi/situasi-01-line-01.mp3"
+      },
+      {
+        "speaker": "Kenji",
+        "speakerRole": "B",
+        "ja": "初めまして。健二です。よろしくお願いします。",
+        "kana": "はじめまして。けんじです。よろしくおねがいします。",
+        "romaji": "Hajimemashite. Kenji desu. Yoroshiku onegaishimasu.",
+        "id": "Perkenalkan. Saya Kenji. Salam kenal.",
+        "audio": "/audio/situasi/situasi-01-line-02.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "よろしくお願いします。インドネシアから来ました。",
+        "kana": "よろしくおねがいします。インドネシアからきました。",
+        "romaji": "Yoroshiku onegaishimasu. Indoneshia kara kimashita.",
+        "id": "Salam kenal juga. Saya berasal dari Indonesia.",
+        "audio": "/audio/situasi/situasi-01-line-03.mp3"
+      },
+      {
+        "speaker": "Kenji",
+        "speakerRole": "B",
+        "ja": "そうですか。リナさんは学生ですか。",
+        "kana": "そうですか。リナさんはがくせいですか。",
+        "romaji": "Sou desu ka. Rina-san wa gakusei desu ka.",
+        "id": "Begitu ya. Apakah Rina seorang mahasiswa?",
+        "audio": "/audio/situasi/situasi-01-line-04.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "はい、東京の大学の学生です。",
+        "kana": "はい、とうきょうのだいがくのがくせいです。",
+        "romaji": "Hai, Toukyou no daigaku no gakusei desu.",
+        "id": "Ya, saya mahasiswa di universitas di Tokyo.",
+        "audio": "/audio/situasi/situasi-01-line-05.mp3"
+      },
+      {
+        "speaker": "Kenji",
+        "speakerRole": "B",
+        "ja": "いいですね。私は会社員です。",
+        "kana": "いいですね。わたしはかいしゃいんです。",
+        "romaji": "Ii desu ne. Watashi wa kaishain desu.",
+        "id": "Bagus ya. Saya adalah karyawan perusahaan.",
+        "audio": "/audio/situasi/situasi-01-line-06.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "健二さんも東京から来ましたか。",
+        "kana": "けんじさんもとうきょうからきましたか。",
+        "romaji": "Kenji-san mo Toukyou kara kimashita ka.",
+        "id": "Apakah Kenji juga berasal dari Tokyo?",
+        "audio": "/audio/situasi/situasi-01-line-07.mp3"
+      },
+      {
+        "speaker": "Kenji",
+        "speakerRole": "B",
+        "ja": "いいえ、私は横浜から来ました。",
+        "kana": "いいえ、わたしはよこはまからきました。",
+        "romaji": "Iie, watashi wa Yokohama kara kimashita.",
+        "id": "Tidak, saya berasal dari Yokohama.",
+        "audio": "/audio/situasi/situasi-01-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Dari manakah Rina berasal?",
+        "options": [
+          "Jepang",
+          "Indonesia",
+          "Tokyo",
+          "Yokohama"
+        ],
+        "answerIndex": 1,
+        "explanation": "Dalam dialog, Rina mengatakan 'インドネシアから来ました' yang artinya berasal dari Indonesia."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa pekerjaan Kenji?",
+        "options": [
+          "Mahasiswa",
+          "Guru",
+          "Karyawan perusahaan",
+          "Dokter"
+        ],
+        "answerIndex": 2,
+        "explanation": "Kenji memperkenalkan dirinya dengan kalimat '私は会社員です' (Saya adalah karyawan perusahaan)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Dari manakah Kenji berasal?",
+        "options": [
+          "Tokyo",
+          "Osaka",
+          "Indonesia",
+          "Yokohama"
+        ],
+        "answerIndex": 3,
+        "explanation": "Kenji menjawab pertanyaan Rina dengan 'いいえ、私は横浜から来ました' yang berarti ia berasal dari Yokohama."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat yang benar.",
+        "correctTokens": [
+          "私は",
+          "インドネシア",
+          "から",
+          "来ました。"
+        ],
+        "tokens": [
+          "インドネシア",
+          "私は",
+          "来ました。",
+          "から"
+        ],
+        "translationId": "Saya berasal dari Indonesia.",
+        "explanation": "Susunan yang benar adalah topik (私は), diikuti nama tempat (インドネシア), lalu partikel asal dan kata kerja (から来ました)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat yang benar.",
+        "correctTokens": [
+          "私は",
+          "会社員",
+          "です。"
+        ],
+        "tokens": [
+          "です。",
+          "会社員",
+          "私は"
+        ],
+        "translationId": "Saya adalah karyawan perusahaan.",
+        "explanation": "Gunakan pola KB1 は KB2 です untuk menyatakan identitas atau pekerjaan secara sopan."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "お名前は何ですか。",
+        "kana": "おなまえはなんですか。",
+        "romaji": "Onamae wa nan desu ka.",
+        "id": "Siapa nama Anda?"
+      },
+      {
+        "ja": "どちらから来ましたか。",
+        "kana": "どちらからきましたか。",
+        "romaji": "Dochira kara kimashita ka.",
+        "id": "Anda berasal dari mana?"
+      },
+      {
+        "ja": "どうぞよろしくお願いします。",
+        "kana": "どうぞよろしくおねがいします。",
+        "romaji": "Douzo yoroshiku onegaishimasu.",
+        "id": "Senang berkenalan dengan Anda (sangat sopan)."
+      },
+      {
+        "ja": "インドネシア人です。",
+        "kana": "インドネシアじんです。",
+        "romaji": "Indoneshia-jin desu.",
+        "id": "Saya orang Indonesia."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-02",
+    "order": 2,
+    "title": "Di stasiun dan naik kereta",
+    "level": "N5",
+    "icon": "train-front",
+    "goal": "Pembelajar dapat menanyakan waktu tempuh kereta dan peron keberangkatan serta menaiki kereta dengan benar di stasiun Jepang.",
+    "vocab": [
+      {
+        "kanji": "駅",
+        "kana": "えき",
+        "romaji": "eki",
+        "id": "stasiun"
+      },
+      {
+        "kanji": "電車",
+        "kana": "でんしゃ",
+        "romaji": "densha",
+        "id": "kereta"
+      },
+      {
+        "kanji": "番線",
+        "kana": "ばんせん",
+        "romaji": "bansen",
+        "id": "peron / jalur"
+      },
+      {
+        "kanji": "乗ります",
+        "kana": "のります",
+        "romaji": "norimasu",
+        "id": "naik (kendaraan)"
+      },
+      {
+        "kanji": "降ります",
+        "kana": "おります",
+        "romaji": "orimasu",
+        "id": "turun (kendaraan)"
+      },
+      {
+        "kanji": "切符",
+        "kana": "きっぷ",
+        "romaji": "kippu",
+        "id": "tiket"
+      },
+      {
+        "kanji": "改札",
+        "kana": "かいさつ",
+        "romaji": "kaisatsu",
+        "id": "gerbang tiket"
+      },
+      {
+        "kanji": "乗り換え",
+        "kana": "のりかえ",
+        "romaji": "norikae",
+        "id": "transit / pindah kereta"
+      },
+      {
+        "kanji": "どのぐらい",
+        "kana": "どのぐらい",
+        "romaji": "donogurai",
+        "id": "kira-kira berapa lama"
+      },
+      {
+        "kanji": "急行",
+        "kana": "きゅうこう",
+        "romaji": "kyuukou",
+        "id": "kereta ekspres"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜までどのぐらいかかりますか",
+        "explain": "Digunakan untuk menanyakan perkiraan waktu tempuh dari tempat sekarang hingga tujuan (〜).",
+        "examples": [
+          {
+            "ja": "渋谷までどのぐらいかかりますか。",
+            "kana": "しぶやまでどのぐらいかかりますか。",
+            "id": "Kira-kira berapa lama sampai ke Shibuya?",
+            "audio": "/audio/situasi/situasi-02-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "空港まで電車でどのぐらいかかりますか。",
+            "kana": "くうこうまででんしゃでどのぐらいかかりますか。",
+            "id": "Kira-kira berapa lama sampai ke bandara dengan kereta?",
+            "audio": "/audio/situasi/situasi-02-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜番線 / 〜に乗ります",
+        "explain": "〜番線 menyatakan nomor peron/jalur, sedangkan partikel に dengan 乗ります menunjukkan kereta atau jalur yang dinaiki.",
+        "examples": [
+          {
+            "ja": "二番線の電車に乗ります。",
+            "kana": "にばんせんのでんしゃにのります。",
+            "id": "Saya naik kereta di peron nomor dua.",
+            "audio": "/audio/situasi/situasi-02-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "次は急行に乗ります。",
+            "kana": "つぎはきゅうこうにのります。",
+            "id": "Selanjutnya saya naik kereta ekspres.",
+            "audio": "/audio/situasi/situasi-02-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "すみません、新宿までどのぐらいかかりますか。",
+        "kana": "すみません、しんじゅくまでどのぐらいかかりますか。",
+        "romaji": "Sumimasen, Shinjuku made donogurai kakarimasu ka.",
+        "id": "Permisi, kira-kira berapa lama sampai ke Shinjuku?",
+        "audio": "/audio/situasi/situasi-02-line-01.mp3"
+      },
+      {
+        "speaker": "Petugas Stasiun",
+        "speakerRole": "B",
+        "ja": "急行で十五分ぐらいかかりますよ。",
+        "kana": "きゅうこうでじゅうごふんぐらいかかりますよ。",
+        "romaji": "Kyuukou de juugofun gurai kakarimasu yo.",
+        "id": "Dengan kereta ekspres kira-kira memakan waktu lima belas menit.",
+        "audio": "/audio/situasi/situasi-02-line-02.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "そうですか。何番線から乗りますか。",
+        "kana": "そうですか。なんばんせんからのりますか。",
+        "romaji": "Sou desu ka. Nanbansen kara norimasu ka.",
+        "id": "Begitu ya. Naik dari peron nomor berapa?",
+        "audio": "/audio/situasi/situasi-02-line-03.mp3"
+      },
+      {
+        "speaker": "Petugas Stasiun",
+        "speakerRole": "B",
+        "ja": "三番線です。あちらの階段を上がってください。",
+        "kana": "さんばんせんです。あちらのかいだんをあがってください。",
+        "romaji": "Sanbansen desu. Achira no kaidan o agatte kudasai.",
+        "id": "Peron tiga. Silakan naik tangga di sebelah sana.",
+        "audio": "/audio/situasi/situasi-02-line-04.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "乗り換えはありますか。",
+        "kana": "のりかえはありますか。",
+        "romaji": "Norikae wa arimasu ka.",
+        "id": "Apakah ada transit?",
+        "audio": "/audio/situasi/situasi-02-line-05.mp3"
+      },
+      {
+        "speaker": "Petugas Stasiun",
+        "speakerRole": "B",
+        "ja": "いいえ、ありません。そのまま乗ってください。",
+        "kana": "いいえ、ありません。そのままのってください。",
+        "romaji": "Iie, arimasen. Sonomama notte kudasai.",
+        "id": "Tidak, tidak ada. Silakan naik terus saja.",
+        "audio": "/audio/situasi/situasi-02-line-06.mp3"
+      },
+      {
+        "speaker": "Rina",
+        "speakerRole": "A",
+        "ja": "わかりました。次の電車に乗ります。",
+        "kana": "わかりました。つぎのでんしゃにのります。",
+        "romaji": "Wakarimashita. Tsugi no densha ni norimasu.",
+        "id": "Saya mengerti. Saya akan naik kereta berikutnya.",
+        "audio": "/audio/situasi/situasi-02-line-07.mp3"
+      },
+      {
+        "speaker": "Petugas Stasiun",
+        "speakerRole": "B",
+        "ja": "はい、お気をつけて。",
+        "kana": "はい、おきをつけて。",
+        "romaji": "Hai, oki o tsukete.",
+        "id": "Baik, hati-hati di jalan.",
+        "audio": "/audio/situasi/situasi-02-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Berdasarkan dialog, berapa lama waktu tempuh ke Shinjuku dengan kereta ekspres?",
+        "options": [
+          "10 menit",
+          "15 menit",
+          "20 menit",
+          "30 menit"
+        ],
+        "answerIndex": 1,
+        "explanation": "Petugas mengatakan bahwa dengan kereta ekspres memakan waktu sekitar 15 menit (じゅうごふんぐらい)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Dari peron nomor berapa Rina harus naik kereta?",
+        "options": [
+          "Peron 1",
+          "Peron 2",
+          "Peron 3",
+          "Peron 4"
+        ],
+        "answerIndex": 2,
+        "explanation": "Petugas menjawab 三番線です (Sanbansen desu), artinya peron nomor tiga."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apakah Rina perlu melakukan transit?",
+        "options": [
+          "Tidak perlu transit",
+          "Harus transit satu kali",
+          "Harus turun di stasiun berikutnya",
+          "Harus membeli tiket baru"
+        ],
+        "answerIndex": 0,
+        "explanation": "Ketika ditanya soal transit (乗り換え), petugas menjawab いいえ、ありません (tidak ada)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susun potongan kata berikut menjadi kalimat tanya yang benar.",
+        "correctTokens": [
+          "新宿",
+          "まで",
+          "どのぐらい",
+          "かかりますか。"
+        ],
+        "tokens": [
+          "どのぐらい",
+          "まで",
+          "新宿",
+          "かかりますか。"
+        ],
+        "translationId": "Kira-kira berapa lama sampai ke Shinjuku?",
+        "explanation": "Pola 〜までどのぐらいかかりますか digunakan untuk menanyakan waktu tempuh ke suatu tempat."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susun potongan kata berikut menjadi kalimat yang benar.",
+        "correctTokens": [
+          "次の",
+          "電車",
+          "に",
+          "乗ります。"
+        ],
+        "tokens": [
+          "に",
+          "乗ります。",
+          "電車",
+          "次の"
+        ],
+        "translationId": "Saya naik kereta berikutnya.",
+        "explanation": "Partikel に digunakan sebelum kata kerja 乗ります untuk menyatakan kereta yang dinaiki."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "この電車は新宿に行きますか。",
+        "kana": "このでんしゃはしんじゅくにいきますか。",
+        "romaji": "Kono densha wa Shinjuku ni ikimasu ka.",
+        "id": "Apakah kereta ini pergi ke Shinjuku?"
+      },
+      {
+        "ja": "次の駅で降ります。",
+        "kana": "つぎのえきでおります。",
+        "romaji": "Tsugi no eki de orimasu.",
+        "id": "Saya turun di stasiun berikutnya."
+      },
+      {
+        "ja": "改札はどこですか。",
+        "kana": "かいさつはどこですか。",
+        "romaji": "Kaisatsu wa doko desu ka.",
+        "id": "Di mana gerbang tiketnya?"
+      },
+      {
+        "ja": "ここで乗り換えます。",
+        "kana": "ここでのりかえます。",
+        "romaji": "Koko de norikaemasu.",
+        "id": "Saya pindah kereta di sini."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-03",
+    "order": 3,
+    "title": "Di konbini",
+    "level": "N5",
+    "icon": "store",
+    "goal": "Pembelajar dapat meminta barang, menanyakan ketersediaan produk, dan melakukan pembayaran sederhana di konbini menggunakan bahasa Jepang tingkat dasar.",
+    "vocab": [
+      {
+        "kanji": "コンビニ",
+        "kana": "コンビニ",
+        "romaji": "konbini",
+        "id": "minimarket 24 jam"
+      },
+      {
+        "kanji": "おにぎり",
+        "kana": "おにぎり",
+        "romaji": "onigiri",
+        "id": "nasi kepal"
+      },
+      {
+        "kanji": "お茶",
+        "kana": "おちゃ",
+        "romaji": "ocha",
+        "id": "teh hijau"
+      },
+      {
+        "kanji": "お弁当",
+        "kana": "おべんとう",
+        "romaji": "obentou",
+        "id": "bekal makanan"
+      },
+      {
+        "kanji": "袋",
+        "kana": "ふくろ",
+        "romaji": "fukuro",
+        "id": "kantong plastik / tas belanja"
+      },
+      {
+        "kanji": "温める",
+        "kana": "あたためる",
+        "romaji": "atatameru",
+        "id": "menghangatkan"
+      },
+      {
+        "kanji": "お箸",
+        "kana": "おはし",
+        "romaji": "ohashi",
+        "id": "sumpit"
+      },
+      {
+        "kanji": "店員",
+        "kana": "てんいん",
+        "romaji": "ten'in",
+        "id": "pegawai toko"
+      },
+      {
+        "kanji": "レシート",
+        "kana": "レシート",
+        "romaji": "reshiito",
+        "id": "struk belanja"
+      },
+      {
+        "kanji": "いくら",
+        "kana": "いくら",
+        "romaji": "ikura",
+        "id": "berapa harganya"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜をください / 〜をお願いします",
+        "explain": "Digunakan untuk meminta atau memesan sesuatu dengan sopan. 'Onegaishimasu' terdengar sedikit lebih halus dibandingkan 'kudasai'.",
+        "examples": [
+          {
+            "ja": "このおにぎりを二つください。",
+            "kana": "このおにぎりをふたつください。",
+            "id": "Tolong berikan dua nasi kepal ini.",
+            "audio": "/audio/situasi/situasi-03-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "袋をお願いします。",
+            "kana": "ふくろをおねがいします。",
+            "id": "Tolong kantong plastiknya.",
+            "audio": "/audio/situasi/situasi-03-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜はありますか",
+        "explain": "Digunakan untuk menanyakan apakah suatu barang tersedia atau ada di toko.",
+        "examples": [
+          {
+            "ja": "冷たいお茶はありますか。",
+            "kana": "つめたいおちゃはありますか。",
+            "id": "Apakah ada teh hijau dingin?",
+            "audio": "/audio/situasi/situasi-03-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "傘はありますか。",
+            "kana": "かさはありますか。",
+            "id": "Apakah ada payung?",
+            "audio": "/audio/situasi/situasi-03-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "すみません、冷たいお茶はありますか。",
+        "kana": "すみません、つめたいおちゃはありますか。",
+        "romaji": "Sumimasen, tsumetai ocha wa arimasu ka.",
+        "id": "Permisi, apakah ada teh hijau dingin?",
+        "audio": "/audio/situasi/situasi-03-line-01.mp3"
+      },
+      {
+        "speaker": "Pegawai",
+        "speakerRole": "B",
+        "ja": "はい、あちらの冷蔵庫にありますよ。",
+        "kana": "はい、あちらのれいぞうこにありますよ。",
+        "romaji": "Hai, achira no reizouko ni arimasu yo.",
+        "id": "Ya, ada di lemari pendingin sebelah sana.",
+        "audio": "/audio/situasi/situasi-03-line-02.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "ありがとうございます。これとお弁当をお願いします。",
+        "kana": "ありがとうございます。これとおべんとうをおねがいします。",
+        "romaji": "Arigatou gozaimasu. Kore to obentou wo onegaishimasu.",
+        "id": "Terima kasih. Tolong ini dan bekal makanannya.",
+        "audio": "/audio/situasi/situasi-03-line-03.mp3"
+      },
+      {
+        "speaker": "Pegawai",
+        "speakerRole": "B",
+        "ja": "お弁当は温めますか。",
+        "kana": "おべんとうはあたためますか。",
+        "romaji": "Obentou wa atatamemasu ka.",
+        "id": "Apakah bekal makanannya mau dihangatkan?",
+        "audio": "/audio/situasi/situasi-03-line-04.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "はい、お願いします。それと、お箸をください。",
+        "kana": "はい、おねがいします。それと、おはしをください。",
+        "romaji": "Hai, onegaishimasu. Soreto, ohashi wo kudasai.",
+        "id": "Ya, tolong. Lalu, tolong berikan sumpit juga.",
+        "audio": "/audio/situasi/situasi-03-line-05.mp3"
+      },
+      {
+        "speaker": "Pegawai",
+        "speakerRole": "B",
+        "ja": "かしこまりました。袋はいりますか。",
+        "kana": "かしこまりました。ふくろはいりますか。",
+        "romaji": "Kashikomarimashita. Fukuro wa irimasu ka.",
+        "id": "Baik, dimengerti. Apakah perlu kantong plastik?",
+        "audio": "/audio/situasi/situasi-03-line-06.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "いいえ、大丈夫です。全部でいくらですか。",
+        "kana": "いいえ、だいじょうぶです。ぜんぶでいくらですか。",
+        "romaji": "Iie, daijoubu desu. Zenbu de ikura desu ka.",
+        "id": "Tidak, tidak perlu. Semuanya jadi berapa?",
+        "audio": "/audio/situasi/situasi-03-line-07.mp3"
+      },
+      {
+        "speaker": "Pegawai",
+        "speakerRole": "B",
+        "ja": "650円になります。",
+        "kana": "ろっぴゃくごじゅうえんになります。",
+        "romaji": "Roppyakugojūen ni narimasu.",
+        "id": "Totalnya menjadi 650 yen.",
+        "audio": "/audio/situasi/situasi-03-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Barang apa yang pertama kali ditanyakan ketersediaannya oleh pembeli?",
+        "options": [
+          "Nasi kepal",
+          "Teh hijau dingin",
+          "Payung",
+          "Kopi panas"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pembeli menanyakan apakah ada teh hijau dingin (tsumetai ocha wa arimasu ka)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apakah bekal makanan pembeli akhirnya dihangatkan?",
+        "options": [
+          "Ya, bekalnya dihangatkan",
+          "Tidak, pembelinya menolak",
+          "Hanya tehnya yang dihangatkan",
+          "Pegawai lupa bertanya"
+        ],
+        "answerIndex": 0,
+        "explanation": "Pegawai menawarkan untuk menghangatkan bekal, dan pembeli menjawab 'Hai, onegaishimasu' (Ya, tolong)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Bagaimana respons pembeli saat ditawari kantong plastik?",
+        "options": [
+          "Ya, minta dua kantong",
+          "Ya, minta satu kantong besar",
+          "Tidak, pembeli tidak membutuhkannya",
+          "Pembeli membawa tas sendiri yang rusak"
+        ],
+        "answerIndex": 2,
+        "explanation": "Ketika ditanya apakah perlu kantong plastik, pembeli menjawab 'Iie, daijoubu desu' (Tidak, tidak perlu)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susun kata-kata berikut menjadi kalimat permintaan yang benar:",
+        "correctTokens": [
+          "お箸",
+          "を",
+          "ください",
+          "。"
+        ],
+        "tokens": [
+          "ください",
+          "。",
+          "を",
+          "お箸"
+        ],
+        "translationId": "Tolong berikan sumpit.",
+        "explanation": "Pola '〜をください' digunakan untuk meminta sumpit (ohashi)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susun kata-kata berikut menjadi kalimat tanya yang benar:",
+        "correctTokens": [
+          "冷たい",
+          "お茶",
+          "は",
+          "あります",
+          "か",
+          "。"
+        ],
+        "tokens": [
+          "か",
+          "あります",
+          "は",
+          "お茶",
+          "冷たい",
+          "。"
+        ],
+        "translationId": "Apakah ada teh hijau dingin?",
+        "explanation": "Pola '〜はありますか' digunakan untuk menanyakan ketersediaan barang."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "袋はいりません。",
+        "kana": "ふくろはいりません。",
+        "romaji": "Fukuro wa irimasen.",
+        "id": "Saya tidak perlu kantong plastik."
+      },
+      {
+        "ja": "温めてください。",
+        "kana": "あたためてください。",
+        "romaji": "Atatamete kudasai.",
+        "id": "Tolong hangatkan."
+      },
+      {
+        "ja": "カードで払えますか。",
+        "kana": "カードではらえますか。",
+        "romaji": "Kaado de haraemasu ka.",
+        "id": "Apakah bisa membayar dengan kartu?"
+      },
+      {
+        "ja": "レシートをお願いします。",
+        "kana": "レシートをおねがいします。",
+        "romaji": "Reshiito wo onegaishimasu.",
+        "id": "Tolong struk belanjanya."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-04",
+    "order": 4,
+    "title": "Di restoran",
+    "level": "N5",
+    "icon": "utensils",
+    "goal": "Pembelajar mampu memesan makanan dan minuman di restoran menggunakan ungkapan pilihan dan jumlah secara sopan.",
+    "vocab": [
+      {
+        "kanji": "レストラン",
+        "kana": "れすとらん",
+        "romaji": "resutoran",
+        "id": "restoran"
+      },
+      {
+        "kanji": "メニュー",
+        "kana": "めにゅー",
+        "romaji": "menyuu",
+        "id": "menu"
+      },
+      {
+        "kanji": "注文",
+        "kana": "ちゅうもん",
+        "romaji": "chuumon",
+        "id": "pesanan"
+      },
+      {
+        "kanji": "ラーメン",
+        "kana": "らーめん",
+        "romaji": "raamen",
+        "id": "ramen"
+      },
+      {
+        "kanji": "カレー",
+        "kana": "かれー",
+        "romaji": "karee",
+        "id": "kari"
+      },
+      {
+        "kanji": "お茶",
+        "kana": "おちゃ",
+        "romaji": "ocha",
+        "id": "teh"
+      },
+      {
+        "kanji": "お水",
+        "kana": "おみず",
+        "romaji": "omizu",
+        "id": "air putih"
+      },
+      {
+        "kanji": "一つ",
+        "kana": "ひとつ",
+        "romaji": "hitotsu",
+        "id": "satu buah"
+      },
+      {
+        "kanji": "二つ",
+        "kana": "ふたつ",
+        "romaji": "futatsu",
+        "id": "dua buah"
+      },
+      {
+        "kanji": "お会計",
+        "kana": "おかいけい",
+        "romaji": "okaikei",
+        "id": "pembayaran / tagihan"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜にします",
+        "explain": "Digunakan untuk menyatakan pilihan atau keputusan saat memesan makanan atau minuman.",
+        "examples": [
+          {
+            "ja": "私はカレーにします。",
+            "kana": "わたしはかれーにします。",
+            "id": "Saya pilih kari.",
+            "audio": "/audio/situasi/situasi-04-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "飲み物は温かいお茶にします。",
+            "kana": "のみものはあたたかいおちゃにします。",
+            "id": "Untuk minuman, saya pilih teh hangat.",
+            "audio": "/audio/situasi/situasi-04-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜をひとつ（ふたつ）お願いします",
+        "explain": "Digunakan untuk memesan sesuatu dengan menyebutkan jumlahnya secara sopan kepada pelayan.",
+        "examples": [
+          {
+            "ja": "ラーメンを一つお願いします。",
+            "kana": "らーめんをひとつおねがいします。",
+            "id": "Tolong pesan satu ramen.",
+            "audio": "/audio/situasi/situasi-04-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "お水を二つお願いします。",
+            "kana": "おみずをふたつおねがいします。",
+            "id": "Tolong minta dua air putih.",
+            "audio": "/audio/situasi/situasi-04-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "店員",
+        "speakerRole": "A",
+        "ja": "いらっしゃいませ。何名様ですか。",
+        "kana": "いらっしゃいませ。なんめいさまですか。",
+        "romaji": "Irasshaimase. Nanmeisama desu ka.",
+        "id": "Selamat datang. Untuk berapa orang?",
+        "audio": "/audio/situasi/situasi-04-line-01.mp3"
+      },
+      {
+        "speaker": "お客さん",
+        "speakerRole": "B",
+        "ja": "二人です。禁煙席をお願いします。",
+        "kana": "ふたりです。きんえんせきをおねがいします。",
+        "romaji": "Futari desu. Kin'enseki o onegaishimasu.",
+        "id": "Berdua. Tolong meja bebas asap rokok.",
+        "audio": "/audio/situasi/situasi-04-line-02.mp3"
+      },
+      {
+        "speaker": "店員",
+        "speakerRole": "A",
+        "ja": "かしこまりました。こちらへどうぞ。メニューです。",
+        "kana": "かしこまりました。こちらへどうぞ。めにゅーです。",
+        "romaji": "Kashikomarimashita. Kochira e douzo. Menyuu desu.",
+        "id": "Baik. Silakan lewat sini. Ini menunya.",
+        "audio": "/audio/situasi/situasi-04-line-03.mp3"
+      },
+      {
+        "speaker": "お客さん",
+        "speakerRole": "B",
+        "ja": "ありがとうございます。すみません、注文をお願いします。",
+        "kana": "ありがとうございます。すみません、ちゅうもんをおねがいします。",
+        "romaji": "Arigatou gozaimasu. Sumimasen, chuumon o onegaishimasu.",
+        "id": "Terima kasih. Permisi, saya mau pesan.",
+        "audio": "/audio/situasi/situasi-04-line-04.mp3"
+      },
+      {
+        "speaker": "店員",
+        "speakerRole": "A",
+        "ja": "はい、お伺いします。",
+        "kana": "はい、おうかがいします。",
+        "romaji": "Hai, oukagai shimasu.",
+        "id": "Ya, silakan pesanannya.",
+        "audio": "/audio/situasi/situasi-04-line-05.mp3"
+      },
+      {
+        "speaker": "お客さん",
+        "speakerRole": "B",
+        "ja": "私はラーメンにします。ラーメンを一つお願いします。",
+        "kana": "わたしはらーめんにします。らーめんをひとつおねがいします。",
+        "romaji": "Watashi wa raamen ni shimasu. Raamen o hitotsu onegaishimasu.",
+        "id": "Saya pilih ramen. Tolong satu ramen.",
+        "audio": "/audio/situasi/situasi-04-line-06.mp3"
+      },
+      {
+        "speaker": "店員",
+        "speakerRole": "A",
+        "ja": "かしこまりました。お飲み物はいかがですか。",
+        "kana": "かしこまりました。おのみものはいかがですか。",
+        "romaji": "Kashikomarimashita. Onomimono wa ikaga desu ka.",
+        "id": "Baik. Bagaimana dengan minumannya?",
+        "audio": "/audio/situasi/situasi-04-line-07.mp3"
+      },
+      {
+        "speaker": "お客さん",
+        "speakerRole": "B",
+        "ja": "温かいお茶を二つお願いします。",
+        "kana": "あたたかいおちゃをふたつおねがいします。",
+        "romaji": "Atatakai ocha o futatsu onegaishimasu.",
+        "id": "Tolong dua teh hangat.",
+        "audio": "/audio/situasi/situasi-04-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Berapa orang yang datang ke restoran bersama pembicara B?",
+        "options": [
+          "Satu orang",
+          "Dua orang",
+          "Tiga orang",
+          "Empat orang"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pada baris ke-2, pembicara B menjawab '二人です' (futari desu) yang berarti berdua."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Makanan apa yang dipesan oleh pembicara B?",
+        "options": [
+          "Kari",
+          "Sushi",
+          "Ramen",
+          "Udon"
+        ],
+        "answerIndex": 2,
+        "explanation": "Pada baris ke-6, pembicara B mengatakan '私はラーメンにします' (saya pilih ramen)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Berapa gelas teh hangat yang dipesan oleh pembicara B?",
+        "options": [
+          "Satu",
+          "Dua",
+          "Tiga",
+          "Tidak memesan"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pada baris ke-8, pembicara B memesan '温かいお茶を二つお願いします' (tolong dua teh hangat)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat untuk memesan satu ramen.",
+        "correctTokens": [
+          "ラーメン",
+          "を",
+          "一つ",
+          "お願いします"
+        ],
+        "tokens": [
+          "ラーメン",
+          "お願いします",
+          "一つ",
+          "を"
+        ],
+        "translationId": "Tolong pesan satu ramen.",
+        "explanation": "Pola '〜を一つお願いします' digunakan untuk memesan satu buah barang atau makanan secara sopan."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat untuk meminta meja bebas asap rokok.",
+        "correctTokens": [
+          "禁煙席",
+          "を",
+          "お願いします"
+        ],
+        "tokens": [
+          "を",
+          "お願いします",
+          "禁煙席"
+        ],
+        "translationId": "Tolong meja bebas asap rokok.",
+        "explanation": "Gunakan partikel を setelah kata benda diikuti お願いします untuk meminta sesuatu."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "すみません、注文をお願いします。",
+        "kana": "すみません、ちゅうもんをおねがいします。",
+        "romaji": "Sumimasen, chuumon o onegaishimasu.",
+        "id": "Permisi, saya mau pesan."
+      },
+      {
+        "ja": "お水を一杯お願いします。",
+        "kana": "おみずをいっぱいおねがいします。",
+        "romaji": "Omizu o ippai onegaishimasu.",
+        "id": "Tolong minta satu gelas air putih."
+      },
+      {
+        "ja": "お会計をお願いします。",
+        "kana": "おかいけいをおねがいします。",
+        "romaji": "Okaikei o onegaishimasu.",
+        "id": "Tolong minta tagihannya / mau bayar."
+      },
+      {
+        "ja": "ごちそうさまでした。",
+        "kana": "ごちそうさまでした。",
+        "romaji": "Gochisousama deshita.",
+        "id": "Terima kasih atas makanannya."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-05",
+    "order": 5,
+    "title": "Belanja pakaian",
+    "level": "N5",
+    "icon": "shopping-bag",
+    "goal": "Pembelajar mampu meminta izin mencoba pakaian dan menanyakan ukuran lain saat berbelanja di toko pakaian.",
+    "vocab": [
+      {
+        "kanji": "服",
+        "kana": "ふく",
+        "romaji": "fuku",
+        "id": "pakaian"
+      },
+      {
+        "kanji": "試着室",
+        "kana": "しちゃくしつ",
+        "romaji": "shichakushitsu",
+        "id": "ruang ganti"
+      },
+      {
+        "kanji": "サイズ",
+        "kana": "サイズ",
+        "romaji": "saizu",
+        "id": "ukuran"
+      },
+      {
+        "kanji": "大きい",
+        "kana": "おおきい",
+        "romaji": "ookii",
+        "id": "besar"
+      },
+      {
+        "kanji": "小さい",
+        "kana": "ちいさい",
+        "romaji": "chiisai",
+        "id": "kecil"
+      },
+      {
+        "kanji": "着る",
+        "kana": "きる",
+        "romaji": "kiru",
+        "id": "memakai (baju)"
+      },
+      {
+        "kanji": "シャツ",
+        "kana": "シャツ",
+        "romaji": "shatsu",
+        "id": "kemeja"
+      },
+      {
+        "kanji": "色",
+        "kana": "いろ",
+        "romaji": "iro",
+        "id": "warna"
+      },
+      {
+        "kanji": "他",
+        "kana": "ほか",
+        "romaji": "hoka",
+        "id": "yang lain"
+      },
+      {
+        "kanji": "店員",
+        "kana": "てんいん",
+        "romaji": "ten'in",
+        "id": "pelayan toko"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜てみてもいいですか",
+        "explain": "Digunakan untuk meminta izin mencoba melakukan sesuatu dengan sopan, seperti mencoba pakaian.",
+        "examples": [
+          {
+            "ja": "このシャツを着てみてもいいですか。",
+            "kana": "このシャツをきてみてもいいですか。",
+            "id": "Bolehkah saya mencoba memakai kemeja ini?",
+            "audio": "/audio/situasi/situasi-05-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "あの靴を履いてみてもいいですか。",
+            "kana": "あのくつをはいてみてもいいですか。",
+            "id": "Bolehkah saya mencoba memakai sepatu itu?",
+            "audio": "/audio/situasi/situasi-05-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜すぎます / ほかのサイズ",
+        "explain": "〜すぎます berarti 'terlalu...' (ditempelkan pada akar kata sifat), sedangkan ほかのサイズ berarti 'ukuran lain'.",
+        "examples": [
+          {
+            "ja": "このズボンは大きすぎます。",
+            "kana": "このズボンはおおきすぎます。",
+            "id": "Celana ini terlalu besar.",
+            "audio": "/audio/situasi/situasi-05-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "ほかのサイズはありますか。",
+            "kana": "ほかのサイズはありますか。",
+            "id": "Apakah ada ukuran yang lain?",
+            "audio": "/audio/situasi/situasi-05-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "すみません、このシャツを着てみてもいいですか。",
+        "kana": "すみません、このシャツをきてみてもいいですか。",
+        "romaji": "Sumimasen, kono shatsu o kite mite mo ii desu ka.",
+        "id": "Permisi, bolehkah saya mencoba kemeja ini?",
+        "audio": "/audio/situasi/situasi-05-line-01.mp3"
+      },
+      {
+        "speaker": "Pelayan",
+        "speakerRole": "B",
+        "ja": "はい、どうぞ。試着室はあちらです。",
+        "kana": "はい、どうぞ。しちゃくしつはあちらです。",
+        "romaji": "Hai, douzo. Shichakushitsu wa achira desu.",
+        "id": "Ya, silakan. Ruang gantinya ada di sebelah sana.",
+        "audio": "/audio/situasi/situasi-05-line-02.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "ありがとうございます。",
+        "kana": "ありがとうございます。",
+        "romaji": "Arigatou gozaimasu.",
+        "id": "Terima kasih.",
+        "audio": "/audio/situasi/situasi-05-line-03.mp3"
+      },
+      {
+        "speaker": "Pelayan",
+        "speakerRole": "B",
+        "ja": "サイズはいかがですか。",
+        "kana": "サイズはいかがですか。",
+        "romaji": "Saizu wa ikaga desu ka.",
+        "id": "Bagaimana ukurannya?",
+        "audio": "/audio/situasi/situasi-05-line-04.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "うーん、ちょっと大きすぎます。ほかのサイズはありますか。",
+        "kana": "うーん、ちょっとおおきすぎます。ほかのサイズはありますか。",
+        "romaji": "Uun, chotto ookisugimasu. Hoka no saizu wa arimasu ka.",
+        "id": "Hmm, sedikit terlalu besar. Apakah ada ukuran lain?",
+        "audio": "/audio/situasi/situasi-05-line-05.mp3"
+      },
+      {
+        "speaker": "Pelayan",
+        "speakerRole": "B",
+        "ja": "はい、Sサイズがございます。少々お待ちください。",
+        "kana": "はい、エスサイズがございます。しょうしょうおまちください。",
+        "romaji": "Hai, esu saizu ga gozaimasu. Shoushou omachi kudasai.",
+        "id": "Ya, ada ukuran S. Mohon tunggu sebentar.",
+        "audio": "/audio/situasi/situasi-05-line-06.mp3"
+      },
+      {
+        "speaker": "Pembeli",
+        "speakerRole": "A",
+        "ja": "あ、これはちょうどいいです。これを買います。",
+        "kana": "あ、これはちょうどいいです。これをかいます。",
+        "romaji": "A, kore wa choudo ii desu. Kore o kaimasu.",
+        "id": "Ah, yang ini pas. Saya beli yang ini.",
+        "audio": "/audio/situasi/situasi-05-line-07.mp3"
+      },
+      {
+        "speaker": "Pelayan",
+        "speakerRole": "B",
+        "ja": "ありがとうございます。レジへどうぞ。",
+        "kana": "ありがとうございます。レジへどうぞ。",
+        "romaji": "Arigatou gozaimasu. Reji e douzo.",
+        "id": "Terima kasih. Silakan menuju ke kasir.",
+        "audio": "/audio/situasi/situasi-05-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Pakaian apa yang ingin dicoba oleh pembeli?",
+        "options": [
+          "Celana panjang",
+          "Kemeja",
+          "Jaket",
+          "Topi"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pembeli ingin mencoba memakai kemeja (このシャツを着てみてもいいですか)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa keluhan pembeli mengenai ukuran pakaian pertama yang dicoba?",
+        "options": [
+          "Terlalu kecil",
+          "Warnanya tidak cocok",
+          "Terlalu besar",
+          "Harganya terlalu mahal"
+        ],
+        "answerIndex": 2,
+        "explanation": "Pembeli berkata 'ちょっと大きすぎます' yang artinya sedikit terlalu besar."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Ukuran apa yang akhirnya pas dan dibeli oleh pembeli?",
+        "options": [
+          "Ukuran S",
+          "Ukuran M",
+          "Ukuran L",
+          "Ukuran XL"
+        ],
+        "answerIndex": 0,
+        "explanation": "Pelayan menyediakan ukuran S (Sサイズがございます) dan pembeli merasa ukurannya pas."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat yang benar.",
+        "correctTokens": [
+          "このシャツを",
+          "着てみても",
+          "いいですか。"
+        ],
+        "tokens": [
+          "着てみても",
+          "いいですか。",
+          "このシャツを"
+        ],
+        "translationId": "Bolehkah saya mencoba kemeja ini?",
+        "explanation": "Pola '〜てみてもいいですか' digunakan setelah kata kerja bentuk -te untuk meminta izin mencoba."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat tanya yang benar.",
+        "correctTokens": [
+          "ほかの",
+          "サイズは",
+          "ありますか。"
+        ],
+        "tokens": [
+          "ほかの",
+          "ありますか。",
+          "サイズは"
+        ],
+        "translationId": "Apakah ada ukuran yang lain?",
+        "explanation": "Gunakan 'ほかのサイズはありますか' untuk menanyakan ketersediaan ukuran lain."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "試着室はどこですか。",
+        "kana": "しちゃくしつはどこですか。",
+        "romaji": "Shichakushitsu wa doko desu ka.",
+        "id": "Di mana ruang gantinya?"
+      },
+      {
+        "ja": "ほかの色はありますか。",
+        "kana": "ほかのいろはありますか。",
+        "romaji": "Hoka no iro wa arimasu ka.",
+        "id": "Apakah ada warna yang lain?"
+      },
+      {
+        "ja": "ちょうどいいです。",
+        "kana": "ちょうどいいです。",
+        "romaji": "Choudo ii desu.",
+        "id": "Ukurannya pas."
+      },
+      {
+        "ja": "これをください。",
+        "kana": "これをください。",
+        "romaji": "Kore o kudasai.",
+        "id": "Saya ambil yang ini."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-06",
+    "order": 6,
+    "title": "Tanya arah",
+    "level": "N5",
+    "icon": "map-pin",
+    "goal": "Mampu menanyakan dan memahami petunjuk arah menuju suatu tempat dalam bahasa Jepang.",
+    "vocab": [
+      {
+        "kanji": "道",
+        "kana": "みち",
+        "romaji": "michi",
+        "id": "jalan"
+      },
+      {
+        "kanji": "まっすぐ",
+        "kana": "まっすぐ",
+        "romaji": "massugu",
+        "id": "lurus"
+      },
+      {
+        "kanji": "角",
+        "kana": "かど",
+        "romaji": "kado",
+        "id": "sudut / belokan"
+      },
+      {
+        "kanji": "右",
+        "kana": "みぎ",
+        "romaji": "migi",
+        "id": "kanan"
+      },
+      {
+        "kanji": "左",
+        "kana": "ひだり",
+        "romaji": "hidari",
+        "id": "kiri"
+      },
+      {
+        "kanji": "隣",
+        "kana": "となり",
+        "romaji": "tonari",
+        "id": "sebelah"
+      },
+      {
+        "kanji": "曲がる",
+        "kana": "まがる",
+        "romaji": "magaru",
+        "id": "belok"
+      },
+      {
+        "kanji": "銀行",
+        "kana": "ぎんこう",
+        "romaji": "ginkou",
+        "id": "bank"
+      },
+      {
+        "kanji": "郵便局",
+        "kana": "ゆうびんきょく",
+        "romaji": "yuubinkyoku",
+        "id": "kantor pos"
+      },
+      {
+        "kanji": "交差点",
+        "kana": "こうさてん",
+        "romaji": "kousaten",
+        "id": "persimpangan"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜をまっすぐ行ってください",
+        "explain": "Digunakan untuk memberi instruksi agar berjalan lurus menyusuri suatu jalan atau area. Partikel を (o) menandai tempat yang dilalui.",
+        "examples": [
+          {
+            "ja": "この道をまっすぐ行ってください。",
+            "kana": "このみちをまっすぐいってください。",
+            "id": "Silakan jalan lurus di jalan ini.",
+            "audio": "/audio/situasi/situasi-06-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "あの交差点をまっすぐ行ってください。",
+            "kana": "あのこうさてんをまっすぐいってください。",
+            "id": "Silakan jalan lurus melewati persimpangan itu.",
+            "audio": "/audio/situasi/situasi-06-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜の隣 / 角を右（左）へ曲がる",
+        "explain": "〜の隣 berarti 'di sebelah 〜'. Sedangkan 角を右（左）へ曲がる berarti 'belok kanan (kiri) di sudut/belokan'.",
+        "examples": [
+          {
+            "ja": "二つ目の角を右へ曲がってください。",
+            "kana": "ふたつめのかどをみぎへまがってください。",
+            "id": "Silakan belok kanan di belokan kedua.",
+            "audio": "/audio/situasi/situasi-06-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "図書館は銀行の隣にあります。",
+            "kana": "としょかんはぎんこうのとなりにあります。",
+            "id": "Perpustakaan ada di sebelah bank.",
+            "audio": "/audio/situasi/situasi-06-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "すみません、この近くに郵便局はありますか。",
+        "kana": "すみません、このちかくにゆうびんきょくはありますか。",
+        "romaji": "Sumimasen, kono chikaku ni yuubinkyoku wa arimasu ka.",
+        "id": "Permisi, apakah ada kantor pos di dekat sini?",
+        "audio": "/audio/situasi/situasi-06-line-01.mp3"
+      },
+      {
+        "speaker": "通行人",
+        "speakerRole": "B",
+        "ja": "はい、ありますよ。この道をまっすぐ行ってください。",
+        "kana": "はい、ありますよ。このみちをまっすぐいってください。",
+        "romaji": "Hai, arimasu yo. Kono michi o massugu itte kudasai.",
+        "id": "Ya, ada. Silakan jalan lurus di jalan ini.",
+        "audio": "/audio/situasi/situasi-06-line-02.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "はい、まっすぐですね。",
+        "kana": "はい、まっすぐですね。",
+        "romaji": "Hai, massugu desu ne.",
+        "id": "Baik, lurus ya.",
+        "audio": "/audio/situasi/situasi-06-line-03.mp3"
+      },
+      {
+        "speaker": "通行人",
+        "speakerRole": "B",
+        "ja": "ええ。そして、一つ目の角を左へ曲がってください。",
+        "kana": "ええ。そして、ひとつめのかどをひだりへまがってください。",
+        "romaji": "Ee. Soshite, hitotsume no kado o hidari e magatte kudasai.",
+        "id": "Ya. Lalu, silakan belok kiri di belokan pertama.",
+        "audio": "/audio/situasi/situasi-06-line-04.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "一つ目の角を左ですね。分かりました。",
+        "kana": "ひとつめのかどをひだりですね。わかりました。",
+        "romaji": "Hitotsume no kado o hidari desu ne. Wakarimashita.",
+        "id": "Belokan pertama belok kiri ya. Saya mengerti.",
+        "audio": "/audio/situasi/situasi-06-line-05.mp3"
+      },
+      {
+        "speaker": "通行人",
+        "speakerRole": "B",
+        "ja": "郵便局は大きい銀行の隣にあります。",
+        "kana": "ゆうびんきょくはおおきいぎんこうのとなりにあります。",
+        "romaji": "Yuubinkyoku wa ookii ginkou no tonari ni arimasu.",
+        "id": "Kantor pos ada di sebelah bank yang besar.",
+        "audio": "/audio/situasi/situasi-06-line-06.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "ここから歩いて何分ぐらいかかりますか。",
+        "kana": "ここからあるいてなんぷんぐらいかかりますか。",
+        "romaji": "Koko kara aruite nanpun gurai kakarimasu ka.",
+        "id": "Dari sini jalan kaki kira-kira memakan waktu berapa menit?",
+        "audio": "/audio/situasi/situasi-06-line-07.mp3"
+      },
+      {
+        "speaker": "通行人",
+        "speakerRole": "B",
+        "ja": "だいたい五分ぐらいですよ。",
+        "kana": "だいたいごふんぐらいですよ。",
+        "romaji": "Daitai gofun gurai desu yo.",
+        "id": "Kira-kira sekitar lima menit.",
+        "audio": "/audio/situasi/situasi-06-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Di dalam dialog, tempat apa yang sedang dicari oleh Rina?",
+        "options": [
+          "銀行",
+          "駅",
+          "郵便局",
+          "図書館"
+        ],
+        "answerIndex": 2,
+        "explanation": "Rina bertanya 'この近くに郵便局はありますか' yang berarti apakah ada kantor pos di dekat sini."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa yang harus dilakukan Rina setelah berjalan lurus?",
+        "options": [
+          "Belok kanan di belokan pertama",
+          "Belok kiri di belokan pertama",
+          "Belok kiri di belokan kedua",
+          "Jalan terus tanpa belok"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pejalan kaki mengatakan '一つ目の角を左へ曲がってください' (belok kiri di belokan pertama)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Di manakah letak kantor pos tersebut?",
+        "options": [
+          "Di sebelah bank besar",
+          "Di depan stasiun",
+          "Di seberang persimpangan",
+          "Di belakang sekolah"
+        ],
+        "answerIndex": 0,
+        "explanation": "Pejalan kaki menjelaskan '郵便局は大きい銀行の隣にあります' (kantor pos ada di sebelah bank besar)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat petunjuk arah yang benar:",
+        "correctTokens": [
+          "この道を",
+          "まっすぐ",
+          "行って",
+          "ください。"
+        ],
+        "tokens": [
+          "この道を",
+          "行って",
+          "まっすぐ",
+          "ください。"
+        ],
+        "translationId": "Silakan jalan lurus di jalan ini.",
+        "explanation": "Susunan yang benar adalah この道を (jalan ini) まっすぐ (lurus) 行ってください (silakan pergi)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah potongan kata berikut menjadi kalimat instruksi belok yang benar:",
+        "correctTokens": [
+          "一つ目の",
+          "角を",
+          "左へ",
+          "曲がって",
+          "ください。"
+        ],
+        "tokens": [
+          "角を",
+          "ください。",
+          "左へ",
+          "一つ目の",
+          "曲がって"
+        ],
+        "translationId": "Silakan belok kiri di belokan pertama.",
+        "explanation": "Susunan yang benar adalah 一つ目の角を (belokan pertama) 左へ (ke kiri) 曲がってください (silakan belok)."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "すみません、道に迷いました。",
+        "kana": "すみません、みちにまよいました。",
+        "romaji": "Sumimasen, michi ni mayoimashita.",
+        "id": "Permisi, saya tersesat."
+      },
+      {
+        "ja": "駅はどこですか。",
+        "kana": "えきはどこですか。",
+        "romaji": "Eki wa doko desu ka.",
+        "id": "Di mana stasiunnya?"
+      },
+      {
+        "ja": "地図に書いていただけますか。",
+        "kana": "ちずにかいていただけますか。",
+        "romaji": "Chizu ni kaite itadakemasu ka.",
+        "id": "Bisakah Anda menggambarkannya di peta?"
+      },
+      {
+        "ja": "どうもありがとうございました。",
+        "kana": "どうもありがとうございました。",
+        "romaji": "Doumo arigatou gozaimashita.",
+        "id": "Terima kasih banyak."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-07",
+    "order": 7,
+    "title": "Di klinik atau apotek",
+    "level": "N4",
+    "icon": "stethoscope",
+    "goal": "Mampu menjelaskan kondisi kesehatan dengan 〜んです dan memahami saran dokter atau apoteker menggunakan 〜たほうがいいです di klinik atau apotek.",
+    "vocab": [
+      {
+        "kanji": "熱",
+        "kana": "ねつ",
+        "romaji": "netsu",
+        "id": "demam"
+      },
+      {
+        "kanji": "喉",
+        "kana": "のど",
+        "romaji": "nodo",
+        "id": "tenggorokan"
+      },
+      {
+        "kanji": "咳",
+        "kana": "せき",
+        "romaji": "seki",
+        "id": "batuk"
+      },
+      {
+        "kanji": "薬",
+        "kana": "くすり",
+        "romaji": "kusuri",
+        "id": "obat"
+      },
+      {
+        "kanji": "薬局",
+        "kana": "やっきょく",
+        "romaji": "yakkyoku",
+        "id": "apotek"
+      },
+      {
+        "kanji": "診察",
+        "kana": "しんさつ",
+        "romaji": "shinsatsu",
+        "id": "pemeriksaan medis"
+      },
+      {
+        "kanji": "処方箋",
+        "kana": "しょほうせん",
+        "romaji": "shohousen",
+        "id": "resep dokter"
+      },
+      {
+        "kanji": "痛い",
+        "kana": "いたい",
+        "romaji": "itai",
+        "id": "sakit / nyeri"
+      },
+      {
+        "kanji": "休む",
+        "kana": "やすむ",
+        "romaji": "yasumu",
+        "id": "beristirahat"
+      },
+      {
+        "kanji": "食後",
+        "kana": "しょくご",
+        "romaji": "shokugo",
+        "id": "setelah makan"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜んです",
+        "explain": "Digunakan untuk menjelaskan keadaan, alasan, atau gejala yang sedang dialami pembicara agar lawan bicara memahami situasinya.",
+        "examples": [
+          {
+            "ja": "昨日から頭が痛いんです。",
+            "kana": "きのうからあたまがいたいんです。",
+            "id": "Saya sakit kepala sejak kemarin.",
+            "audio": "/audio/situasi/situasi-07-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "ちょっと気分が悪いんです。",
+            "kana": "ちょっときぶんがわるいんです。",
+            "id": "Saya merasa sedikit tidak enak badan.",
+            "audio": "/audio/situasi/situasi-07-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜たほうがいいです",
+        "explain": "Digunakan untuk memberikan saran atau anjuran yang kuat kepada orang lain agar melakukan sesuatu demi kebaikannya.",
+        "examples": [
+          {
+            "ja": "今日は早く寝たほうがいいです。",
+            "kana": "きょうははやくねたほうがいいです。",
+            "id": "Hari ini sebaiknya Anda tidur lebih awal.",
+            "audio": "/audio/situasi/situasi-07-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "水をたくさん飲んだほうがいいですよ。",
+            "kana": "みずをたくさんのんだほうがいいですよ。",
+            "id": "Sebaiknya Anda minum banyak air.",
+            "audio": "/audio/situasi/situasi-07-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "医師 (Dokter)",
+        "speakerRole": "A",
+        "ja": "こんにちは。今日はどうしましたか。",
+        "kana": "こんにちは。きょうはどうしましたか。",
+        "romaji": "Konnichiwa. Kyou wa dou shimashita ka.",
+        "id": "Selamat siang. Hari ini ada keluhan apa?",
+        "audio": "/audio/situasi/situasi-07-line-01.mp3"
+      },
+      {
+        "speaker": "患者 (Pasien)",
+        "speakerRole": "B",
+        "ja": "昨日の夜から喉が痛くて、少し熱があるんです。",
+        "kana": "きのうのよるからのどがいたくて、すこしねつがあるんです。",
+        "romaji": "Kinou no yoru kara nodo ga itakute, sukoshi netsu ga aru n desu.",
+        "id": "Sejak kemarin malam tenggorokan saya sakit, dan saya sedikit demam.",
+        "audio": "/audio/situasi/situasi-07-line-02.mp3"
+      },
+      {
+        "speaker": "医師 (Dokter)",
+        "speakerRole": "A",
+        "ja": "そうですか。咳も出ますか。",
+        "kana": "そうですか。せきもでますか。",
+        "romaji": "Sou desu ka. Seki mo demasu ka.",
+        "id": "Begitu ya. Apakah Anda juga batuk?",
+        "audio": "/audio/situasi/situasi-07-line-03.mp3"
+      },
+      {
+        "speaker": "患者 (Pasien)",
+        "speakerRole": "B",
+        "ja": "はい、今朝から咳が止まらないんです。",
+        "kana": "はい、けさからせきがとまらないんです。",
+        "romaji": "Hai, kesa kara seki ga tomaranai n desu.",
+        "id": "Ya, sejak tadi pagi batuk saya tidak berhenti.",
+        "audio": "/audio/situasi/situasi-07-line-04.mp3"
+      },
+      {
+        "speaker": "医師 (Dokter)",
+        "speakerRole": "A",
+        "ja": "風邪ですね。薬を出しますから、食後に飲んでください。",
+        "kana": "かぜですね。くすりをだしますから、しょくごにのんでください。",
+        "romaji": "Kaze desu ne. Kusuri wo dashimasu kara, shokugo ni nonde kudasai.",
+        "id": "Ini masuk angin/flu ya. Saya akan berikan obat, silakan diminum setelah makan.",
+        "audio": "/audio/situasi/situasi-07-line-05.mp3"
+      },
+      {
+        "speaker": "患者 (Pasien)",
+        "speakerRole": "B",
+        "ja": "わかりました。お風呂に入ってもいいですか。",
+        "kana": "わかりました。おふろにはいってもいいですか。",
+        "romaji": "Wakarimashita. Ofuro ni haitte mo ii desu ka.",
+        "id": "Saya mengerti. Apakah saya boleh mandi berendam?",
+        "audio": "/audio/situasi/situasi-07-line-06.mp3"
+      },
+      {
+        "speaker": "医師 (Dokter)",
+        "speakerRole": "A",
+        "ja": "熱がありますから、今日は入らないほうがいいです。ゆっくり休んでください。",
+        "kana": "ねつがありますから、きょうははいらないほうがいいです。ゆっくりやすんでください。",
+        "romaji": "Netsu ga arimasu kara, kyou wa hairanai hou ga ii desu. Yukkuri yasunde kudasai.",
+        "id": "Karena Anda demam, hari ini sebaiknya tidak usah mandi berendam. Silakan beristirahat dengan tenang.",
+        "audio": "/audio/situasi/situasi-07-line-07.mp3"
+      },
+      {
+        "speaker": "患者 (Pasien)",
+        "speakerRole": "B",
+        "ja": "はい、そうします。ありがとうございました。",
+        "kana": "はい、そうします。ありがとうございました。",
+        "romaji": "Hai, sou shimasu. Arigatou gozaimashita.",
+        "id": "Baik, saya akan melakukannya. Terima kasih banyak.",
+        "audio": "/audio/situasi/situasi-07-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Apa keluhan utama yang disampaikan pasien kepada dokter?",
+        "options": [
+          "Perutnya sakit sejak pagi",
+          "Tenggorokannya sakit dan sedikit demam",
+          "Kepalanya pusing sejak kemarin",
+          "Tangannya terluka saat bekerja"
+        ],
+        "answerIndex": 1,
+        "explanation": "Pasien menjelaskan bahwa tenggorokannya sakit sejak kemarin malam dan sedikit demam."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Kapan pasien harus meminum obat yang diberikan dokter?",
+        "options": [
+          "Sebelum tidur",
+          "Sebelum makan",
+          "Setelah makan",
+          "Saat bangun tidur"
+        ],
+        "answerIndex": 2,
+        "explanation": "Dokter berkata '食後に飲んでください' yang berarti silakan diminum setelah makan."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa saran dokter mengenai mandi berendam?",
+        "options": [
+          "Tidak usah mandi berendam hari ini",
+          "Segera mandi air hangat",
+          "Minum obat sebelum mandi",
+          "Berolahraga ringan di rumah"
+        ],
+        "answerIndex": 0,
+        "explanation": "Karena pasien mengalami demam, dokter menyarankan '今日は入らないほうがいいです' (hari ini sebaiknya tidak usah mandi berendam)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat bahasa Jepang yang benar!",
+        "correctTokens": [
+          "昨日から",
+          "少し",
+          "熱が",
+          "あるんです。"
+        ],
+        "tokens": [
+          "少し",
+          "あるんです。",
+          "熱が",
+          "昨日から"
+        ],
+        "translationId": "Sejak kemarin saya sedikit demam.",
+        "explanation": "Pola 〜んです digunakan setelah bentuk biasa (ある) untuk menjelaskan kondisi sedang demam."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "保険証をお持ちですか。",
+        "kana": "ほけんしょうをおもちですか。",
+        "romaji": "Hokenshou wo omochi desu ka.",
+        "id": "Apakah Anda membawa kartu asuransi kesehatan?"
+      },
+      {
+        "ja": "アレルギーはありませんか。",
+        "kana": "あれるぎーはありませんか。",
+        "romaji": "Arerugii wa arimasen ka.",
+        "id": "Apakah Anda memiliki alergi?"
+      },
+      {
+        "ja": "一日三回、食後に飲んでください。",
+        "kana": "いちにちさんかい、しょくごにのんでください。",
+        "romaji": "Ichinichi sankai, shokugo ni nonde kudasai.",
+        "id": "Silakan minum tiga kali sehari, setelah makan."
+      },
+      {
+        "ja": "お大事にしてください。",
+        "kana": "おだいじにしてください。",
+        "romaji": "Odaiji ni shite kudasai.",
+        "id": "Semoga lekas sembuh."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-08",
+    "order": 8,
+    "title": "Mencari tempat tinggal",
+    "level": "N4",
+    "icon": "home",
+    "goal": "Pembelajar mampu menanyakan syarat sewa dan meminta izin melihat unit tempat tinggal dalam bahasa Jepang.",
+    "vocab": [
+      {
+        "kanji": "不動産屋",
+        "kana": "ふどうさんや",
+        "romaji": "fudousanya",
+        "id": "agen properti"
+      },
+      {
+        "kanji": "家賃",
+        "kana": "やちん",
+        "romaji": "yachin",
+        "id": "uang sewa bulanan"
+      },
+      {
+        "kanji": "駅",
+        "kana": "えき",
+        "romaji": "eki",
+        "id": "stasiun"
+      },
+      {
+        "kanji": "徒歩",
+        "kana": "とほ",
+        "romaji": "toho",
+        "id": "jalan kaki"
+      },
+      {
+        "kanji": "部屋",
+        "kana": "へや",
+        "romaji": "heya",
+        "id": "kamar / unit"
+      },
+      {
+        "kanji": "見学",
+        "kana": "けんがく",
+        "romaji": "kengaku",
+        "id": "peninjauan / survei lokasi"
+      },
+      {
+        "kanji": "契約",
+        "kana": "けいやく",
+        "romaji": "keiyaku",
+        "id": "kontrak"
+      },
+      {
+        "kanji": "敷金",
+        "kana": "しききん",
+        "romaji": "shikikin",
+        "id": "uang jaminan (deposit)"
+      },
+      {
+        "kanji": "礼金",
+        "kana": "れいきん",
+        "romaji": "reikin",
+        "id": "uang terima kasih kepada pemilik"
+      },
+      {
+        "kanji": "ペット",
+        "kana": "ぺっと",
+        "romaji": "petto",
+        "id": "hewan peliharaan"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜ことができますか",
+        "explain": "Digunakan untuk menanyakan apakah suatu tindakan bisa atau boleh dilakukan, dengan meletakkan kata kerja bentuk kamus sebelum こと.",
+        "examples": [
+          {
+            "ja": "この部屋でペットを飼うことができますか。",
+            "kana": "このへやでぺっとをかうことができますか。",
+            "id": "Apakah boleh memelihara hewan peliharaan di kamar ini?",
+            "audio": "/audio/situasi/situasi-08-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "今日、部屋を見学することができますか。",
+            "kana": "きょう、へやをけんがくすることができますか。",
+            "id": "Apakah hari ini saya bisa melihat-lihat kamarnya?",
+            "audio": "/audio/situasi/situasi-08-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜てみます",
+        "explain": "Digunakan untuk menyatakan maksud mencoba melakukan sesuatu untuk melihat hasilnya, menggunakan kata kerja bentuk -て diikuti みます.",
+        "examples": [
+          {
+            "ja": "駅からの道を歩いてみます。",
+            "kana": "えきからのみちをあるいてみます。",
+            "id": "Saya akan mencoba berjalan kaki melewati jalan dari stasiun.",
+            "audio": "/audio/situasi/situasi-08-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "一度、中の様子を見てみます。",
+            "kana": "いちど、なかのようすをみてみます。",
+            "id": "Saya akan mencoba melihat kondisi di dalamnya sekali.",
+            "audio": "/audio/situasi/situasi-08-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "店員 (Staf)",
+        "speakerRole": "A",
+        "ja": "いらっしゃいませ。どのようなお部屋をお探しですか。",
+        "kana": "いらっしゃいませ。どのようなおへやをおさがしですか。",
+        "romaji": "Irasshaimase. Dono you na oheya o osagashi desu ka.",
+        "id": "Selamat datang. Kamar seperti apa yang sedang Anda cari?",
+        "audio": "/audio/situasi/situasi-08-line-01.mp3"
+      },
+      {
+        "speaker": "リナ (Rina)",
+        "speakerRole": "B",
+        "ja": "駅から歩いて十分以内で、家賃が六万円ぐらいの部屋を探しています。",
+        "kana": "えきからあるいてじゅっぷんいないで、やちんがろくまんえんぐらいのへやをさがしています。",
+        "romaji": "Eki kara aruite juppun inai de, yachin ga rokuman-en gurai no heya o sagashite imasu.",
+        "id": "Saya sedang mencari kamar yang berjarak kurang dari 10 menit jalan kaki dari stasiun, dengan sewa sekitar 60.000 yen.",
+        "audio": "/audio/situasi/situasi-08-line-02.mp3"
+      },
+      {
+        "speaker": "店員 (Staf)",
+        "speakerRole": "A",
+        "ja": "こちらはいかがでしょうか。駅から徒歩八分で、礼金もありません。",
+        "kana": "こちらはいかがでしょうか。えきからとほはっぷんで、れいきんもありません。",
+        "romaji": "Kochira wa ikaga deshou ka. Eki kara toho happun de, reikin mo arimasen.",
+        "id": "Bagaimana dengan yang ini? Jalan kaki 8 menit dari stasiun, dan tidak ada uang terima kasih (reikin) juga.",
+        "audio": "/audio/situasi/situasi-08-line-03.mp3"
+      },
+      {
+        "speaker": "リナ (Rina)",
+        "speakerRole": "B",
+        "ja": "いいですね。すみませんが、今日この部屋を見学することができますか。",
+        "kana": "いいですね。すみませんが、きょうこのへやをけんがくすることができますか。",
+        "romaji": "Ii desu ne. Sumimasen ga, kyou kono heya o kengaku suru koto ga dekimasu ka.",
+        "id": "Bagus ya. Permisi, apakah hari ini saya bisa melihat unit kamar ini?",
+        "audio": "/audio/situasi/situasi-08-line-04.mp3"
+      },
+      {
+        "speaker": "店員 (Staf)",
+        "speakerRole": "A",
+        "ja": "はい、午後二時から案内できますよ。",
+        "kana": "はい、ごごにじからあんないできますよ。",
+        "romaji": "Hai, gogo niji kara annai dekimasu yo.",
+        "id": "Ya, saya bisa mengantar Anda mulai pukul dua siang.",
+        "audio": "/audio/situasi/situasi-08-line-05.mp3"
+      },
+      {
+        "speaker": "リナ (Rina)",
+        "speakerRole": "B",
+        "ja": "ありがとうございます。では、実際に行って見てみます。",
+        "kana": "ありがとうございます。では、じっさいにいってみてみます。",
+        "romaji": "Arigatou gozaimasu. Dewa, jissai ni itte mite mimasu.",
+        "id": "Terima kasih. Kalau begitu, saya akan langsung pergi dan mencoba melihatnya.",
+        "audio": "/audio/situasi/situasi-08-line-06.mp3"
+      },
+      {
+        "speaker": "店員 (Staf)",
+        "speakerRole": "A",
+        "ja": "かしこまりました。ほかに希望の条件はありますか。",
+        "kana": "かしこまりました。ほかにきぼうのじょうけんはありますか。",
+        "romaji": "Kashikomarimashita. Hoka ni kibou no jouken wa arimasu ka.",
+        "id": "Baik, dimengerti. Apakah ada syarat lain yang Anda harapkan?",
+        "audio": "/audio/situasi/situasi-08-line-07.mp3"
+      },
+      {
+        "speaker": "リナ (Rina)",
+        "speakerRole": "B",
+        "ja": "二階以上で、日当たりが良い部屋だと嬉しいです。",
+        "kana": "にかいいじょうで、ひあたりがいいへやだとうれしいです。",
+        "romaji": "Nikai ijou de, hiatari ga ii heya da to ureshii desu.",
+        "id": "Saya senang jika kamarnya di lantai dua ke atas dan pencahayaan mataharinya bagus.",
+        "audio": "/audio/situasi/situasi-08-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Syarat awal seperti apa yang dicari Rina?",
+        "options": [
+          "Sewa 80.000 yen dan dekat taman",
+          "Jarak kurang dari 10 menit jalan kaki dari stasiun dan sewa sekitar 60.000 yen",
+          "Boleh memelihara hewan peliharaan",
+          "Di lantai satu dengan uang reikin"
+        ],
+        "answerIndex": 1,
+        "explanation": "Rina menyebutkan ingin kamar dengan jarak jalan kaki kurang dari 10 menit dari stasiun dan sewa sekitar 60.000 yen."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa keunggulan unit yang ditawarkan oleh staf?",
+        "options": [
+          "8 menit jalan kaki dari stasiun dan tanpa uang reikin",
+          "10 menit naik bus dari stasiun",
+          "Tidak ada uang jaminan (shikikin)",
+          "Baru dibangun bulan lalu"
+        ],
+        "answerIndex": 0,
+        "explanation": "Staf menawarkan unit yang berjarak 8 menit jalan kaki dari stasiun dan bebas uang reikin."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Kapan Rina bisa mulai melihat kamar tersebut?",
+        "options": [
+          "Pukul 10 pagi",
+          "Pukul 12 siang",
+          "Pukul 2 siang",
+          "Besok pagi"
+        ],
+        "answerIndex": 2,
+        "explanation": "Staf mengatakan bahwa Rina bisa diantar untuk melihat kamar mulai pukul 2 siang (gogo niji)."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat tanya yang benar.",
+        "correctTokens": [
+          "きょう",
+          "このへやを",
+          "けんがくする",
+          "ことが",
+          "できますか"
+        ],
+        "tokens": [
+          "けんがくする",
+          "ことが",
+          "きょう",
+          "このへやを",
+          "できますか"
+        ],
+        "translationId": "Apakah hari ini saya bisa melihat kamar ini?",
+        "explanation": "Pola 〜ことができますか digunakan dengan kata kerja bentuk kamus (けんがくする) diikuti ことができますか."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat yang menyatakan akan mencoba melihat langsung.",
+        "correctTokens": [
+          "じっさいに",
+          "いって",
+          "みて",
+          "みます"
+        ],
+        "tokens": [
+          "みます",
+          "じっさいに",
+          "いって",
+          "みて"
+        ],
+        "translationId": "Saya akan langsung pergi dan mencoba melihatnya.",
+        "explanation": "Pola 〜てみます digunakan dengan kata kerja bentuk -て (みて) diikuti みます."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "部屋を探しています。",
+        "kana": "へやをさがしています。",
+        "romaji": "Heya o sagashite imasu.",
+        "id": "Saya sedang mencari kamar."
+      },
+      {
+        "ja": "見学することができますか。",
+        "kana": "けんがくすることができますか。",
+        "romaji": "Kengaku suru koto ga dekimasu ka.",
+        "id": "Apakah saya bisa melihat unitnya?"
+      },
+      {
+        "ja": "一度見てみます。",
+        "kana": "いちどみてみます。",
+        "romaji": "Ichido mite mimasu.",
+        "id": "Saya akan mencoba melihatnya sekali."
+      },
+      {
+        "ja": "初期費用はいくらですか。",
+        "kana": "しょきひようはいくらですか。",
+        "romaji": "Shoki hiyou wa ikura desu ka.",
+        "id": "Berapa biaya awalnya?"
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-09",
+    "order": 9,
+    "title": "Kerja paruh waktu (baito)",
+    "level": "N4",
+    "icon": "briefcase",
+    "goal": "Pembelajar mampu meminta izin atau bantuan dengan sopan serta menyatakan kewajiban dalam situasi kerja paruh waktu (baito) di Jepang.",
+    "vocab": [
+      {
+        "kanji": "アルバイト",
+        "kana": "アルバイト",
+        "romaji": "arubaito",
+        "id": "kerja paruh waktu"
+      },
+      {
+        "kanji": "シフト",
+        "kana": "シフト",
+        "romaji": "shifuto",
+        "id": "jadwal kerja (shift)"
+      },
+      {
+        "kanji": "店長",
+        "kana": "てんちょう",
+        "romaji": "tenchou",
+        "id": "manajer toko"
+      },
+      {
+        "kanji": "制服",
+        "kana": "せいふく",
+        "romaji": "seifuku",
+        "id": "seragam"
+      },
+      {
+        "kanji": "確認",
+        "kana": "かくにん",
+        "romaji": "kakunin",
+        "id": "konfirmasi / pengecekan"
+      },
+      {
+        "kanji": "交代",
+        "kana": "こうたい",
+        "romaji": "koutai",
+        "id": "pergantian / tukar shift"
+      },
+      {
+        "kanji": "片付ける",
+        "kana": "かたづける",
+        "romaji": "katazukeru",
+        "id": "membereskan / merapikan"
+      },
+      {
+        "kanji": "休憩",
+        "kana": "きゅうけい",
+        "romaji": "kyuukei",
+        "id": "istirahat"
+      },
+      {
+        "kanji": "レジ",
+        "kana": "レジ",
+        "romaji": "reji",
+        "id": "kasir"
+      },
+      {
+        "kanji": "連絡",
+        "kana": "れんらく",
+        "romaji": "renraku",
+        "id": "menghubungi / kontak"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜ていただけますか",
+        "explain": "Digunakan untuk meminta bantuan atau izin kepada orang lain dengan sangat sopan (lebih sopan dari 〜てください). Cocok digunakan kepada atasan atau pelanggan.",
+        "examples": [
+          {
+            "ja": "すみませんが、この仕事を手伝っていただけますか。",
+            "kana": "すみませんが、このしごとをてつだっていただけますか。",
+            "id": "Maaf, bisakah Anda membantu saya mengerjakan pekerjaan ini?",
+            "audio": "/audio/situasi/situasi-09-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "来週のシフトを確認していただけますか。",
+            "kana": "らいしゅうのシフトをかくにんしていただけますか。",
+            "id": "Bisakah Anda mengecek jadwal shift minggu depan?",
+            "audio": "/audio/situasi/situasi-09-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜なければなりません",
+        "explain": "Menyatakan kewajiban atau keharusan ('harus melakukan sesuatu'). Dibentuk dari kata kerja bentuk-nai (tanpa ない) + なければなりません.",
+        "examples": [
+          {
+            "ja": "仕事の前に制服を着なければなりません。",
+            "kana": "しごとのまえにせいふくをきなければなりません。",
+            "id": "Sebelum bekerja, saya harus memakai seragam.",
+            "audio": "/audio/situasi/situasi-09-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "休むときは、店長に連絡しなければなりません。",
+            "kana": "やすむときは、てんちょうにれんらくしなければなりません。",
+            "id": "Saat libur/absen, harus menghubungi manajer toko.",
+            "audio": "/audio/situasi/situasi-09-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "店長、すみません。今、よろしいでしょうか。",
+        "kana": "てんちょう、すみません。いま、よろしいでしょうか。",
+        "romaji": "Tenchou, sumimasen. Ima, yoroshii deshou ka.",
+        "id": "Manajer, permisi. Apakah sekarang ada waktu?",
+        "audio": "/audio/situasi/situasi-09-line-01.mp3"
+      },
+      {
+        "speaker": "店長",
+        "speakerRole": "B",
+        "ja": "はい、どうしましたか。",
+        "kana": "はい、どうしましたか。",
+        "romaji": "Hai, doushimashita ka.",
+        "id": "Ya, ada apa?",
+        "audio": "/audio/situasi/situasi-09-line-02.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "来週の土曜日ですが、用事があるので休ませていただけますか。",
+        "kana": "らいしゅうのどようびですが、ようじがあるのでやすませていただけますか。",
+        "romaji": "Raishuu no doyoubi desu ga, youji ga aru node yasumasete itadakemasu ka.",
+        "id": "Untuk hari Sabtu minggu depan, karena ada urusan, bisakah saya izin libur?",
+        "audio": "/audio/situasi/situasi-09-line-03.mp3"
+      },
+      {
+        "speaker": "店長",
+        "speakerRole": "B",
+        "ja": "わかりました。でも、代わりに誰かに交代してもらわなければなりませんよ。",
+        "kana": "わかりました。でも、かわりにだれかにこうたいしてもらわなければなりませんよ。",
+        "romaji": "Wakarimashita. Demo, kawari ni dareka ni koutai shite morawanakereba narimasen yo.",
+        "id": "Baiklah. Tapi, sebagai gantinya Anda harus meminta seseorang untuk bertukar shift ya.",
+        "audio": "/audio/situasi/situasi-09-line-04.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "はい、鈴木さんに聞いてみます。決まったらすぐ連絡します。",
+        "kana": "はい、すずきさんにきいてみます。きまったらすぐれんらくします。",
+        "romaji": "Hai, Suzuki-san ni kiite mimasu. Kimattara sugu renraku shimasu.",
+        "id": "Baik, saya akan coba tanya Suzuki-san. Kalau sudah pasti, saya segera hubungi.",
+        "audio": "/audio/situasi/situasi-09-line-05.mp3"
+      },
+      {
+        "speaker": "店長",
+        "speakerRole": "B",
+        "ja": "お願いします。あ、それから、今日のレジのお金を数えていただけますか。",
+        "kana": "おねがいします。あ、それから、きょうのレジのおかねをかぞえていただけますか。",
+        "romaji": "Onegaishimasu. A, sorekara, kyou no reji no okane wo kazoete itadakemasu ka.",
+        "id": "Tolong ya. Oh, selain itu, bisakah Anda menghitung uang di kasir hari ini?",
+        "audio": "/audio/situasi/situasi-09-line-06.mp3"
+      },
+      {
+        "speaker": "リナ",
+        "speakerRole": "A",
+        "ja": "はい、承知しました。そのあと、テーブルも片付けなければなりませんね。",
+        "kana": "はい、しょうちしました。そのあと、テーブルもかたづけなければなりませんね。",
+        "romaji": "Hai, shouchi shimashita. Sono ato, teeburu mo katazukenakereba narimasen ne.",
+        "id": "Baik, saya mengerti. Setelah itu, saya juga harus membereskan meja ya.",
+        "audio": "/audio/situasi/situasi-09-line-07.mp3"
+      },
+      {
+        "speaker": "店長",
+        "speakerRole": "B",
+        "ja": "そうですね。終わったら帰ってもいいですよ。お疲れ様。",
+        "kana": "そうですね。おわったらかえってもいいですよ。おつかれさま。",
+        "romaji": "Sou desu ne. Owattara kaette mo ii desu yo. Otsukaresama.",
+        "id": "Betul. Kalau sudah selesai, boleh pulang kok. Terima kasih atas kerja kerasnya.",
+        "audio": "/audio/situasi/situasi-09-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Kapan Rina ingin mengambil libur dari kerja paruh waktunya?",
+        "options": [
+          "Hari Minggu minggu ini",
+          "Hari Sabtu minggu depan",
+          "Hari Senin minggu depan",
+          "Hari ini"
+        ],
+        "answerIndex": 1,
+        "explanation": "Rina meminta izin libur pada hari Sabtu minggu depan karena ada urusan."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Apa syarat yang diberikan manajer agar Rina bisa libur?",
+        "options": [
+          "Membayar denda kepada toko",
+          "Membersihkan seluruh toko",
+          "Meminta seseorang untuk bertukar shift",
+          "Bekerja lembur di hari berikutnya"
+        ],
+        "answerIndex": 2,
+        "explanation": "Manajer mengatakan Rina harus mencari seseorang untuk menggantikan/bertukar shift."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "Tugas apa yang diminta manajer untuk dilakukan Rina sebelum pulang?",
+        "options": [
+          "Menghitung uang di kasir",
+          "Mencuci seragam",
+          "Membuat jadwal shift baru",
+          "Menelpon Suzuki-san sekarang juga"
+        ],
+        "answerIndex": 0,
+        "explanation": "Manajer meminta Rina menghitung uang kasir (レジのお金を数えていただけますか), dan setelah itu Rina harus membereskan meja."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat permintaan yang sopan.",
+        "correctTokens": [
+          "きょうの",
+          "レジのおかねを",
+          "かぞえて",
+          "いただけますか。"
+        ],
+        "tokens": [
+          "いただけますか。",
+          "きょうの",
+          "レジのおかねを",
+          "かぞえて"
+        ],
+        "translationId": "Bisakah Anda menghitung uang di kasir hari ini?",
+        "explanation": "Pola sopan untuk meminta tolong: Kata kerja bentuk-te + いただけますか."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susunlah kata-kata berikut menjadi kalimat yang menyatakan keharusan.",
+        "correctTokens": [
+          "そのあと、",
+          "テーブルも",
+          "かたづけなければ",
+          "なりませんね。"
+        ],
+        "tokens": [
+          "なりませんね。",
+          "テーブルも",
+          "かたづけなければ",
+          "そのあと、"
+        ],
+        "translationId": "Setelah itu, saya juga harus membereskan meja ya.",
+        "explanation": "Pola keharusan: Kata kerja bentuk-nai (tanpa ない) + なければなりません."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "お疲れ様です。",
+        "kana": "おつかれさまです。",
+        "romaji": "Otsukaresama desu.",
+        "id": "Terima kasih atas kerja kerasnya (salam umum di tempat kerja)."
+      },
+      {
+        "ja": "お先に失礼します。",
+        "kana": "おさきにしつれいします。",
+        "romaji": "Osaki ni shitsurei shimasu.",
+        "id": "Saya permisi pulang duluan."
+      },
+      {
+        "ja": "承知しました。",
+        "kana": "しょうちしました。",
+        "romaji": "Shouchi shimashita.",
+        "id": "Baik, saya mengerti (sangat sopan untuk atasan)."
+      },
+      {
+        "ja": "シフトに入ります。",
+        "kana": "シフトにはいります。",
+        "romaji": "Shifuto ni hairimasu.",
+        "id": "Masuk kerja sesuai jadwal shift."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "situasi-10",
+    "order": 10,
+    "title": "Telepon dan janji",
+    "level": "N4",
+    "icon": "phone",
+    "goal": "Memahami cara membuat janji temu dan meminta izin melalui sambungan telepon dalam bahasa Jepang.",
+    "vocab": [
+      {
+        "kanji": "電話",
+        "kana": "でんわ",
+        "romaji": "denwa",
+        "id": "telepon"
+      },
+      {
+        "kanji": "会議",
+        "kana": "かいぎ",
+        "romaji": "kaigi",
+        "id": "rapat"
+      },
+      {
+        "kanji": "午後",
+        "kana": "ごご",
+        "romaji": "gogo",
+        "id": "sore hari"
+      },
+      {
+        "kanji": "予定",
+        "kana": "よてい",
+        "romaji": "yotei",
+        "id": "rencana"
+      },
+      {
+        "kanji": "都合",
+        "kana": "つごう",
+        "romaji": "tsugou",
+        "id": "kenyamanan waktu"
+      },
+      {
+        "kanji": "確認",
+        "kana": "かくにん",
+        "romaji": "kakunin",
+        "id": "konfirmasi"
+      },
+      {
+        "kanji": "明日",
+        "kana": "あした",
+        "romaji": "ashita",
+        "id": "besok"
+      },
+      {
+        "kanji": "受付",
+        "kana": "うけつけ",
+        "romaji": "uketsuke",
+        "id": "resepsionis"
+      },
+      {
+        "kanji": "資料",
+        "kana": "しりょう",
+        "romaji": "shiryou",
+        "id": "dokumen"
+      },
+      {
+        "kanji": "連絡",
+        "kana": "れんらく",
+        "romaji": "renraku",
+        "id": "menghubungi"
+      }
+    ],
+    "grammar": [
+      {
+        "pattern": "〜つもりです",
+        "explain": "Digunakan untuk menyatakan rencana atau niat melakukan sesuatu.",
+        "examples": [
+          {
+            "ja": "明日は会議に出るつもりです。",
+            "kana": "あしたはかいぎにでるつもりです。",
+            "id": "Besok saya berencana untuk hadir di rapat.",
+            "audio": "/audio/situasi/situasi-10-gram-01-ex-01.mp3"
+          },
+          {
+            "ja": "午後から資料を作るつもりです。",
+            "kana": "ごごからしりょうをつくるつもりです。",
+            "id": "Saya berencana membuat dokumen mulai sore nanti.",
+            "audio": "/audio/situasi/situasi-10-gram-01-ex-02.mp3"
+          }
+        ]
+      },
+      {
+        "pattern": "〜てもよろしいですか",
+        "explain": "Bentuk sopan untuk meminta izin melakukan sesuatu.",
+        "examples": [
+          {
+            "ja": "電話をかけてもよろしいですか。",
+            "kana": "でんわをかけてもよろしいですか。",
+            "id": "Bolehkah saya menelepon Anda?",
+            "audio": "/audio/situasi/situasi-10-gram-02-ex-01.mp3"
+          },
+          {
+            "ja": "明日伺ってもよろしいですか。",
+            "kana": "あしたうかがってもよろしいですか。",
+            "id": "Bolehkah saya berkunjung besok?",
+            "audio": "/audio/situasi/situasi-10-gram-02-ex-02.mp3"
+          }
+        ]
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "A",
+        "speakerRole": "A",
+        "ja": "もしもし、田中ですが、佐藤さんはいらっしゃいますか。",
+        "kana": "もしもし、たなかですが、さとうさんはいらっしゃいますか。",
+        "romaji": "Moshimoshi, Tanaka desu ga, Sato-san wa irasshaimasu ka.",
+        "id": "Halo, ini Tanaka, apakah ada Sato-san?",
+        "audio": "/audio/situasi/situasi-10-line-01.mp3"
+      },
+      {
+        "speaker": "B",
+        "speakerRole": "B",
+        "ja": "はい、佐藤です。田中さん、お疲れ様です。",
+        "kana": "はい、さとうです。たなかさん、おつかれさまです。",
+        "romaji": "Hai, Sato desu. Tanaka-san, otsukaresama desu.",
+        "id": "Ya, ini Sato. Tanaka-san, terima kasih atas kerja kerasnya.",
+        "audio": "/audio/situasi/situasi-10-line-02.mp3"
+      },
+      {
+        "speaker": "A",
+        "speakerRole": "A",
+        "ja": "明日、会議の資料を確認したいのですが、午後伺ってもよろしいですか。",
+        "kana": "あした、かいぎのしりょうをかくにんしたいのですが、ごごうかがってもよろしいですか。",
+        "romaji": "Ashita, kaigi no shiryou wo kakunin shitai no desu ga, gogo ukagattemo yoroshii desu ka.",
+        "id": "Besok, saya ingin mengecek dokumen rapat, bolehkah saya berkunjung sore nanti?",
+        "audio": "/audio/situasi/situasi-10-line-03.mp3"
+      },
+      {
+        "speaker": "B",
+        "speakerRole": "B",
+        "ja": "申し訳ありません。明日の午後は少し都合が悪いです。",
+        "kana": "もうしわけありません。あしたのごごはすこしつごうがわるいです。",
+        "romaji": "Moushiwake arimasen. Ashita no gogo wa sukoshi tsugou ga warui desu.",
+        "id": "Mohon maaf. Besok sore waktu saya agak sempit.",
+        "audio": "/audio/situasi/situasi-10-line-04.mp3"
+      },
+      {
+        "speaker": "A",
+        "speakerRole": "A",
+        "ja": "そうですか。では、午前中ならいかがですか。",
+        "kana": "そうですか。では、ごぜんちゅうならいかがですか。",
+        "romaji": "Sou desu ka. Dewa, gozenchuu nara ikaga desu ka.",
+        "id": "Begitu ya. Kalau begitu, bagaimana kalau pagi hari?",
+        "audio": "/audio/situasi/situasi-10-line-05.mp3"
+      },
+      {
+        "speaker": "B",
+        "speakerRole": "B",
+        "ja": "午前中なら大丈夫です。10時に来てください。",
+        "kana": "ごぜんちゅうならだいじょうぶです。じゅうじにきてください。",
+        "romaji": "Gozenchuu nara daijoubu desu. Juuji ni kite kudasai.",
+        "id": "Kalau pagi hari saya tidak keberatan. Silakan datang jam 10.",
+        "audio": "/audio/situasi/situasi-10-line-06.mp3"
+      },
+      {
+        "speaker": "A",
+        "speakerRole": "A",
+        "ja": "ありがとうございます。10時に行くつもりです。",
+        "kana": "ありがとうございます。じゅうじにいくつもりです。",
+        "romaji": "Arigatou gozaimasu. Juuji ni iku tsumori desu.",
+        "id": "Terima kasih banyak. Saya berencana datang jam 10.",
+        "audio": "/audio/situasi/situasi-10-line-07.mp3"
+      },
+      {
+        "speaker": "B",
+        "speakerRole": "B",
+        "ja": "はい、お待ちしております。",
+        "kana": "はい、おまちしております。",
+        "romaji": "Hai, omachi shite orimasu.",
+        "id": "Ya, saya menunggu Anda.",
+        "audio": "/audio/situasi/situasi-10-line-08.mp3"
+      }
+    ],
+    "quiz": [
+      {
+        "type": "multiple-choice",
+        "question": "Aはなぜ佐藤さんに会いたいですか。",
+        "options": [
+          "資料を確認するため",
+          "電話をするため",
+          "佐藤さんと遊ぶため",
+          "会議に参加するため"
+        ],
+        "answerIndex": 0,
+        "explanation": "Dalam dialog, A ingin berkunjung untuk mengecek dokumen rapat."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "なぜ明日の午後はダメですか。",
+        "options": [
+          "忙しいから",
+          "会議があるから",
+          "都合が悪いから",
+          "書類がないから"
+        ],
+        "answerIndex": 2,
+        "explanation": "Sato-san tidak bisa di sore hari karena都合が悪いです (waktu tidak pas/sibuk)."
+      },
+      {
+        "type": "multiple-choice",
+        "question": "何時に会うことになりましたか。",
+        "options": [
+          "午後1時",
+          "午前10時",
+          "午後3時",
+          "午前9時"
+        ],
+        "answerIndex": 1,
+        "explanation": "Sato-san menyetujui pertemuan pada jam 10 pagi."
+      },
+      {
+        "type": "sentence-order",
+        "prompt": "Susun kata menjadi kalimat rencana kedatangan.",
+        "correctTokens": [
+          "10時に",
+          "行く",
+          "つもりです"
+        ],
+        "tokens": [
+          "つもりです",
+          "行く",
+          "10時に"
+        ],
+        "translationId": "Saya berencana pergi jam 10.",
+        "explanation": "Pola ～つもりです menyatakan niat/rencana."
+      }
+    ],
+    "phrases": [
+      {
+        "ja": "お世話になっております。",
+        "kana": "おせわになっております。",
+        "romaji": "Osewa ni natte orimasu.",
+        "id": "Terima kasih atas kerja samanya."
+      },
+      {
+        "ja": "少々お待ちください。",
+        "kana": "しょうしょうおまちください。",
+        "romaji": "Shoushou omachi kudasai.",
+        "id": "Mohon tunggu sebentar."
+      },
+      {
+        "ja": "また改めて連絡します。",
+        "kana": "またあらためてれんらくします。",
+        "romaji": "Mata aratamete renraku shimasu.",
+        "id": "Saya akan hubungi kembali nanti."
+      },
+      {
+        "ja": "失礼いたします。",
+        "kana": "しつれいいたします。",
+        "romaji": "Shitsurei itashimasu.",
+        "id": "Permisi (penutup telepon)."
+      }
+    ],
+    "reviewed": false
+  }
+]

@@ -13,6 +13,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { UserProgress, VocabItem, KanjiItem, GrammarPoint } from '../../types';
 import { storageService } from '../../services/storageService';
+import { getLocalDateKey, upsertDailyActivity } from '../../utils/activityHistory';
 import { buildQuiz, fisherYatesShuffle, pickDistractors, recordQuizAnswer } from '../../utils/quizEngine';
 import { AudioButton } from './AudioButton';
 import { CanvasWriter } from './CanvasWriter';
@@ -51,10 +52,12 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
   const [isQuizSubmitted, setIsQuizSubmitted] = useState<boolean>(false);
   const [quizScore, setQuizScore] = useState<number>(0);
   const [routineSeed, setRoutineSeed] = useState<number>(0);
+  const finishLockRef = React.useRef<boolean>(false);
 
   // Reset routine state whenever modal opens fresh
   useEffect(() => {
     if (isOpen) {
+      finishLockRef.current = false;
       setCurrentStep(1);
       setQuizAnswers([]);
       setIsQuizSubmitted(false);
@@ -138,6 +141,9 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
   };
 
   const handleFinishRoutine = () => {
+    if (finishLockRef.current || isQuizSubmitted) return;
+    finishLockRef.current = true;
+
     let score = 0;
     routineQuizQuestions.forEach((q, idx) => {
       const isCorrect = quizAnswers[idx] === q.correct;
@@ -158,40 +164,42 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
       });
     } catch {}
 
-    // Record progress safely with date-aware streak increment
-    const updated = { ...progress };
-    const today = new Date().toISOString().split('T')[0];
-    
-    // Only increment streak if this is a new calendar day
-    if (updated.lastActiveDate !== today) {
-      updated.streakDays += 1;
-      updated.lastActiveDate = today;
-    }
-    
-    updated.totalStudyMinutes += 30;
-    updated.dailyTodayStats.vocabLearned = Math.max(updated.dailyTodayStats.vocabLearned, 10);
-    updated.dailyTodayStats.grammarLearned = Math.max(updated.dailyTodayStats.grammarLearned, 1);
-    updated.dailyTodayStats.minutesSpent += 30;
-    updated.dailyTodayStats.quizzesCompleted += 1;
-    updated.dailyTodayStats.shadowingDone = true;
+    const today = getLocalDateKey(new Date());
+    const qCount = Math.max(1, routineQuizQuestions.length);
+    storageService.updateProgress((latest) => ({
+      ...latest,
+      lastActiveDate: today,
+      totalStudyMinutes: latest.totalStudyMinutes + 30,
+      dailyTodayStats: {
+        ...latest.dailyTodayStats,
+        vocabLearned: Math.max(latest.dailyTodayStats.vocabLearned, 10),
+        grammarLearned: Math.max(latest.dailyTodayStats.grammarLearned, 1),
+        minutesSpent: latest.dailyTodayStats.minutesSpent + 30,
+        quizzesCompleted: latest.dailyTodayStats.quizzesCompleted + 1,
+        shadowingDone: true,
+      },
+      dailyActivityLog: upsertDailyActivity(latest.dailyActivityLog, today, qCount, 30),
+    }));
 
-    storageService.saveProgress(updated);
+    const dedupeKey = `routine-quiz:${today}:${routineQuizQuestions.map((q) => q.id).join(',')}`;
+    const updated = storageService.recordDailyMissionEvent('quiz', qCount, dedupeKey);
     onProgressUpdated(updated);
   };
 
   const handleNextStep = () => {
     if (currentStep === 1) {
-      // Step 1 completed: reward 10 new vocabulary & 5 mins study time
       storageService.recordVocabStudy(10);
       const updated = storageService.incrementStudyMinutes(5);
       onProgressUpdated(updated);
     } else if (currentStep === 3) {
-      // Step 3: Grammar completed
-      const updated = { ...progress };
-      updated.dailyTodayStats.grammarLearned = Math.max(updated.dailyTodayStats.grammarLearned, 1);
-      updated.dailyTodayStats.minutesSpent += 5;
-      updated.totalStudyMinutes += 5;
-      storageService.saveProgress(updated);
+      storageService.recordLearningActivity(1, 5);
+      const updated = storageService.updateProgress((latest) => ({
+        ...latest,
+        dailyTodayStats: {
+          ...latest.dailyTodayStats,
+          grammarLearned: Math.max(latest.dailyTodayStats.grammarLearned, 1),
+        },
+      }));
       onProgressUpdated(updated);
     } else {
       const updated = storageService.incrementStudyMinutes(3);
@@ -319,7 +327,7 @@ export const DailyRoutineModal: React.FC<DailyRoutineModalProps> = ({
             <div className="space-y-4">
               <div className="p-4 rounded-xl border border-[#FCE7EB] dark:border-[#C8102E]/30 bg-[#FDF2F4]/60 dark:bg-[#C8102E]/15">
                 <div className="text-xs font-semibold text-[#C8102E] dark:text-[#FB7185] uppercase">
-                  Pola Minna no Nihongo {selectedGrammar.minnaLesson}
+                  Pola Tata Bahasa JLPT {selectedGrammar.level}
                 </div>
                 <h3 className="text-base font-bold text-stone-900 dark:text-white mt-0.5">
                   {selectedGrammar.title}

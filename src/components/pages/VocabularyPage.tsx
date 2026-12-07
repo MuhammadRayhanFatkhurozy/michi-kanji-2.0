@@ -128,7 +128,7 @@ export const VocabularyPage: React.FC<VocabularyPageProps> = ({
                 Bank Kosakata ({vocabList.length.toLocaleString('id-ID')} Kata)
               </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
-                JLPT N5–N3 • Minna no Nihongo 1–25 • Kaigo & Hou-Ren-So
+                JLPT N5–N3 • Kehidupan Harian • Kaigo & Hou-Ren-So
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-[#0F1D38] dark:text-white mt-1.5 flex items-center gap-2">

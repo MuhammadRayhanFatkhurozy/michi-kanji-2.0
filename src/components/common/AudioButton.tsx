@@ -16,6 +16,7 @@ interface AudioButtonProps {
   showSpeedControl?: boolean;
   label?: string;
   variant?: 'icon' | 'chip' | 'compact';
+  onPlayStart?: () => void;
 }
 
 export const AudioButton: React.FC<AudioButtonProps> = ({
@@ -26,6 +27,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   showSpeedControl = false,
   label,
   variant = 'icon',
+  onPlayStart,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(() => storageService.getSettings().defaultAudioSpeed || 1.0);
@@ -37,6 +39,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
     e.stopPropagation();
     setHasError(false);
     setIsPlaying(true);
+    onPlayStart?.();
 
     audioService.speak(textToSpeak, {
       rate: speed,

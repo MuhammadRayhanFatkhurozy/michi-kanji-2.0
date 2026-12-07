@@ -86,7 +86,6 @@ export interface GrammarPoint {
   title: string;
   pattern: string;
   level: JLPTLevel;
-  minnaLesson?: number; // Lesson 1-25
   meaningId: string; // Indonesian
   explanationId: string; // Indonesian detailed explanation
   whenToUse: string; // Kapan digunakan
@@ -107,9 +106,7 @@ export interface GrammarPoint {
   }[];
 }
 
-export type CurriculumTrack = 'minna' | 'irodori';
-
-export interface LessonDialogue {
+export interface DialogueLine {
   speaker: string;
   japanese: string;
   furigana: string;
@@ -117,25 +114,80 @@ export interface LessonDialogue {
   indonesian: string;
 }
 
-export interface LessonItem {
+export interface SituasiVocabItem {
+  kanji: string;
+  kana: string;
+  romaji: string;
   id: string;
-  track: CurriculumTrack;
-  lessonNumber: number;
-  level: string; // e.g. "N5 / Shokyu I" or "A1 Starter"
+}
+
+export interface SituasiGrammarExample {
+  ja: string;
+  kana: string;
+  id: string;
+  audio?: string;
+}
+
+export interface SituasiGrammarItem {
+  pattern: string;
+  explain: string;
+  examples: SituasiGrammarExample[];
+}
+
+export interface SituasiDialogueLine {
+  speaker: string;
+  speakerRole: 'A' | 'B';
+  ja: string;
+  kana: string;
+  romaji: string;
+  id: string;
+  audio?: string;
+}
+
+export type SituasiQuizQuestion =
+  | {
+      type: 'multiple-choice';
+      question: string;
+      options: string[];
+      answerIndex: number;
+      explanation: string;
+    }
+  | {
+      type: 'sentence-order';
+      prompt: string;
+      tokens: string[];
+      correctTokens: string[];
+      translationId: string;
+      explanation: string;
+    };
+
+export interface SituasiPhraseItem {
+  ja: string;
+  kana: string;
+  romaji: string;
+  id: string;
+}
+
+export interface SituasiItem {
+  id: string;
+  order: number;
   title: string;
-  titleJp: string;
-  descriptionId: string;
-  canDoObjective: string; // Capaian kemampuan (Can-Do)
-  vocabIds: string[];
-  grammarIds: string[];
-  dialogue: LessonDialogue[];
-  culturalNote?: string;
-  quiz: {
-    question: string;
-    options: string[];
-    answerIndex: number;
-    explanation: string;
-  }[];
+  level: 'N5' | 'N4';
+  icon: string;
+  goal: string;
+  vocab: SituasiVocabItem[];
+  grammar: SituasiGrammarItem[];
+  dialogue: SituasiDialogueLine[];
+  quiz: SituasiQuizQuestion[];
+  phrases: SituasiPhraseItem[];
+  reviewed: boolean;
+}
+
+export interface SituasiProgressEntry {
+  dialogueRead: boolean;
+  quizCompleted: boolean;
+  quizScore?: number;
+  completedAt?: string;
 }
 
 export interface ListeningItem {
@@ -145,7 +197,7 @@ export interface ListeningItem {
   level: JLPTLevel | 'A1' | 'A2';
   audioSpeedOptions: number[];
   audioAssetUrl?: string; // e.g. sample audio
-  dialogue: LessonDialogue[];
+  dialogue: DialogueLine[];
   questions: {
     question: string;
     options: string[];
@@ -196,18 +248,78 @@ export interface FlashcardItem {
   lastReviewedAt?: string;
 }
 
+export type StudyModuleId =
+  | 'hiragana'
+  | 'katakana'
+  | 'kanji'
+  | 'vocabulary'
+  | 'grammar'
+  | 'situasi';
+
+export interface DailyActivityEntry {
+  cardsCount: number;
+  studyMinutes: number;
+}
+
+export type PracticeType = 'listening' | 'speaking' | 'jlpt' | 'situasi';
+
+export interface LastPracticeActivity {
+  type: PracticeType;
+  itemId: string;
+  title: string;
+  position: number;
+  total: number;
+  positionLabel: string;
+  completed: boolean;
+  updatedAt: string;
+  resumeMeta?: {
+    listeningScenarioId?: string;
+    listeningLineIndex?: number;
+    speakingItemId?: string;
+    situasiId?: string;
+    situasiTab?: 'dialog' | 'vocab' | 'grammar' | 'quiz';
+    jlptLevel?: JLPTLevel;
+    jlptCategory?: 'ALL' | 'vocabulary' | 'kanji' | 'grammar' | 'reading' | 'listening';
+    hasActiveJlptDraft?: boolean;
+  };
+}
+
+export interface PracticeResumeRequest {
+  requestId: number;
+  type: PracticeType;
+  resumeMeta: NonNullable<LastPracticeActivity['resumeMeta']>;
+}
+
+export interface DailyMissionsProgress {
+  date: string; // Local YYYY-MM-DD
+  listenCount: number;
+  speakCount: number;
+  quizCount: number;
+  countedEventKeys: string[];
+}
+
 export interface UserProgress {
   userLevel: JLPTLevel;
   streakDays: number;
   lastActiveDate: string;
   totalStudyMinutes: number;
-  completedLessons: string[]; // lesson ids
+  completedLessons?: string[]; // Legacy field kept optional for safe migration only
+  situasiProgress?: Record<string, SituasiProgressEntry>;
+  dailyActivityLog?: Record<string, DailyActivityEntry>; // Keyed by local YYYY-MM-DD
+  hiraganaQuizPassed?: boolean;
+  katakanaQuizPassed?: boolean;
+  hiraganaCompleted?: boolean;
+  katakanaCompleted?: boolean;
+  lastPracticeActivity?: LastPracticeActivity;
+  dailyMissions?: DailyMissionsProgress;
   masteredVocab: string[]; // vocab ids
   masteredKanji: string[]; // kanji ids
   completedGrammar: string[]; // grammar ids
   bookmarkedVocab: string[];
   bookmarkedKanji: string[];
   bookmarkedGrammar: string[];
+  lastStudiedModule?: StudyModuleId;
+  visitedStudyModules?: StudyModuleId[];
   dailyGoal: {
     vocabTarget: number;
     grammarTarget: number;
@@ -253,7 +365,7 @@ export type PageId =
   | 'kanji'
   | 'vocabulary'
   | 'grammar'
-  | 'lessons'
+  | 'situasi'
   | 'listening'
   | 'speaking'
   | 'jlpt'

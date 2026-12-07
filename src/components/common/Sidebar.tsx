@@ -9,6 +9,11 @@ import { PageId, UserProgress } from '../../types';
 import { MENU_GROUPS } from '../../config/menuItems';
 import { ChevronRight } from 'lucide-react';
 import { ScaleProgressBar } from './MotionPrimitives';
+import { computeJlptRoadmapProgress } from '../../utils/progressMetrics';
+import { KANJI_DATA } from '../../data/kanjiData';
+import { VOCABULARY_DATA } from '../../data/vocabularyData';
+import { GRAMMAR_DATA } from '../../data/grammarData';
+import { SITUASI_DATA } from '../../data/situasiData';
 
 interface SidebarProps {
   currentPage: PageId;
@@ -18,7 +23,7 @@ interface SidebarProps {
     kanji: number;
     vocab: number;
     grammar: number;
-    lessons: number;
+    situasi: number;
   };
 }
 
@@ -59,19 +64,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onNavigate(id);
   };
 
-  // Compute compact overall progress summary toward JLPT N3
-  const masteredKanji = progress?.masteredKanji.length ?? 0;
-  const masteredVocab = progress?.masteredVocab.length ?? 0;
-  const completedGrammar = progress?.completedGrammar.length ?? 0;
-  const completedLessons = progress?.completedLessons.length ?? 0;
-
-  const totalUnits =
-    (totalCounts?.kanji || 600) +
-    (totalCounts?.vocab || 1020) +
-    (totalCounts?.grammar || 60) +
-    (totalCounts?.lessons || 16);
-  const completedUnits = masteredKanji + masteredVocab + completedGrammar + completedLessons;
-  const overallPercent = totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
+  // Compute compact overall progress summary toward JLPT N3 using shared helper
+  const roadmap = computeJlptRoadmapProgress(progress, {
+    kanji: totalCounts?.kanji ?? KANJI_DATA.length,
+    vocab: totalCounts?.vocab ?? VOCABULARY_DATA.length,
+    grammar: totalCounts?.grammar ?? GRAMMAR_DATA.length,
+    situasi: totalCounts?.situasi ?? SITUASI_DATA.length,
+  });
+  const completedUnits = roadmap.completedUnits;
+  const overallPercentRaw = roadmap.percent.rawPercent;
+  const overallPercentLabel = roadmap.percent.label;
   const isProgressActive = currentPage === 'progress';
 
   return (
@@ -196,9 +198,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <div className="mt-2">
               <ScaleProgressBar
-                value={overallPercent}
+                value={overallPercentRaw}
                 max={100}
-                minVisibleRatio={completedUnits > 0 ? 0.04 : 0}
+                minVisibleRatio={roadmap.percent.minVisibleRatio}
                 ariaLabel="Progres Roadmap Target JLPT N3"
                 trackClassName="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"
                 fillClassName="h-full w-full rounded-full bg-[#C8102E]"
@@ -209,7 +211,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="truncate">
                 {completedUnits} materi dikuasai · Level {progress?.userLevel || 'N5'}
               </span>
-              <span className="font-mono text-[#CBD5E1] shrink-0">{overallPercent}%</span>
+              <span className="font-mono text-[#CBD5E1] shrink-0">{overallPercentLabel}</span>
             </div>
           </button>
         </div>

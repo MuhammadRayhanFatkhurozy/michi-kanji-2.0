@@ -531,7 +531,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <span>Tentang Kanji Michi (漢字道)</span>
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Informasi kurikulum bertahap, referensi Minna no Nihongo / Irodori, dan panduan belajar.
+                Informasi jalur belajar bertahap, modul Situasi Nyata, dan panduan penggunaan.
               </p>
             </div>
             <button

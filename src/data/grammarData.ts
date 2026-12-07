@@ -1,6 +1,6 @@
 /**
  * Structured Grammar (Bunpou) Database for Kanji Michi
- * Aligned with Minna no Nihongo Shokyu I (25 Lessons) & JLPT N5, N4, N3
+ * Aligned with JLPT N5, N4, N3 practical Japanese progression.
  * Includes sentence formulas, positive/negative/question patterns,
  * Indonesian explanations, common pitfalls, and interactive quizzes.
  */
@@ -8,13 +8,12 @@
 import { GrammarPoint } from '../types';
 
 export const GRAMMAR_DATA: GrammarPoint[] = [
-  // --- Minna Lesson 1 / JLPT N5 ---
+  // --- JLPT N5: Topik & Identitas ---
   {
     id: 'g-wa-desu',
     title: 'KB1 は KB2 です (A adalah B)',
     pattern: 'KB1 は KB2 です / じゃありません / ですか',
     level: 'N5',
-    minnaLesson: 1,
     meaningId: 'Menyatakan identitas, profesi, kewarganegaraan, atau topik utama.',
     explanationId:
       'Partikel は (dibaca "wa") adalah penanda topik kalimat. です (desu) diletakkan di akhir kalimat predikat nomina/adjektiva untuk memberikan nuansa kesopanan kepada lawan bicara.',
@@ -66,13 +65,12 @@ export const GRAMMAR_DATA: GrammarPoint[] = [
     ]
   },
 
-  // --- Minna Lesson 2 / JLPT N5 ---
+  // --- JLPT N5: Kata Tunjuk ---
   {
     id: 'g-kore-sore-are',
     title: 'これ / それ / あれ / この / その / あの (Kata Tunjuk Benda)',
     pattern: 'これ / それ / あれ は [KB] です',
     level: 'N5',
-    minnaLesson: 2,
     meaningId: 'Kata tunjuk benda berdasarkan jarak dari pembicara dan lawan bicara.',
     explanationId:
       'これ (kore) = dekat pembicara. それ (sore) = dekat lawan bicara. あれ (are) = jauh dari kedua pembicara. どれ (dore) = kata tanya (yang mana). Jika diikuti kata benda secara langsung, gunakan この (kono), その (sono), あの (ano) + [Kata Benda].',
@@ -118,13 +116,12 @@ export const GRAMMAR_DATA: GrammarPoint[] = [
     ]
   },
 
-  // --- Minna Lesson 4 & 5 / JLPT N5 ---
+  // --- JLPT N5: Kata Kerja & Waktu ---
   {
     id: 'g-verb-masu',
     title: 'Kata Kerja Bentuk ~ます (~masu) & Waktu / Arah',
     pattern: 'V-ます / V-ません / V-ました / V-ませんでした',
     level: 'N5',
-    minnaLesson: 4,
     meaningId: 'Menyatakan perbuatan rutin masa kini, masa depan, dan masa lampau secara sopan.',
     explanationId:
       'Konjugasi dasar kata kerja sopan dalam bahasa Jepang. Dilengkapi dengan partikel に (ni) untuk waktu spesifik bertanggal/berjam, dan partikel へ (e) untuk arah tempat tujuan.',
@@ -172,13 +169,12 @@ export const GRAMMAR_DATA: GrammarPoint[] = [
     ]
   },
 
-  // --- Minna Lesson 14 / JLPT N5 ---
+  // --- JLPT N5: Permintaan Sopan ---
   {
     id: 'g-te-kudasai',
     title: 'V-て ください (Tolong / Silakan lakukan)',
     pattern: 'Kata Kerja Bentuk Te + ください',
     level: 'N5',
-    minnaLesson: 14,
     meaningId: 'Meminta tolong, instruksi kerja, atau mempersilakan seseorang melakukan sesuatu.',
     explanationId:
       'Salah satu bentuk paling penting dalam percakapan kerja dan kehidupan sehari-hari di Jepang. Dibentuk dari perubahan bentuk ~te (Te-form) + ください (kudasai).',

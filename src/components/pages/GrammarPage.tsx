@@ -1,6 +1,6 @@
 /**
  * Grammar (Bunpou) Learning Module
- * Based on Minna no Nihongo Shokyu I (Lessons 1-25) & JLPT N5, N4, N3
+ * Structured Japanese grammar patterns for JLPT N5, N4, N3
  * Includes sentence structure formulas, positive/negative/question patterns,
  * Indonesian explanations, common pitfalls, and interactive quizzes.
  */
@@ -92,7 +92,7 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                 Modul Tata Bahasa (文法)
               </span>
               <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
-                Minna no Nihongo Shokyu I (25 Bab) & JLPT N5–N3
+                JLPT N5–N3 • Pola Kalimat Praktis
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-[#0F1D38] dark:text-white mt-1">
@@ -180,11 +180,6 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800">
                       JLPT {item.level}
                     </span>
-                    {item.minnaLesson && (
-                      <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded">
-                        Minna Bab {item.minnaLesson}
-                      </span>
-                    )}
                   </div>
 
                   <button
@@ -265,11 +260,6 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
                   <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300">
                     JLPT {selectedPoint.level}
                   </span>
-                  {selectedPoint.minnaLesson && (
-                    <span className="text-xs text-stone-500 dark:text-stone-400 font-semibold">
-                      Minna no Nihongo Bab {selectedPoint.minnaLesson}
-                    </span>
-                  )}
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-[#0F1D38] dark:text-white mt-1">
                   {selectedPoint.title}

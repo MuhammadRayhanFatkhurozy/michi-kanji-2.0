@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { KanaCharacter, KanaCategory } from '../../types';
+import { KanaCharacter, KanaCategory, UserProgress } from '../../types';
 import { KATAKANA_DATA } from '../../data/kanaData';
 import { AudioButton } from '../common/AudioButton';
 import { CanvasWriter } from '../common/CanvasWriter';
@@ -23,9 +23,13 @@ import {
 
 interface KatakanaPageProps {
   onNavigateToHiragana: () => void;
+  onProgressUpdated?: (newProgress: UserProgress) => void;
 }
 
-export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana }) => {
+export const KatakanaPage: React.FC<KatakanaPageProps> = ({
+  onNavigateToHiragana,
+  onProgressUpdated,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<KanaCategory | 'all'>('gojuon');
   const [selectedChar, setSelectedChar] = useState<KanaCharacter | null>(null);
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
@@ -356,6 +360,7 @@ export const KatakanaPage: React.FC<KatakanaPageProps> = ({ onNavigateToHiragana
           meta={quizSession.meta}
           finishTitle="Kuis Katakana Selesai!"
           onRestart={resetQuiz}
+          onProgressUpdated={onProgressUpdated}
         />
       )}
 

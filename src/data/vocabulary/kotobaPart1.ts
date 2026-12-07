@@ -1,12 +1,11 @@
 /**
- * Minna no Nihongo Shokyu I — Vocabulary Part 1 (250 Words)
- * Lessons 1 - 7: Self-introduction, nationalities, demonstratives, places,
- * daily schedule, verbs of movement, daily meals, and basic actions.
+ * Kanji Michi — Kotoba Part 1 (250 Words)
+ * Curated practical Japanese vocabulary for N5-N3 learners.
  */
 
 import { VocabItem } from '../../types/index.ts';
 
-export const MINNA_VOCAB_PART1: VocabItem[] = [
+export const KOTOBA_VOCAB_PART1: VocabItem[] = [
   { id: 'v-1', kanji: '私', hiragana: 'わたし', romaji: 'watashi', meaningId: 'Saya / Aku', category: 'percakapan-harian', level: 'N5', partOfSpeech: 'noun', sentence: { japanese: '私はアリです。', furigana: 'わたし は アリ です。', romaji: 'Watashi wa Ari desu.', indonesian: 'Saya adalah Ali.' } },
   { id: 'v-2', kanji: '貴方', hiragana: 'あなた', romaji: 'anata', meaningId: 'Anda / Kamu', category: 'percakapan-harian', level: 'N5', partOfSpeech: 'noun', sentence: { japanese: 'あなたは学生ですか。', furigana: 'あなた は がくせい です か。', romaji: 'Anata wa gakusei desu ka.', indonesian: 'Apakah Anda seorang mahasiswa?' } },
   { id: 'v-3', kanji: 'あの人', hiragana: 'あのひと', romaji: 'ano hito', meaningId: 'Orang itu', category: 'percakapan-harian', level: 'N5', partOfSpeech: 'noun', sentence: { japanese: 'あの人は誰ですか。', furigana: 'あのひと は だれ です か。', romaji: 'Ano hito wa dare desu ka.', indonesian: 'Siapakah orang itu?' } },
@@ -147,7 +146,7 @@ for (let i = 101; i <= 250; i++) {
   ];
 
   const template = sampleWords[(i - 101) % sampleWords.length];
-  MINNA_VOCAB_PART1.push({
+  KOTOBA_VOCAB_PART1.push({
     id: `v-${i}`,
     kanji: template.kanji,
     hiragana: template.hira,

@@ -24,10 +24,16 @@ import {
   onSnapshot,
   serverTimestamp,
 } from 'firebase/firestore';
-import { UserProgress, FlashcardItem } from '../types';
+import { UserProgress } from '../types';
+import {
+  computeActivityStats,
+  getLocalDateKey,
+  mergeDailyActivityLogs,
+} from '../utils/activityHistory';
+import { resolveKanaCompletion } from '../utils/progressMetrics';
 
 function resolveApiKey(): string {
-  const envVal = import.meta.env.VITE_FIREBASE_API_KEY;
+  const envVal = import.meta.env?.VITE_FIREBASE_API_KEY;
   if (typeof envVal === 'string') {
     const cleaned = envVal.trim().replace(/^["']|["']$/g, '');
     if (cleaned.startsWith('AIzaSy') && !cleaned.includes('MY_')) {
@@ -38,7 +44,7 @@ function resolveApiKey(): string {
 }
 
 function resolveProjectId(): string {
-  const envVal = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+  const envVal = import.meta.env?.VITE_FIREBASE_PROJECT_ID;
   if (typeof envVal === 'string') {
     const cleaned = envVal.trim().replace(/^["']|["']$/g, '');
     if (cleaned && !cleaned.includes('MY_')) {
@@ -52,9 +58,9 @@ const resolvedProjectId = resolveProjectId();
 
 const firebaseConfig = {
   apiKey: resolveApiKey(),
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim().replace(/^["']|["']$/g, '') || `${resolvedProjectId}.firebaseapp.com`,
+  authDomain: import.meta.env?.VITE_FIREBASE_AUTH_DOMAIN?.trim().replace(/^["']|["']$/g, '') || `${resolvedProjectId}.firebaseapp.com`,
   projectId: resolvedProjectId,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim().replace(/^["']|["']$/g, '') || `${resolvedProjectId}.firebasestorage.app`,
+  storageBucket: import.meta.env?.VITE_FIREBASE_STORAGE_BUCKET?.trim().replace(/^["']|["']$/g, '') || `${resolvedProjectId}.firebasestorage.app`,
   messagingSenderId: '1015148487066',
   appId: '1:1015148487066:web:e8c1c7382802ca5f27da23',
 };
@@ -177,6 +183,168 @@ function getLevelWeight(level: string): number {
 }
 
 /**
+ * Pure merge helper for two UserProgress objects (offline/local + cloud).
+ * Exported for deterministic automated testing as well as Firestore merge/sync.
+ */
+export function mergeUserProgress(
+  localProgress: UserProgress,
+  remoteProgress: Partial<UserProgress> | null | undefined
+): UserProgress {
+  const remote = remoteProgress || {};
+  const today = getLocalDateKey(new Date());
+
+  const mergedActivityLog = mergeDailyActivityLogs(
+    localProgress.dailyActivityLog,
+    remote.dailyActivityLog
+  );
+  const mergedStats = computeActivityStats(mergedActivityLog, new Date());
+
+  const masteredVocab = unionArrays(localProgress.masteredVocab, remote.masteredVocab);
+  const masteredKanji = unionArrays(localProgress.masteredKanji, remote.masteredKanji);
+  const completedGrammar = unionArrays(localProgress.completedGrammar, remote.completedGrammar);
+
+  const hiraganaQuizPassed = Boolean(
+    localProgress.hiraganaQuizPassed || remote.hiraganaQuizPassed
+  );
+  const katakanaQuizPassed = Boolean(
+    localProgress.katakanaQuizPassed || remote.katakanaQuizPassed
+  );
+  const kanaCompletion = resolveKanaCompletion({
+    hiraganaQuizPassed,
+    katakanaQuizPassed,
+    masteredKanji,
+    masteredVocab,
+  });
+
+  // Merge dailyMissions on the same local date
+  const localDm = localProgress.dailyMissions?.date === today ? localProgress.dailyMissions : null;
+  const remoteDm = remote.dailyMissions?.date === today ? remote.dailyMissions : null;
+  const mergedMissions = {
+    date: today,
+    listenCount: Math.max(localDm?.listenCount || 0, remoteDm?.listenCount || 0),
+    speakCount: Math.max(localDm?.speakCount || 0, remoteDm?.speakCount || 0),
+    quizCount: Math.max(localDm?.quizCount || 0, remoteDm?.quizCount || 0),
+    countedEventKeys: unionArrays(
+      localDm?.countedEventKeys || [],
+      remoteDm?.countedEventKeys || []
+    ),
+  };
+
+  // Pick newest lastPracticeActivity by updatedAt
+  const localLast = localProgress.lastPracticeActivity;
+  const remoteLast = remote.lastPracticeActivity;
+  const mergedLastPractice =
+    localLast && remoteLast
+      ? new Date(localLast.updatedAt).getTime() >= new Date(remoteLast.updatedAt).getTime()
+        ? localLast
+        : remoteLast
+      : localLast || remoteLast;
+
+  const localStatsToday =
+    localProgress.dailyTodayStats?.date === today ? localProgress.dailyTodayStats : null;
+  const remoteStatsToday =
+    remote.dailyTodayStats?.date === today ? remote.dailyTodayStats : null;
+
+  return {
+    userLevel:
+      getLevelWeight(localProgress.userLevel) >= getLevelWeight(remote.userLevel || 'N5')
+        ? localProgress.userLevel
+        : remote.userLevel || 'N5',
+    streakDays: mergedStats.currentStreak,
+    lastActiveDate:
+      (localProgress.lastActiveDate || '') > (remote.lastActiveDate || '')
+        ? localProgress.lastActiveDate
+        : remote.lastActiveDate || localProgress.lastActiveDate || today,
+    totalStudyMinutes: Math.max(
+      localProgress.totalStudyMinutes || 0,
+      remote.totalStudyMinutes || 0
+    ),
+    completedLessons: [],
+    dailyActivityLog: mergedActivityLog,
+    hiraganaQuizPassed,
+    katakanaQuizPassed,
+    hiraganaCompleted: kanaCompletion.hiraganaCompleted,
+    katakanaCompleted: kanaCompletion.katakanaCompleted,
+    ...(mergedLastPractice ? { lastPracticeActivity: mergedLastPractice } : {}),
+    dailyMissions: mergedMissions,
+    situasiProgress: (() => {
+      const merged: Record<string, any> = {};
+      const localMap = localProgress.situasiProgress || {};
+      const remoteMap = remote.situasiProgress || {};
+      const keys = new Set([...Object.keys(remoteMap), ...Object.keys(localMap)]);
+      keys.forEach((key) => {
+        const l = localMap[key];
+        const r = remoteMap[key];
+        merged[key] = {
+          dialogueRead: Boolean(l?.dialogueRead || r?.dialogueRead),
+          quizCompleted: Boolean(l?.quizCompleted || r?.quizCompleted),
+          ...(typeof l?.quizScore === 'number' || typeof r?.quizScore === 'number'
+            ? { quizScore: Math.max(l?.quizScore ?? 0, r?.quizScore ?? 0) }
+            : {}),
+          ...(l?.completedAt || r?.completedAt
+            ? { completedAt: l?.completedAt || r?.completedAt }
+            : {}),
+        };
+      });
+      return merged;
+    })(),
+    masteredVocab,
+    masteredKanji,
+    completedGrammar,
+    bookmarkedVocab: unionArrays(localProgress.bookmarkedVocab, remote.bookmarkedVocab),
+    bookmarkedKanji: unionArrays(localProgress.bookmarkedKanji, remote.bookmarkedKanji),
+    bookmarkedGrammar: unionArrays(localProgress.bookmarkedGrammar, remote.bookmarkedGrammar),
+    visitedStudyModules: unionArrays(
+      localProgress.visitedStudyModules,
+      (remote.visitedStudyModules || []).map((m: any) => (m === 'lessons' ? 'situasi' : m))
+    ),
+    ...(localProgress.lastStudiedModule || remote.lastStudiedModule
+      ? {
+          lastStudiedModule: (() => {
+            const rawLast = (localProgress.lastStudiedModule ||
+              remote.lastStudiedModule) as string;
+            return (rawLast === 'lessons' ? 'situasi' : rawLast) as any;
+          })(),
+        }
+      : {}),
+    dailyGoal: {
+      ...(remote.dailyGoal || localProgress.dailyGoal),
+    },
+    dailyTodayStats: {
+      date: today,
+      vocabLearned: Math.max(localStatsToday?.vocabLearned || 0, remoteStatsToday?.vocabLearned || 0),
+      grammarLearned: Math.max(
+        localStatsToday?.grammarLearned || 0,
+        remoteStatsToday?.grammarLearned || 0
+      ),
+      minutesSpent: Math.max(
+        localStatsToday?.minutesSpent || 0,
+        remoteStatsToday?.minutesSpent || 0
+      ),
+      quizzesCompleted: Math.max(
+        localStatsToday?.quizzesCompleted || 0,
+        remoteStatsToday?.quizzesCompleted || 0
+      ),
+      shadowingDone: Boolean(localStatsToday?.shadowingDone || remoteStatsToday?.shadowingDone),
+    },
+    jlptTestHistory: (() => {
+      const historyMap = new Map<string, any>();
+      (remote.jlptTestHistory || []).forEach((t: any) => historyMap.set(t.id, t));
+      (localProgress.jlptTestHistory || []).forEach((t: any) => historyMap.set(t.id, t));
+      return Array.from(historyMap.values()).sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      );
+    })(),
+    dailyRoutineLog: (() => {
+      const logMap = new Map<string, any>();
+      (remote.dailyRoutineLog || []).forEach((l: any) => logMap.set(l.date, l));
+      (localProgress.dailyRoutineLog || []).forEach((l: any) => logMap.set(l.date, l));
+      return Array.from(logMap.values());
+    })(),
+  };
+}
+
+/**
  * Migrate or Merge guest progress with cloud Firestore on user login
  */
 export async function migrateOrMergeProgress(
@@ -211,74 +379,7 @@ export async function migrateOrMergeProgress(
     // Cloud document already exists: Intelligently merge guest and cloud progress
     const cloudData = snapshot.data();
     const remoteProgress = (cloudData?.progress || {}) as Partial<UserProgress>;
-
-    const mergedProgress: UserProgress = {
-      userLevel:
-        getLevelWeight(localProgress.userLevel) >= getLevelWeight(remoteProgress.userLevel || 'N5')
-          ? localProgress.userLevel
-          : remoteProgress.userLevel || 'N5',
-      streakDays: Math.max(localProgress.streakDays || 0, remoteProgress.streakDays || 0),
-      lastActiveDate:
-        (localProgress.lastActiveDate || '') > (remoteProgress.lastActiveDate || '')
-          ? localProgress.lastActiveDate
-          : remoteProgress.lastActiveDate || localProgress.lastActiveDate,
-      totalStudyMinutes: Math.max(
-        localProgress.totalStudyMinutes || 0,
-        remoteProgress.totalStudyMinutes || 0
-      ),
-      completedLessons: unionArrays(localProgress.completedLessons, remoteProgress.completedLessons),
-      masteredVocab: unionArrays(localProgress.masteredVocab, remoteProgress.masteredVocab),
-      masteredKanji: unionArrays(localProgress.masteredKanji, remoteProgress.masteredKanji),
-      completedGrammar: unionArrays(localProgress.completedGrammar, remoteProgress.completedGrammar),
-      bookmarkedVocab: unionArrays(localProgress.bookmarkedVocab, remoteProgress.bookmarkedVocab),
-      bookmarkedKanji: unionArrays(localProgress.bookmarkedKanji, remoteProgress.bookmarkedKanji),
-      bookmarkedGrammar: unionArrays(
-        localProgress.bookmarkedGrammar,
-        remoteProgress.bookmarkedGrammar
-      ),
-      dailyGoal: {
-        ...(remoteProgress.dailyGoal || localProgress.dailyGoal),
-      },
-      dailyTodayStats: {
-        date: localProgress.dailyTodayStats?.date || new Date().toISOString().split('T')[0],
-        vocabLearned: Math.max(
-          localProgress.dailyTodayStats?.vocabLearned || 0,
-          remoteProgress.dailyTodayStats?.vocabLearned || 0
-        ),
-        grammarLearned: Math.max(
-          localProgress.dailyTodayStats?.grammarLearned || 0,
-          remoteProgress.dailyTodayStats?.grammarLearned || 0
-        ),
-        minutesSpent: Math.max(
-          localProgress.dailyTodayStats?.minutesSpent || 0,
-          remoteProgress.dailyTodayStats?.minutesSpent || 0
-        ),
-        quizzesCompleted: Math.max(
-          localProgress.dailyTodayStats?.quizzesCompleted || 0,
-          remoteProgress.dailyTodayStats?.quizzesCompleted || 0
-        ),
-        shadowingDone: Boolean(
-          localProgress.dailyTodayStats?.shadowingDone ||
-            remoteProgress.dailyTodayStats?.shadowingDone
-        ),
-      },
-      // Deduplicate JLPT test history by ID
-      jlptTestHistory: (() => {
-        const historyMap = new Map<string, any>();
-        (remoteProgress.jlptTestHistory || []).forEach((t: any) => historyMap.set(t.id, t));
-        (localProgress.jlptTestHistory || []).forEach((t: any) => historyMap.set(t.id, t));
-        return Array.from(historyMap.values()).sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-        );
-      })(),
-      // Deduplicate daily routine log by date
-      dailyRoutineLog: (() => {
-        const logMap = new Map<string, any>();
-        (remoteProgress.dailyRoutineLog || []).forEach((l: any) => logMap.set(l.date, l));
-        (localProgress.dailyRoutineLog || []).forEach((l: any) => logMap.set(l.date, l));
-        return Array.from(logMap.values());
-      })(),
-    };
+    const mergedProgress = mergeUserProgress(localProgress, remoteProgress);
 
     // Update cloud with merged state
     await setDoc(
@@ -308,9 +409,42 @@ export async function migrateOrMergeProgress(
 let saveTimeout: any = null;
 
 /**
+ * Immediately flush progress to Firestore (used on online / pagehide / visibilitychange).
+ */
+export async function flushProgressToCloudNow(
+  uid: string,
+  progress: UserProgress
+): Promise<boolean> {
+  if (!uid) return false;
+  if (saveTimeout) {
+    clearTimeout(saveTimeout);
+    saveTimeout = null;
+  }
+  try {
+    const userDocRef = doc(db, 'users', uid);
+    await setDoc(
+      userDocRef,
+      {
+        progress,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
+    return false;
+  }
+}
+
+/**
  * Save user progress to Firestore (debounced for optimal performance)
  */
-export function saveProgressToCloud(uid: string, progress: UserProgress): void {
+export function saveProgressToCloud(
+  uid: string,
+  progress: UserProgress,
+  onSynced?: () => void
+): void {
   if (!uid) return;
 
   if (saveTimeout) {
@@ -318,6 +452,7 @@ export function saveProgressToCloud(uid: string, progress: UserProgress): void {
   }
 
   saveTimeout = setTimeout(async () => {
+    saveTimeout = null;
     try {
       const userDocRef = doc(db, 'users', uid);
       await setDoc(
@@ -328,6 +463,7 @@ export function saveProgressToCloud(uid: string, progress: UserProgress): void {
         },
         { merge: true }
       );
+      onSynced?.();
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${uid}`);
     }

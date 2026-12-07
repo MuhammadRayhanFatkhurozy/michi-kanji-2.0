@@ -1,11 +1,12 @@
 /**
  * Listening Comprehension (Choukai) & Shadowing Module
  * Features slow playback speed (0.5x, 0.75x, 1.0x), sentence-by-sentence audio,
- * dialogue playback, native demo audio asset player, and comprehension tests.
+ * dialogue playback, native demo audio asset player, comprehension tests,
+ * resume tracking ("Lanjutkan"), and event-driven daily mission tracking.
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ListeningItem, UserProgress } from '../../types';
+import { ListeningItem, PracticeResumeRequest, UserProgress } from '../../types';
 import { LISTENING_DATA, SAMPLE_AUDIO_URL } from '../../data/listeningData';
 import { AudioButton } from '../common/AudioButton';
 import { audioService } from '../../services/audioService';
@@ -17,7 +18,6 @@ import {
   RotateCcw,
   Sparkles,
   HelpCircle,
-  Volume2,
   Check,
   Music,
 } from 'lucide-react';
@@ -26,14 +26,33 @@ import { CountUpNumber } from '../common/MotionPrimitives';
 
 interface ListeningPageProps {
   onProgressUpdated?: (newProgress: UserProgress) => void;
+  resumeRequest?: PracticeResumeRequest | null;
 }
 
-export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated }) => {
-  const [selectedScenario, setSelectedScenario] = useState<ListeningItem>(LISTENING_DATA[0]);
+export const ListeningPage: React.FC<ListeningPageProps> = ({
+  onProgressUpdated,
+  resumeRequest,
+}) => {
+  const initialScenario =
+    (resumeRequest?.type === 'listening' &&
+      resumeRequest.resumeMeta.listeningScenarioId &&
+      LISTENING_DATA.find((s) => s.id === resumeRequest.resumeMeta.listeningScenarioId)) ||
+    LISTENING_DATA[0];
+
+  const initialLine =
+    resumeRequest?.type === 'listening' &&
+    typeof resumeRequest.resumeMeta.listeningLineIndex === 'number'
+      ? Math.min(
+          Math.max(0, resumeRequest.resumeMeta.listeningLineIndex),
+          Math.max(0, initialScenario.dialogue.length - 1)
+        )
+      : null;
+
+  const [selectedScenario, setSelectedScenario] = useState<ListeningItem>(initialScenario);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(
     () => storageService.getSettings().defaultAudioSpeed || 1.0
   );
-  const [activeSentenceIndex, setActiveSentenceIndex] = useState<number | null>(null);
+  const [activeSentenceIndex, setActiveSentenceIndex] = useState<number | null>(initialLine);
   const [isPlayingFullDialogue, setIsPlayingFullDialogue] = useState<boolean>(false);
   const [isPlayingDemoAsset, setIsPlayingDemoAsset] = useState<boolean>(false);
 
@@ -42,10 +61,73 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
 
   const isPlayingFullDialogueRef = useRef<boolean>(false);
   const dialogueTimerRef = useRef<number | null>(null);
+  const lineRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const lastSavedLineRef = useRef<number>(initialLine ?? 0);
+  const scenarioCompletedRef = useRef<boolean>(false);
+  const scenarioRef = useRef<ListeningItem>(selectedScenario);
+  scenarioRef.current = selectedScenario;
 
   // Quiz state
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
   const [quizScore, setQuizScore] = useState<number | null>(null);
+  const quizSubmittedRef = useRef<boolean>(false);
+
+  const persistPracticePosition = (
+    scenario: ListeningItem,
+    lineIndex: number,
+    completed: boolean,
+    notifyParent: boolean = false
+  ) => {
+    const total = Math.max(1, scenario.dialogue.length);
+    const safeIdx = Math.min(total - 1, Math.max(0, lineIndex));
+    lastSavedLineRef.current = safeIdx;
+    scenarioCompletedRef.current = completed;
+    const updated = storageService.setLastPracticeActivity({
+      type: 'listening',
+      itemId: scenario.id,
+      title: `Choukai: ${scenario.title}`,
+      position: completed ? total : safeIdx + 1,
+      total,
+      positionLabel: completed ? `Selesai · ${total} baris` : `Baris ${safeIdx + 1} dari ${total}`,
+      completed,
+      updatedAt: new Date().toISOString(),
+      resumeMeta: {
+        listeningScenarioId: scenario.id,
+        listeningLineIndex: safeIdx,
+      },
+    });
+    if (notifyParent && onProgressUpdated) {
+      onProgressUpdated(updated);
+    }
+  };
+
+  // Apply explicit resume requests (e.g., tapping Lanjutkan)
+  useEffect(() => {
+    if (!resumeRequest || resumeRequest.type !== 'listening') return;
+    const targetScenario =
+      LISTENING_DATA.find((s) => s.id === resumeRequest.resumeMeta.listeningScenarioId) ||
+      LISTENING_DATA[0];
+    const targetLine = Math.min(
+      Math.max(0, resumeRequest.resumeMeta.listeningLineIndex ?? 0),
+      Math.max(0, targetScenario.dialogue.length - 1)
+    );
+    stopAllPlayback();
+    setSelectedScenario(targetScenario);
+    setActiveSentenceIndex(targetLine);
+    lastSavedLineRef.current = targetLine;
+    scenarioCompletedRef.current = false;
+    quizSubmittedRef.current = false;
+    setUserAnswers({});
+    setQuizScore(null);
+
+    const timer = window.setTimeout(() => {
+      lineRefs.current[targetLine]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [resumeRequest?.requestId]);
 
   const stopAllPlayback = () => {
     if (dialogueTimerRef.current !== null) {
@@ -56,26 +138,40 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
     audioService.stop();
     setIsPlayingFullDialogue(false);
     setIsPlayingDemoAsset(false);
-    setActiveSentenceIndex(null);
   };
 
+  // Save initial position on mount and flush mid-session state on unmount
   useEffect(() => {
+    persistPracticePosition(
+      scenarioRef.current,
+      lastSavedLineRef.current,
+      scenarioCompletedRef.current,
+      true
+    );
+
     return () => {
       stopAllPlayback();
+      if (!scenarioCompletedRef.current) {
+        persistPracticePosition(scenarioRef.current, lastSavedLineRef.current, false, false);
+      }
     };
   }, []);
 
-  // Play dialogue sentence by sentence sequentially
+  // Play dialogue sentence by sentence sequentially (resuming from active line if paused mid-way)
   const handlePlayFullDialogue = () => {
     if (isPlayingFullDialogue) {
       stopAllPlayback();
+      persistPracticePosition(selectedScenario, lastSavedLineRef.current, false, true);
       return;
     }
 
     stopAllPlayback();
     isPlayingFullDialogueRef.current = true;
     setIsPlayingFullDialogue(true);
-    let currentIdx = 0;
+    let currentIdx =
+      activeSentenceIndex !== null && activeSentenceIndex < selectedScenario.dialogue.length - 1
+        ? activeSentenceIndex
+        : 0;
 
     const playNext = () => {
       if (!isPlayingFullDialogueRef.current) return;
@@ -83,10 +179,23 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
         isPlayingFullDialogueRef.current = false;
         setIsPlayingFullDialogue(false);
         setActiveSentenceIndex(null);
+
+        storageService.recordDailyMissionEvent(
+          'listen',
+          1,
+          `listen:${selectedScenario.id}`
+        );
+        persistPracticePosition(
+          selectedScenario,
+          selectedScenario.dialogue.length - 1,
+          true,
+          true
+        );
         return;
       }
 
       setActiveSentenceIndex(currentIdx);
+      persistPracticePosition(selectedScenario, currentIdx, false, false);
       const line = selectedScenario.dialogue[currentIdx];
       audioService.speak(line.japanese, {
         rate: playbackSpeedRef.current,
@@ -98,12 +207,11 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
             if (isPlayingFullDialogueRef.current) {
               playNext();
             }
-          }, 600);
+          }, 550);
         },
         onError: () => {
           isPlayingFullDialogueRef.current = false;
           setIsPlayingFullDialogue(false);
-          setActiveSentenceIndex(null);
         },
       });
     };
@@ -120,18 +228,32 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
 
     stopAllPlayback();
     setIsPlayingDemoAsset(true);
+    const completeDemoListen = () => {
+      setIsPlayingDemoAsset(false);
+      const updated = storageService.recordDailyMissionEvent(
+        'listen',
+        1,
+        `listen:${selectedScenario.id}`
+      );
+      if (onProgressUpdated) onProgressUpdated(updated);
+    };
+
     audioService.playAudioUrl(SAMPLE_AUDIO_URL, {
       rate: playbackSpeed,
-      onEnd: () => setIsPlayingDemoAsset(false),
+      onEnd: completeDemoListen,
       onError: () => {
-        // Fallback speak explanation and preserve active indicator until finished
         audioService.speak('羽田空港行きの電車は四番線です。次は十分後に出ますよ。', {
           rate: playbackSpeed,
-          onEnd: () => setIsPlayingDemoAsset(false),
+          onEnd: completeDemoListen,
           onError: () => setIsPlayingDemoAsset(false),
         });
       },
     });
+  };
+
+  const handleSelectSentenceLine = (idx: number) => {
+    setActiveSentenceIndex(idx);
+    persistPracticePosition(selectedScenario, idx, false, true);
   };
 
   const handleSelectAnswer = (qIndex: number, optIndex: number) => {
@@ -140,6 +262,9 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
   };
 
   const handleSubmitQuiz = () => {
+    if (quizSubmittedRef.current || quizScore !== null) return;
+    quizSubmittedRef.current = true;
+
     let score = 0;
     selectedScenario.questions.forEach((q, idx) => {
       if (userAnswers[idx] === q.correctIndex) {
@@ -148,17 +273,26 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
     });
     setQuizScore(score);
 
-    // Record study minutes and quiz progress
-    const progress = storageService.incrementStudyMinutes(3);
-    const updated: UserProgress = {
-      ...progress,
+    const qCount = Math.max(1, selectedScenario.questions.length);
+    storageService.recordLearningActivity(qCount, 3);
+    storageService.updateProgress((latest) => ({
+      ...latest,
       dailyTodayStats: {
-        ...progress.dailyTodayStats,
-        quizzesCompleted: (progress.dailyTodayStats?.quizzesCompleted || 0) + 1,
+        ...latest.dailyTodayStats,
+        quizzesCompleted: (latest.dailyTodayStats?.quizzesCompleted || 0) + 1,
       },
-    };
-    storageService.saveProgress(updated);
-    if (onProgressUpdated) onProgressUpdated(updated);
+    }));
+    storageService.recordDailyMissionEvent(
+      'quiz',
+      qCount,
+      `listening-quiz:${selectedScenario.id}`
+    );
+    persistPracticePosition(
+      selectedScenario,
+      selectedScenario.dialogue.length - 1,
+      true,
+      true
+    );
 
     try {
       confetti({ particleCount: 50 });
@@ -166,6 +300,7 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
   };
 
   const resetQuiz = () => {
+    quizSubmittedRef.current = false;
     setUserAnswers({});
     setQuizScore(null);
   };
@@ -223,7 +358,9 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
               onClick={() => {
                 stopAllPlayback();
                 setSelectedScenario(item);
+                setActiveSentenceIndex(0);
                 resetQuiz();
+                persistPracticePosition(item, 0, false, true);
               }}
               className={`px-3.5 py-2 rounded-xl font-medium whitespace-nowrap transition-all border text-left card-hover-effect btn-interactive active:scale-95 ${
                 selectedScenario.id === item.id
@@ -273,12 +410,12 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                   <span>{isPlayingFullDialogue ? 'Hentikan Audio' : 'Putar Seluruh Dialog'}</span>
                 </button>
 
-                {/* Sample demo audio asset player */}
+                {/* Native speaker audio asset player */}
                 <button
                   type="button"
                   onClick={handlePlayDemoAsset}
-                  title="Putar sampel rekaman audio penutur asli"
-                  className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition-all duration-300 ease-out btn-interactive hover:scale-105 active:scale-95 motion-reduce:transition-none ${
+                  title="Putar rekaman audio penutur asli"
+                  className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold rounded-xl border transition-all duration-300 ease-out btn-interactive hover:scale-105 active:scale-95 motion-reduce:transition-none ${
                     isPlayingDemoAsset
                       ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700'
                       : 'bg-white dark:bg-[#18233C] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -288,7 +425,7 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                     size={14}
                     className={`text-amber-600 ${isPlayingDemoAsset ? 'animate-pulse' : ''}`}
                   />
-                  <span>Sampel Demo Audio</span>
+                  <span>Audio Penutur Asli</span>
                 </button>
               </div>
             </div>
@@ -301,7 +438,11 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                 return (
                   <div
                     key={idx}
-                    className={`p-3.5 sm:p-4 rounded-xl border transition-all flex items-start justify-between gap-3 card-hover-effect ${
+                    ref={(el) => {
+                      lineRefs.current[idx] = el;
+                    }}
+                    onClick={() => handleSelectSentenceLine(idx)}
+                    className={`p-3.5 sm:p-4 rounded-xl border transition-all flex items-start justify-between gap-3 card-hover-effect cursor-pointer ${
                       isActive
                         ? 'bg-[#FDF2F4] dark:bg-rose-950/30 border-[#C8102E] shadow-sm scale-[1.01] ring-2 ring-[#C8102E]/20'
                         : 'bg-white dark:bg-[#131B2E] border-stone-200 dark:border-stone-800 hover:border-stone-300'
@@ -309,9 +450,13 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                   >
                     <div className="space-y-1 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded transition-colors shrink-0 ${
-                          isActive ? 'bg-[#C8102E] text-white' : 'text-stone-500 bg-stone-100 dark:bg-stone-800 dark:text-stone-300'
-                        }`}>
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded transition-colors shrink-0 ${
+                            isActive
+                              ? 'bg-[#C8102E] text-white'
+                              : 'text-stone-500 bg-stone-100 dark:bg-stone-800 dark:text-stone-300'
+                          }`}
+                        >
                           {line.speaker}
                         </span>
                         <span className="font-semibold text-stone-900 dark:text-white font-jp text-sm sm:text-base break-words">
@@ -327,7 +472,11 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                     </div>
 
                     <div className="shrink-0">
-                      <AudioButton text={line.japanese} size="sm" />
+                      <AudioButton
+                        text={line.japanese}
+                        size="sm"
+                        onPlayStart={() => handleSelectSentenceLine(idx)}
+                      />
                     </div>
                   </div>
                 );
@@ -367,10 +516,12 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
             {selectedScenario.questions.map((q, qIdx) => {
               const selectedAns = userAnswers[qIdx];
               const isAnswered = quizScore !== null;
-              const isCorrect = selectedAns === q.correctIndex;
 
               return (
-                <div key={qIdx} className="space-y-2 p-3.5 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 card-hover-effect">
+                <div
+                  key={qIdx}
+                  className="space-y-2 p-3.5 bg-stone-50 dark:bg-[#18233C] rounded-xl border border-stone-200 dark:border-stone-700 card-hover-effect"
+                >
                   <div className="text-xs font-semibold text-stone-900 dark:text-white">
                     {qIdx + 1}. {q.question}
                   </div>
@@ -379,20 +530,25 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                     {q.options.map((opt, optIdx) => {
                       const isChosen = selectedAns === optIdx;
                       const isRightOpt = optIdx === q.correctIndex;
-                      let btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:-translate-y-0.5';
+                      let btnStyle =
+                        'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:-translate-y-0.5';
 
                       if (isAnswered) {
                         if (isRightOpt) {
-                          btnStyle = 'bg-emerald-600 text-white border-emerald-600 font-semibold animate-quiz-correct-pulse motion-reduce:animate-none';
+                          btnStyle =
+                            'bg-emerald-600 text-white border-emerald-600 font-semibold animate-quiz-correct-pulse motion-reduce:animate-none';
                         } else if (isChosen) {
-                          btnStyle = 'bg-rose-600 text-white border-rose-600 animate-quiz-shake motion-reduce:animate-none';
+                          btnStyle =
+                            'bg-rose-600 text-white border-rose-600 animate-quiz-shake motion-reduce:animate-none';
                         } else {
-                          btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-700 opacity-60';
+                          btnStyle =
+                            'bg-white dark:bg-[#131B2E] text-stone-500 dark:text-stone-400 border-stone-200 dark:border-stone-700 opacity-60';
                         }
                       } else if (isChosen) {
                         btnStyle = 'bg-[#0F1D38] text-white border-[#0F1D38] font-semibold';
                       } else if (selectedAns !== undefined) {
-                        btnStyle = 'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 opacity-60 hover:opacity-100';
+                        btnStyle =
+                          'bg-white dark:bg-[#131B2E] text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 opacity-60 hover:opacity-100';
                       }
 
                       return (
@@ -404,7 +560,10 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({ onProgressUpdated 
                         >
                           <span>{opt}</span>
                           {isAnswered && isRightOpt && (
-                            <Check size={14} className="shrink-0 animate-check-appear motion-reduce:animate-none" />
+                            <Check
+                              size={14}
+                              className="shrink-0 animate-check-appear motion-reduce:animate-none"
+                            />
                           )}
                         </button>
                       );

@@ -60,9 +60,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenDailyRou
 
             <p className="text-xs sm:text-sm text-stone-200 leading-relaxed">
               <strong>Kanji Michi (漢字道)</strong> adalah platform pembelajaran bahasa Jepang terstruktur
-              yang didesain khusus untuk pembelajar Indonesia: mulai dari aksara dasar (Hiragana & Katakana),
-              tata bahasa kurikulum Minna no Nihongo Shokyu 1–25, komunikasi praktis Irodori Can-Do, hingga
-              kesiapan kerja di Jepang (Tokutei Ginou / Kaigo) dan simulasi ujian resmi JLPT N5, N4, dan N3.
+              yang didesain khusus untuk pembelajar Indonesia: mulai dari aksara dasar (Hiragana &amp; Katakana),
+              tata bahasa bertahap N5–N3, modul percakapan praktis <strong>Situasi Nyata</strong>, hingga
+              kesiapan kerja di Jepang (Tokutei Ginou / Kaigo) dan simulasi ujian JLPT N5, N4, dan N3.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-2.5">
@@ -99,9 +99,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenDailyRou
             <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center transition-transform duration-300 ease-out hover:scale-110">
               <GraduationCap size={20} />
             </div>
-            <h3 className="text-sm font-bold text-stone-900 dark:text-white">Kurikulum Ganda Terpadu</h3>
+            <h3 className="text-sm font-bold text-stone-900 dark:text-white">Belajar Lewat Situasi Nyata</h3>
             <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-              Menggabungkan ketelitian pola kalimat <em>Minna no Nihongo</em> dengan keluwesan komunikasi situasional <em>Irodori</em>.
+              Menggabungkan penguasaan tata bahasa bertahap dengan latihan dialog kehidupan sehari-hari di Jepang yang natural dan kontekstual.
             </p>
           </div>
         </ScrollReveal>

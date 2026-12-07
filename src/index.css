@@ -639,5 +639,79 @@ rt {
   }
 }
 
+/* StudyPath Active Node Ring Pulse & Ambient Sakura Petals (GPU transform & opacity only) */
+@keyframes studyNodePulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
 
+.animate-study-node-pulse {
+  animation: studyNodePulse 2.4s ease-out infinite;
+  will-change: transform, opacity;
+}
 
+@keyframes studySakuraFloat {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.42;
+  }
+  82% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(var(--petal-drift-x, 18px), 56px, 0) rotate(var(--petal-rot, 40deg));
+    opacity: 0;
+  }
+}
+
+.study-sakura-petal {
+  position: absolute;
+  border-radius: 150% 0 150% 0;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 217, 226, 0.72), rgba(241, 139, 174, 0.45));
+  opacity: 0;
+  animation: studySakuraFloat var(--petal-duration, 12s) ease-in-out var(--petal-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes missionCelebrate {
+  0% {
+    transform: scale(0.985);
+    box-shadow: 0 0 0 0 rgba(230, 195, 106, 0);
+  }
+  45% {
+    transform: scale(1.01);
+    box-shadow: 0 0 0 6px rgba(230, 195, 106, 0.16);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(230, 195, 106, 0);
+  }
+}
+
+.animate-mission-celebrate {
+  animation: missionCelebrate 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-study-node-pulse,
+  .study-sakura-petal,
+  .animate-mission-celebrate {
+    animation: none !important;
+  }
+  .study-sakura-petal {
+    opacity: 0 !important;
+  }
+}

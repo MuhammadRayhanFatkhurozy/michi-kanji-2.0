@@ -4,12 +4,13 @@
  * Features test timer, score calculation, category accuracy breakdown, and answer review.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { JLPTQuestion, JLPTLevel, UserProgress } from '../../types';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { JLPTQuestion, JLPTLevel, PracticeResumeRequest, UserProgress } from '../../types';
 import { JLPT_QUESTIONS } from '../../data/jlptData';
 import { KANJI_DATA } from '../../data/kanjiData';
 import { AudioButton } from '../common/AudioButton';
-import { storageService } from '../../services/storageService';
+import { STORAGE_KEY_JLPT_RESUME, storageService } from '../../services/storageService';
+import { getLocalDateKey, upsertDailyActivity } from '../../utils/activityHistory';
 import {
   buildJlptSimulationQuestions,
   KanjiQuizScope,
@@ -30,26 +31,95 @@ import { ScaleProgressBar, CountUpNumber, ScrollReveal } from '../common/MotionP
 interface JlptPracticePageProps {
   progress: UserProgress;
   onProgressUpdated: (newProgress: UserProgress) => void;
+  resumeRequest?: PracticeResumeRequest | null;
+}
+
+interface JlptDraftState {
+  attemptId: string;
+  selectedLevel: JLPTLevel;
+  selectedCategory: 'ALL' | 'vocabulary' | 'kanji' | 'grammar' | 'reading' | 'listening';
+  kanjiScope: KanjiQuizScope;
+  sessionQuestions: JLPTQuestion[];
+  currentQuestionIndex: number;
+  userAnswers: Record<number, number>;
+  secondsRemaining: number;
+}
+
+function readJlptDraft(): JlptDraftState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_JLPT_RESUME);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<JlptDraftState>;
+    if (
+      !parsed ||
+      !Array.isArray(parsed.sessionQuestions) ||
+      parsed.sessionQuestions.length === 0 ||
+      typeof parsed.attemptId !== 'string'
+    ) {
+      return null;
+    }
+    return {
+      attemptId: parsed.attemptId,
+      selectedLevel:
+        parsed.selectedLevel === 'N4' || parsed.selectedLevel === 'N3'
+          ? parsed.selectedLevel
+          : 'N5',
+      selectedCategory: parsed.selectedCategory || 'ALL',
+      kanjiScope: parsed.kanjiScope === 'favorites' ? 'favorites' : 'all',
+      sessionQuestions: parsed.sessionQuestions,
+      currentQuestionIndex: Math.min(
+        Math.max(0, Number(parsed.currentQuestionIndex) || 0),
+        parsed.sessionQuestions.length - 1
+      ),
+      userAnswers: parsed.userAnswers || {},
+      secondsRemaining: Math.max(10, Number(parsed.secondsRemaining) || 600),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
   progress,
   onProgressUpdated,
+  resumeRequest,
 }) => {
-  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel>('N5');
+  const initialDraft = useMemo(() => readJlptDraft(), []);
+
+  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel>(
+    initialDraft?.selectedLevel ||
+      (resumeRequest?.type === 'jlpt' && resumeRequest.resumeMeta.jlptLevel) ||
+      'N5'
+  );
   const [selectedCategory, setSelectedCategory] = useState<
     'ALL' | 'vocabulary' | 'kanji' | 'grammar' | 'reading' | 'listening'
-  >('ALL');
-  const [kanjiScope, setKanjiScope] = useState<KanjiQuizScope>('all');
+  >(
+    initialDraft?.selectedCategory ||
+      (resumeRequest?.type === 'jlpt' && resumeRequest.resumeMeta.jlptCategory) ||
+      'ALL'
+  );
+  const [kanjiScope, setKanjiScope] = useState<KanjiQuizScope>(
+    initialDraft?.kanjiScope || 'all'
+  );
 
-  const [isTestRunning, setIsTestRunning] = useState<boolean>(false);
-  const [sessionQuestions, setSessionQuestions] = useState<JLPTQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
-  const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(600); // 10 minutes
+  const [isTestRunning, setIsTestRunning] = useState<boolean>(Boolean(initialDraft));
+  const [sessionQuestions, setSessionQuestions] = useState<JLPTQuestion[]>(
+    initialDraft?.sessionQuestions || []
+  );
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(
+    initialDraft?.currentQuestionIndex || 0
+  );
+  const [userAnswers, setUserAnswers] = useState<Record<number, number>>(
+    initialDraft?.userAnswers || {}
+  );
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(
+    initialDraft?.secondsRemaining || 600
+  );
   const [questionTransitioning, setQuestionTransitioning] = useState<boolean>(false);
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next');
-  const transitionTimerRef = React.useRef<number | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const finishingRef = useRef<boolean>(false);
+  const attemptIdRef = useRef<string>(initialDraft?.attemptId || `jlpt-${Date.now()}`);
   const [testResult, setTestResult] = useState<{
     score: number;
     total: number;
@@ -106,6 +176,91 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
     }
   }, [isTestRunning, secondsRemaining, testResult]);
 
+  const persistJlptActivity = (
+    lvl: JLPTLevel,
+    cat: 'ALL' | 'vocabulary' | 'kanji' | 'grammar' | 'reading' | 'listening',
+    qIdx: number,
+    total: number,
+    completed: boolean,
+    notifyParent: boolean = false
+  ) => {
+    const safeTotal = Math.max(1, total);
+    const updated = storageService.setLastPracticeActivity({
+      type: 'jlpt',
+      itemId: `jlpt-${lvl}`,
+      title: `Simulasi JLPT ${lvl}`,
+      position: completed ? safeTotal : qIdx + 1,
+      total: safeTotal,
+      positionLabel: completed
+        ? `Selesai · ${safeTotal} soal`
+        : `Soal ${qIdx + 1} dari ${safeTotal}`,
+      completed,
+      updatedAt: new Date().toISOString(),
+      resumeMeta: {
+        jlptLevel: lvl,
+        jlptCategory: cat,
+        hasActiveJlptDraft: !completed,
+      },
+    });
+    if (notifyParent) onProgressUpdated(updated);
+  };
+
+  // Sync draft to localStorage while test is running
+  useEffect(() => {
+    if (!isTestRunning || testResult || sessionQuestions.length === 0) return;
+    try {
+      const draft: JlptDraftState = {
+        attemptId: attemptIdRef.current,
+        selectedLevel,
+        selectedCategory,
+        kanjiScope,
+        sessionQuestions,
+        currentQuestionIndex,
+        userAnswers,
+        secondsRemaining,
+      };
+      localStorage.setItem(STORAGE_KEY_JLPT_RESUME, JSON.stringify(draft));
+    } catch {}
+  }, [
+    isTestRunning,
+    testResult,
+    selectedLevel,
+    selectedCategory,
+    kanjiScope,
+    sessionQuestions,
+    currentQuestionIndex,
+    userAnswers,
+    secondsRemaining,
+  ]);
+
+  // Apply explicit resume requests (restore draft if present, or pre-select level/category)
+  useEffect(() => {
+    if (!resumeRequest || resumeRequest.type !== 'jlpt') return;
+    const draft = readJlptDraft();
+    if (draft) {
+      attemptIdRef.current = draft.attemptId;
+      finishingRef.current = false;
+      setSelectedLevel(draft.selectedLevel);
+      setSelectedCategory(draft.selectedCategory);
+      setKanjiScope(draft.kanjiScope);
+      setSessionQuestions(draft.sessionQuestions);
+      setCurrentQuestionIndex(draft.currentQuestionIndex);
+      setUserAnswers(draft.userAnswers);
+      setSecondsRemaining(draft.secondsRemaining);
+      setTestResult(null);
+      setIsTestRunning(true);
+      return;
+    }
+    if (resumeRequest.resumeMeta.jlptLevel) {
+      setSelectedLevel(resumeRequest.resumeMeta.jlptLevel);
+    }
+    if (resumeRequest.resumeMeta.jlptCategory) {
+      setSelectedCategory(resumeRequest.resumeMeta.jlptCategory);
+    }
+    setTestResult(null);
+    setIsTestRunning(false);
+  }, [resumeRequest?.requestId]);
+
   const handleStartTest = () => {
     const built = buildJlptSimulationQuestions({
       baseQuestions: JLPT_QUESTIONS,
@@ -117,12 +272,15 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
       kanjiList: KANJI_DATA,
     });
     if (built.questions.length === 0) return;
+    finishingRef.current = false;
+    attemptIdRef.current = `jlpt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setSessionQuestions(built.questions);
     setUserAnswers({});
     setCurrentQuestionIndex(0);
     setTestResult(null);
-    setSecondsRemaining(built.questions.length * 90); // 1.5 mins per question
+    setSecondsRemaining(built.questions.length * 90);
     setIsTestRunning(true);
+    persistJlptActivity(selectedLevel, selectedCategory, 0, built.questions.length, false, true);
   };
 
   useEffect(() => {
@@ -140,6 +298,14 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
     }
     setSlideDirection(direction);
     setQuestionTransitioning(true);
+    persistJlptActivity(
+      selectedLevel,
+      selectedCategory,
+      targetIdx,
+      activeQuestions.length,
+      false,
+      false
+    );
     transitionTimerRef.current = window.setTimeout(() => {
       setCurrentQuestionIndex(targetIdx);
       setQuestionTransitioning(false);
@@ -155,6 +321,13 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
   };
 
   const handleFinishTest = () => {
+    if (finishingRef.current) return;
+    finishingRef.current = true;
+
+    try {
+      localStorage.removeItem(STORAGE_KEY_JLPT_RESUME);
+    } catch {}
+
     let score = 0;
     const catScores: Record<string, { correct: number; total: number }> = {};
 
@@ -185,31 +358,32 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
     setTestResult(result);
     setIsTestRunning(false);
 
-    // Save test result to progress
-    const updated: UserProgress = {
-      ...progress,
+    const localDate = getLocalDateKey(new Date());
+    const qTotal = Math.max(1, total);
+    storageService.recordLearningActivity(qTotal, 15);
+    storageService.updateProgress((latest) => ({
+      ...latest,
       jlptTestHistory: [
         {
-          id: `jlpt-${Date.now()}`,
-          date: new Date().toISOString().split('T')[0],
+          id: attemptIdRef.current,
+          date: localDate,
           level: selectedLevel,
           score,
           total,
           percentage,
           categoryScores: catScores,
         },
-        ...progress.jlptTestHistory,
+        ...latest.jlptTestHistory,
       ],
-      totalStudyMinutes: progress.totalStudyMinutes + 15,
       dailyTodayStats: {
-        ...progress.dailyTodayStats,
-        minutesSpent: (progress.dailyTodayStats?.minutesSpent || 0) + 15,
-        quizzesCompleted: (progress.dailyTodayStats?.quizzesCompleted || 0) + 1,
+        ...latest.dailyTodayStats,
+        quizzesCompleted: (latest.dailyTodayStats?.quizzesCompleted || 0) + 1,
       },
-    };
+      dailyActivityLog: upsertDailyActivity(latest.dailyActivityLog, localDate, 0, 0),
+    }));
 
-    storageService.saveProgress(updated);
-    onProgressUpdated(updated);
+    storageService.recordDailyMissionEvent('quiz', qTotal, `jlpt:${attemptIdRef.current}`);
+    persistJlptActivity(selectedLevel, selectedCategory, total - 1, qTotal, true, true);
 
     if (percentage >= 70) {
       try {

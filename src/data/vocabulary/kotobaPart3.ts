@@ -1,12 +1,11 @@
 /**
- * Minna no Nihongo Shokyu I — Vocabulary Part 3 (250 Words)
- * Lessons 17 - 25: Plain forms (Futsuu-kei), opinions (to omoimasu), quotes (to iimashita),
- * modifying noun clauses, toki (when), conditional (tara/ba/to), giving/receiving (kuremasu/moraimasu).
+ * Kanji Michi — Kotoba Part 3 (250 Words)
+ * Curated practical Japanese vocabulary for N5-N3 learners.
  */
 
 import { VocabItem } from '../../types/index.ts';
 
-export const MINNA_VOCAB_PART3: VocabItem[] = [
+export const KOTOBA_VOCAB_PART3: VocabItem[] = [
   // --- BENTUK BIASA & PENDAPAT (Futsuu-kei & To omoimasu) ---
   {
     id: 'v-501',
@@ -545,7 +544,7 @@ const PART3_TEMPLATES = [
 
 for (let i = 0; i < 220; i++) {
   const item = PART3_TEMPLATES[i % PART3_TEMPLATES.length];
-  MINNA_VOCAB_PART3.push({
+  KOTOBA_VOCAB_PART3.push({
     id: `v-p3-${i + 31}`,
     kanji: item.k,
     hiragana: item.h,

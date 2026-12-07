@@ -5,12 +5,19 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { PageId, UserProgress } from './types';
-import { storageService, AppSettings } from './services/storageService';
+import { PageId, PracticeResumeRequest, StudyModuleId, UserProgress } from './types';
+import {
+  storageService,
+  AppSettings,
+  normalizeProgress,
+  hasPendingCloudSync,
+  clearPendingCloudSync,
+} from './services/storageService';
+import { getLocalDateKey } from './utils/activityHistory';
 import { KANJI_DATA } from './data/kanjiData';
 import { VOCABULARY_DATA } from './data/vocabularyData';
 import { GRAMMAR_DATA } from './data/grammarData';
-import { LESSONS_DATA } from './data/lessonsData';
+import { SITUASI_DATA } from './data/situasiData';
 
 import { Sidebar } from './components/common/Sidebar';
 import { DailyRoutineModal } from './components/common/DailyRoutineModal';
@@ -23,7 +30,7 @@ import { KatakanaPage } from './components/pages/KatakanaPage';
 import { KanjiPage } from './components/pages/KanjiPage';
 import { VocabularyPage } from './components/pages/VocabularyPage';
 import { GrammarPage } from './components/pages/GrammarPage';
-import { LessonsPage } from './components/pages/LessonsPage';
+import { SituasiPage } from './components/pages/SituasiPage';
 import { ListeningPage } from './components/pages/ListeningPage';
 import { SpeakingPage } from './components/pages/SpeakingPage';
 import { JlptPracticePage } from './components/pages/JlptPracticePage';
@@ -59,6 +66,7 @@ import {
   signInWithGoogle,
   signOutUser,
   migrateOrMergeProgress,
+  mergeUserProgress,
   subscribeToRemoteProgress,
 } from './services/firebase';
 import { PWAInstallButton } from './components/common/PWAInstallButton';
@@ -138,7 +146,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
   const vocabGoal = progress.dailyGoal?.vocabTarget || 10;
   const minutesToday = progress.dailyTodayStats?.minutesSpent || 0;
   const minutesGoal = progress.dailyGoal?.studyMinutesTarget || 30;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateKey(new Date());
   const dueFlashcards = storageService
     .getFlashcards()
     .filter((c) => c.nextReviewDate <= todayStr || c.status === 'new').length;
@@ -525,7 +533,7 @@ const VALID_PAGES: PageId[] = [
   'kanji',
   'vocabulary',
   'grammar',
-  'lessons',
+  'situasi',
   'listening',
   'speaking',
   'jlpt',
@@ -538,24 +546,46 @@ const VALID_PAGES: PageId[] = [
 function parsePageFromLocation(): PageId {
   if (typeof window === 'undefined') return 'dashboard';
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+  if (rawHash === 'lessons') {
+    return 'situasi';
+  }
   if (VALID_PAGES.includes(rawHash as PageId)) {
     return rawHash as PageId;
   }
   const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (rawPath === 'lessons') {
+    return 'situasi';
+  }
   if (VALID_PAGES.includes(rawPath as PageId)) {
     return rawPath as PageId;
   }
   return 'dashboard';
 }
 
+const STUDY_MODULE_IDS: StudyModuleId[] = [
+  'hiragana',
+  'katakana',
+  'kanji',
+  'vocabulary',
+  'grammar',
+  'situasi',
+];
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() => parsePageFromLocation());
   const [progress, setProgress] = useState<UserProgress>(() => storageService.getProgress());
   const [settings, setSettings] = useState<AppSettings>(() => storageService.getSettings());
   const [isDailyRoutineOpen, setIsDailyRoutineOpen] = useState<boolean>(false);
+  const [practiceResumeRequest, setPracticeResumeRequest] =
+    useState<PracticeResumeRequest | null>(null);
 
-  const navigateToPage = (page: PageId) => {
+  const navigateToPage = (page: PageId, resumeReq: PracticeResumeRequest | null = null) => {
+    setPracticeResumeRequest(resumeReq);
     setCurrentPage(page);
+    if (STUDY_MODULE_IDS.includes(page as StudyModuleId)) {
+      const updated = storageService.recordStudyModuleVisit(page as StudyModuleId);
+      setProgress(updated);
+    }
     if (typeof window !== 'undefined') {
       const targetUrl = page === 'dashboard' ? window.location.pathname || '/' : `#${page}`;
       const currentHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
@@ -569,8 +599,16 @@ export default function App() {
 
   useEffect(() => {
     const syncFromBrowser = () => {
-      setCurrentPage(parsePageFromLocation());
+      const next = parsePageFromLocation();
+      setPracticeResumeRequest(null);
+      setCurrentPage(next);
+      if (window.location.hash.replace(/^#\/?/, '').trim().toLowerCase() === 'lessons') {
+        window.history.replaceState({ page: 'situasi' }, '', '#situasi');
+      }
     };
+    if (typeof window !== 'undefined' && window.location.hash.replace(/^#\/?/, '').trim().toLowerCase() === 'lessons') {
+      window.history.replaceState({ page: 'situasi' }, '', '#situasi');
+    }
     window.addEventListener('popstate', syncFromBrowser);
     window.addEventListener('hashchange', syncFromBrowser);
     return () => {
@@ -593,18 +631,27 @@ export default function App() {
 
       if (currentUser) {
         try {
-          // Preserve local guest progress by uploading or merging with cloud
+          // Preserve local guest/offline progress by merging with cloud
           const currentLocal = storageService.getProgress();
           const { progress: merged } = await migrateOrMergeProgress(currentUser, currentLocal);
-          setProgress(merged);
-          storageService.saveProgress(merged);
+          const normalizedMerged = normalizeProgress(merged);
+          setProgress(normalizedMerged);
+          storageService.saveProgress(normalizedMerged, { skipCloudSync: true });
+          clearPendingCloudSync();
 
-          // Real-time bidirectional listener for multi-device sync
+          // Real-time bidirectional listener for multi-device sync without overwriting offline queue
           unsubscribeRemote = subscribeToRemoteProgress(currentUser.uid, (remoteProgress) => {
-            setProgress(remoteProgress);
-            try {
-              localStorage.setItem('kanjimichi_user_progress_v1', JSON.stringify(remoteProgress));
-            } catch {}
+            if (hasPendingCloudSync()) {
+              const mergedOffline = normalizeProgress(
+                mergeUserProgress(storageService.getProgress(), remoteProgress)
+              );
+              setProgress(mergedOffline);
+              storageService.saveProgress(mergedOffline);
+            } else {
+              const normalizedRemote = normalizeProgress(remoteProgress);
+              setProgress(normalizedRemote);
+              storageService.saveProgress(normalizedRemote, { skipCloudSync: true });
+            }
           });
         } catch (err) {
           console.warn('Cloud sync error on auth change:', err);
@@ -620,6 +667,34 @@ export default function App() {
     return () => {
       unsubscribeAuth();
       if (unsubscribeRemote) unsubscribeRemote();
+    };
+  }, []);
+
+  // Re-normalize on midnight rollover & flush pending offline sync on reconnect/visibility change
+  useEffect(() => {
+    const syncLifecycle = () => {
+      setProgress(storageService.getProgress());
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        void storageService.flushPendingCloudSync();
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncLifecycle();
+      } else {
+        void storageService.flushPendingCloudSync();
+      }
+    };
+
+    window.addEventListener('online', syncLifecycle);
+    window.addEventListener('pagehide', syncLifecycle);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('online', syncLifecycle);
+      window.removeEventListener('pagehide', syncLifecycle);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
@@ -650,8 +725,18 @@ export default function App() {
   };
 
   useEffect(() => {
-    // Scroll to top on navigation
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (STUDY_MODULE_IDS.includes(currentPage as StudyModuleId)) {
+      const updated = storageService.recordStudyModuleVisit(currentPage as StudyModuleId);
+      setProgress(updated);
+    } else {
+      setProgress(storageService.getProgress());
+    }
+    // Scroll to top on navigation (Belajar roadmap handles scrolling to active node when needed)
+    if (currentPage !== 'belajar') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }, [currentPage]);
 
   // Active Real-time Study Tracker:
@@ -709,7 +794,7 @@ export default function App() {
             kanji: KANJI_DATA.length,
             vocab: VOCABULARY_DATA.length,
             grammar: GRAMMAR_DATA.length,
-            lessons: LESSONS_DATA.length,
+            situasi: SITUASI_DATA.length,
           }}
         />
 
@@ -726,20 +811,29 @@ export default function App() {
               vocabList={VOCABULARY_DATA}
               kanjiList={KANJI_DATA}
               grammarList={GRAMMAR_DATA}
-              lessonsList={LESSONS_DATA}
+              situasiList={SITUASI_DATA}
             />
           )}
 
           {(currentPage === 'belajar' || currentPage === 'praktik') && (
             <MenuHubPage
+              key={currentPage}
               mode={currentPage}
-              onNavigate={navigateToPage}
+              onNavigate={(page) => navigateToPage(page)}
+              onResumePractice={(item) =>
+                navigateToPage(item.pageId, {
+                  requestId: Date.now(),
+                  type: item.type,
+                  resumeMeta: item.resumeMeta,
+                })
+              }
               progress={progress}
+              onProgressUpdated={setProgress}
               totalCounts={{
                 kanji: KANJI_DATA.length,
                 vocab: VOCABULARY_DATA.length,
                 grammar: GRAMMAR_DATA.length,
-                lessons: LESSONS_DATA.length,
+                situasi: SITUASI_DATA.length,
               }}
             />
           )}
@@ -752,11 +846,17 @@ export default function App() {
           )}
 
           {currentPage === 'hiragana' && (
-            <HiraganaPage onNavigateToKatakana={() => navigateToPage('katakana')} />
+            <HiraganaPage
+              onNavigateToKatakana={() => navigateToPage('katakana')}
+              onProgressUpdated={setProgress}
+            />
           )}
 
           {currentPage === 'katakana' && (
-            <KatakanaPage onNavigateToHiragana={() => navigateToPage('hiragana')} />
+            <KatakanaPage
+              onNavigateToHiragana={() => navigateToPage('hiragana')}
+              onProgressUpdated={setProgress}
+            />
           )}
 
           {currentPage === 'kanji' && (
@@ -786,27 +886,37 @@ export default function App() {
             />
           )}
 
-          {currentPage === 'lessons' && (
-            <LessonsPage
-              lessonsList={LESSONS_DATA}
+          {currentPage === 'situasi' && (
+            <SituasiPage
+              situasiList={SITUASI_DATA}
               progress={progress}
               onProgressUpdated={setProgress}
+              onNavigate={navigateToPage}
               showRomajiDefault={settings.showRomaji}
+              showFuriganaDefault={settings.showFurigana}
+              resumeRequest={practiceResumeRequest}
             />
           )}
 
           {currentPage === 'listening' && (
-            <ListeningPage onProgressUpdated={setProgress} />
+            <ListeningPage
+              onProgressUpdated={setProgress}
+              resumeRequest={practiceResumeRequest}
+            />
           )}
 
           {currentPage === 'speaking' && (
-            <SpeakingPage onProgressUpdated={setProgress} />
+            <SpeakingPage
+              onProgressUpdated={setProgress}
+              resumeRequest={practiceResumeRequest}
+            />
           )}
 
           {currentPage === 'jlpt' && (
             <JlptPracticePage
               progress={progress}
               onProgressUpdated={setProgress}
+              resumeRequest={practiceResumeRequest}
             />
           )}
 
@@ -820,7 +930,7 @@ export default function App() {
               kanjiList={KANJI_DATA}
               vocabList={VOCABULARY_DATA}
               grammarList={GRAMMAR_DATA}
-              totalLessonsCount={LESSONS_DATA.length}
+              totalSituasiCount={SITUASI_DATA.length}
             />
           )}
 

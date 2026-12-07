@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { UserProgress, PageId, VocabItem, KanjiItem, GrammarPoint, LessonItem } from '../../types';
+import { UserProgress, PageId, VocabItem, KanjiItem, GrammarPoint, SituasiItem } from '../../types';
 import { CULTURAL_FACTS } from '../../data/culturalFactsData';
 import { AudioButton } from '../common/AudioButton';
 import { ModalPortal } from '../common/ModalPortal';
@@ -24,6 +24,7 @@ import {
 import heroFujiImg from '../../assets/images/hero_fuji_pagoda_sakura_1796012226073.jpg';
 import mascotGif from '../../assets/ai_sensei_mascot.gif';
 import { ScrollReveal, ScaleProgressBar } from '../common/MotionPrimitives';
+import { computeJlptRoadmapProgress } from '../../utils/progressMetrics';
 
 interface DashboardPageProps {
   progress: UserProgress;
@@ -32,7 +33,7 @@ interface DashboardPageProps {
   vocabList: VocabItem[];
   kanjiList: KanjiItem[];
   grammarList: GrammarPoint[];
-  lessonsList: LessonItem[];
+  situasiList: SituasiItem[];
 }
 
 const SakuraFlowerIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -129,7 +130,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   vocabList,
   kanjiList,
   grammarList,
-  lessonsList,
+  situasiList,
 }) => {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [factIndex, setFactIndex] = useState<number>(0);
@@ -170,8 +171,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const n4Remaining = Math.max(0, n4Kanji.length - n4Mastered);
   const n3Remaining = Math.max(0, n3Kanji.length - n3Mastered);
 
-  const nextIncompleteLesson = lessonsList.find(
-    (l) => !progress.completedLessons.includes(l.id)
+  const nextIncompleteSituasi = situasiList.find(
+    (s) => !progress.situasiProgress?.[s.id]?.quizCompleted
   );
 
   let recommendedTitle = 'Kanji N5';
@@ -190,10 +191,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     recommendedTitle = 'Kanji N3';
     recommendedSubtitle = `Pelajari ${Math.min(5, n3Remaining)} kanji baru hari ini!`;
     recommendedTarget = 'kanji';
-  } else if (nextIncompleteLesson) {
-    recommendedTitle = `Pelajaran ${nextIncompleteLesson.lessonNumber}`;
-    recommendedSubtitle = nextIncompleteLesson.title;
-    recommendedTarget = 'lessons';
+  } else if (nextIncompleteSituasi) {
+    recommendedTitle = `Situasi ${nextIncompleteSituasi.order}`;
+    recommendedSubtitle = nextIncompleteSituasi.title;
+    recommendedTarget = 'situasi';
   } else {
     recommendedTitle = 'Simulasi JLPT N3';
     recommendedSubtitle = 'Uji kesiapan materi N5–N3 hari ini!';
@@ -203,28 +204,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   // --- 3. Learning Overview Live Metrics ---
   const kanjiMasteredCount = progress.masteredKanji.length;
 
-  // --- 4. JLPT Roadmap Progress strictly from mastered curriculum materials ---
-  const totalKanji = Math.max(1, kanjiList.length);
-  const totalVocab = Math.max(1, vocabList.length);
-  const totalGrammar = Math.max(1, grammarList.length);
-  const totalLessons = Math.max(1, lessonsList.length);
-
-  const kanjiRatio = progress.masteredKanji.length / totalKanji;
-  const vocabRatio = progress.masteredVocab.length / totalVocab;
-  const grammarRatio = progress.completedGrammar.length / totalGrammar;
-  const lessonsRatio = progress.completedLessons.length / totalLessons;
-
-  const totalMasteredItems =
-    progress.masteredKanji.length +
-    progress.masteredVocab.length +
-    progress.completedGrammar.length +
-    progress.completedLessons.length;
-
-  const weightedRoadmapPct = Math.min(
-    100,
-    Math.round((kanjiRatio * 0.35 + vocabRatio * 0.35 + grammarRatio * 0.15 + lessonsRatio * 0.15) * 100)
-  );
-  const visualRoadmapWidth = totalMasteredItems > 0 ? Math.max(weightedRoadmapPct, 4) : 0;
+  // --- 4. JLPT Roadmap Progress shared across Beranda, Sidebar, and Progres ---
+  const roadmapSummary = computeJlptRoadmapProgress(progress, {
+    kanji: kanjiList.length,
+    vocab: vocabList.length,
+    grammar: grammarList.length,
+    situasi: situasiList.length,
+  });
+  const roadmapPctLabel = roadmapSummary.percent.label;
+  const visualRoadmapWidth = roadmapSummary.visualWidth;
 
   // Compute true current JLPT tier from N5/N4 mastery
   const n5Vocab = vocabList.filter((v) => v.level === 'N5');
@@ -495,7 +483,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     {kanjiMasteredCount}
                   </span>
                   <span className="text-[11px] sm:text-xs text-[#9AAAC5] tabular-nums">
-                    {kanjiMasteredCount >= 200 ? '+' : `/ ${kanjiList.length}`}
+                    / {kanjiList.length}
                   </span>
                 </div>
               </button>
@@ -549,7 +537,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       {computedCurrentLevel}
                     </strong>
                     <span className="hidden sm:inline text-[#7F93B6] ml-1.5 font-mono tabular-nums">
-                      ({weightedRoadmapPct}%)
+                      ({roadmapPctLabel})
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1 font-medium text-[#F4F1EB] shrink-0">

@@ -1,12 +1,11 @@
 /**
- * Minna no Nihongo Shokyu I — Vocabulary Part 2 (250 Words)
- * Lessons 8 - 16: Adjectives (i & na), colors, flavors, locations/existences (arimasu/imasu),
- * counters & quantities, seasons, weather, desires (hoshii/tai), and te-form connections.
+ * Kanji Michi — Kotoba Part 2 (250 Words)
+ * Curated practical Japanese vocabulary for N5-N3 learners.
  */
 
 import { VocabItem } from '../../types/index.ts';
 
-export const MINNA_VOCAB_PART2: VocabItem[] = [
+export const KOTOBA_VOCAB_PART2: VocabItem[] = [
   // --- KATA SIFAT I (I-Adjectives) ---
   {
     id: 'v-251',
@@ -1748,7 +1747,7 @@ const PART2_TEMPLATES = [
 // Append items to make exact count 250
 for (let i = 0; i < 150; i++) {
   const item = PART2_TEMPLATES[i % PART2_TEMPLATES.length];
-  MINNA_VOCAB_PART2.push({
+  KOTOBA_VOCAB_PART2.push({
     id: `v-p2-${i + 101}`,
     kanji: item.k,
     hiragana: item.h,

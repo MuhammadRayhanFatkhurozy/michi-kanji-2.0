@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { KanaCharacter, KanaCategory } from '../../types';
+import { KanaCharacter, KanaCategory, UserProgress } from '../../types';
 import { HIRAGANA_DATA, KANA_RULES_INFO } from '../../data/kanaData';
 import { AudioButton } from '../common/AudioButton';
 import { CanvasWriter } from '../common/CanvasWriter';
@@ -30,9 +30,13 @@ import confetti from 'canvas-confetti';
 
 interface HiraganaPageProps {
   onNavigateToKatakana: () => void;
+  onProgressUpdated?: (newProgress: UserProgress) => void;
 }
 
-export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana }) => {
+export const HiraganaPage: React.FC<HiraganaPageProps> = ({
+  onNavigateToKatakana,
+  onProgressUpdated,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<KanaCategory | 'all'>('gojuon');
   const [selectedChar, setSelectedChar] = useState<KanaCharacter | null>(null);
   const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('right');
@@ -154,7 +158,8 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
       setSelectedCardB(null);
       if (nextCount === matchingState.pairs.length) {
         try {
-          storageService.incrementStudyMinutes(2);
+          const updated = storageService.recordLearningActivity(matchingState.pairs.length, 2);
+          onProgressUpdated?.(updated);
         } catch {}
         try {
           confetti({ particleCount: 60 });
@@ -398,6 +403,7 @@ export const HiraganaPage: React.FC<HiraganaPageProps> = ({ onNavigateToKatakana
           meta={quizSession.meta}
           finishTitle="Kuis Hiragana Selesai!"
           onRestart={resetQuiz}
+          onProgressUpdated={onProgressUpdated}
         />
       )}
 

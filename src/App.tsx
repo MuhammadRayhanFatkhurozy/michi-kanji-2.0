@@ -21,6 +21,13 @@ import { SITUASI_DATA } from './data/situasiData';
 
 import { Sidebar } from './components/common/Sidebar';
 import { DailyRoutineModal } from './components/common/DailyRoutineModal';
+import { QuickSessionModal } from './components/common/QuickSessionModal';
+import { OnboardingModal } from './components/common/OnboardingModal';
+import {
+  OnboardingPreferences,
+  getOnboardingPrefs,
+  isOnboardingDone,
+} from './utils/onboarding';
 import { DraggableFloatingAiButton } from './components/common/DraggableFloatingAiButton';
 import { SakuraWind } from './components/SakuraWind';
 
@@ -576,6 +583,11 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => storageService.getProgress());
   const [settings, setSettings] = useState<AppSettings>(() => storageService.getSettings());
   const [isDailyRoutineOpen, setIsDailyRoutineOpen] = useState<boolean>(false);
+  const [isQuickSessionOpen, setIsQuickSessionOpen] = useState<boolean>(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => !isOnboardingDone());
+  const [onboardingPrefs, setOnboardingPrefs] = useState<OnboardingPreferences | null>(() =>
+    getOnboardingPrefs()
+  );
   const [practiceResumeRequest, setPracticeResumeRequest] =
     useState<PracticeResumeRequest | null>(null);
 
@@ -808,6 +820,8 @@ export default function App() {
               progress={progress}
               onNavigate={navigateToPage}
               onOpenDailyRoutine={() => setIsDailyRoutineOpen(true)}
+              onOpenQuickSession={() => setIsQuickSessionOpen(true)}
+              onboardingPrefs={onboardingPrefs}
               vocabList={VOCABULARY_DATA}
               kanjiList={KANJI_DATA}
               grammarList={GRAMMAR_DATA}
@@ -963,6 +977,23 @@ export default function App() {
         vocabList={VOCABULARY_DATA}
         kanjiList={KANJI_DATA}
         grammarList={GRAMMAR_DATA}
+      />
+
+      {/* Quick Session ("Sesi 3 Menit") Modal */}
+      <QuickSessionModal
+        isOpen={isQuickSessionOpen}
+        progress={progress}
+        onClose={() => setIsQuickSessionOpen(false)}
+        onProgressUpdated={setProgress}
+      />
+
+      {/* 2-Step Onboarding Modal (shown once when km_onboarding_done is absent) */}
+      <OnboardingModal
+        isOpen={isOnboardingOpen}
+        onComplete={(prefs) => {
+          setOnboardingPrefs(prefs);
+          setIsOnboardingOpen(false);
+        }}
       />
 
       {/* Draggable Floating AI Sensei Mascot & Chat Panel */}

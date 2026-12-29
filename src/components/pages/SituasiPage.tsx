@@ -19,6 +19,7 @@ import {
 } from '../../services/storageService';
 import { audioService } from '../../services/audioService';
 import { AudioButton } from '../common/AudioButton';
+import { ClickableJapaneseText } from '../common/ClickableJapaneseText';
 import { ScaleProgressBar, ScrollReveal } from '../common/MotionPrimitives';
 import {
   ArrowLeft,
@@ -670,7 +671,11 @@ export const SituasiPage: React.FC<SituasiPageProps> = ({
                         </div>
 
                         <p className="font-jp text-[15px] sm:text-base font-medium text-stone-900 dark:text-[#F4F1EB] leading-relaxed">
-                          {line.ja}
+                          <ClickableJapaneseText
+                            text={line.ja}
+                            showRomaji={showRomajiDefault}
+                            showFurigana={showFurigana}
+                          />
                         </p>
 
                         {showFurigana && (

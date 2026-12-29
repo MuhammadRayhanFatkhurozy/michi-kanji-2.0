@@ -20,16 +20,20 @@ import {
   Lightbulb,
   X,
   RefreshCw,
+  Zap,
 } from 'lucide-react';
 import heroFujiImg from '../../assets/images/hero_fuji_pagoda_sakura_1796012226073.jpg';
 import mascotGif from '../../assets/ai_sensei_mascot.gif';
 import { ScrollReveal, ScaleProgressBar } from '../common/MotionPrimitives';
 import { computeJlptRoadmapProgress } from '../../utils/progressMetrics';
+import { OnboardingPreferences } from '../../utils/onboarding';
 
 interface DashboardPageProps {
   progress: UserProgress;
   onNavigate: (page: PageId) => void;
   onOpenDailyRoutine: () => void;
+  onOpenQuickSession?: () => void;
+  onboardingPrefs?: OnboardingPreferences | null;
   vocabList: VocabItem[];
   kanjiList: KanjiItem[];
   grammarList: GrammarPoint[];
@@ -127,6 +131,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   progress,
   onNavigate,
   onOpenDailyRoutine,
+  onOpenQuickSession,
+  onboardingPrefs,
   vocabList,
   kanjiList,
   grammarList,
@@ -179,7 +185,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   let recommendedSubtitle = 'Pelajari 5 kanji baru hari ini!';
   let recommendedTarget: PageId = 'kanji';
 
-  if (n5Remaining > 0) {
+  const roadmapTarget = onboardingPrefs?.targetLevel || 'N3';
+
+  if (onboardingPrefs?.level === 'beginner' && !progress.hiraganaQuizPassed) {
+    recommendedTitle = 'Hiragana Dasar';
+    recommendedSubtitle = 'Mulai dari nol — kuasai huruf Hiragana!';
+    recommendedTarget = 'hiragana';
+  } else if (onboardingPrefs?.goal === 'work_kaigo') {
+    recommendedTitle = 'Kosakata Kerja & Kaigo';
+    recommendedSubtitle = 'Prioritaskan kosakata kerja & kaiwa harian!';
+    recommendedTarget = 'vocabulary';
+  } else if (onboardingPrefs?.goal === 'hobby_travel' && nextIncompleteSituasi) {
+    recommendedTitle = `Situasi ${nextIncompleteSituasi.order}`;
+    recommendedSubtitle = nextIncompleteSituasi.title;
+    recommendedTarget = 'situasi';
+  } else if (onboardingPrefs?.level === 'N4' && n4Remaining > 0) {
+    recommendedTitle = 'Kanji N4';
+    recommendedSubtitle = `Pelajari ${Math.min(5, n4Remaining)} kanji baru hari ini!`;
+    recommendedTarget = 'kanji';
+  } else if (onboardingPrefs?.level === 'N3' && n3Remaining > 0) {
+    recommendedTitle = 'Kanji N3';
+    recommendedSubtitle = `Pelajari ${Math.min(5, n3Remaining)} kanji baru hari ini!`;
+    recommendedTarget = 'kanji';
+  } else if (n5Remaining > 0) {
     recommendedTitle = 'Kanji N5';
     recommendedSubtitle = `Pelajari ${Math.min(5, n5Remaining)} kanji baru hari ini!`;
     recommendedTarget = 'kanji';
@@ -196,7 +224,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     recommendedSubtitle = nextIncompleteSituasi.title;
     recommendedTarget = 'situasi';
   } else {
-    recommendedTitle = 'Simulasi JLPT N3';
+    recommendedTitle = `Simulasi JLPT ${roadmapTarget}`;
     recommendedSubtitle = 'Uji kesiapan materi N5–N3 hari ini!';
     recommendedTarget = 'jlpt';
   }
@@ -390,16 +418,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
           </div>
 
-          {/* Primary Red CTA Button */}
-          <button
-            type="button"
-            onClick={() => onNavigate(recommendedTarget)}
-            className="w-full min-h-[44px] py-2.5 px-5 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] hover:scale-105 active:scale-95 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(213,16,59,0.65)] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE] motion-reduce:transition-none"
-          >
-            <Play size={14} className="fill-current" />
-            <span>Lanjutkan Belajar</span>
-            <ArrowRight size={15} />
-          </button>
+          {/* Action Buttons */}
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => onNavigate(recommendedTarget)}
+              className="w-full min-h-[44px] py-2.5 px-5 rounded-full bg-[#D5103B] hover:bg-[#BC0E34] hover:scale-[1.02] active:scale-95 text-[#F4F1EB] font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_-6px_rgba(213,16,59,0.65)] transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F18BAE] motion-reduce:transition-none"
+            >
+              <Play size={14} className="fill-current" />
+              <span>Lanjutkan Belajar</span>
+              <ArrowRight size={15} />
+            </button>
+            {onOpenQuickSession && (
+              <button
+                type="button"
+                onClick={onOpenQuickSession}
+                className="w-full min-h-[44px] py-2 px-4 rounded-full bg-[#1C3159] hover:bg-[#243E6E] border border-[#32518A] text-[#F4F1EB] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3D8A1]"
+              >
+                <Zap size={14} className="text-[#F5C542] fill-[#F5C542]" />
+                <span>Sesi 3 Menit</span>
+              </button>
+            )}
+          </div>
         </div>
         </ScrollReveal>
 
@@ -516,7 +556,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
 
                   <span className="px-3 py-0.5 rounded-full bg-[#F3D8A1] text-[#17130C] text-[11px] font-semibold shrink-0">
-                    Target: N3
+                    Target: {roadmapTarget}
                   </span>
                 </div>
 
@@ -524,7 +564,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <ScaleProgressBar
                   value={visualRoadmapWidth}
                   max={100}
-                  ariaLabel="Progres JLPT Roadmap menuju N3"
+                  ariaLabel={`Progres JLPT Roadmap menuju ${roadmapTarget}`}
                   trackClassName="w-full h-2.5 rounded-full bg-[#24375E] overflow-hidden"
                   fillClassName="h-full w-full rounded-full bg-gradient-to-r from-[#D5103B] to-[#EE4B6A]"
                 />
@@ -541,7 +581,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1 font-medium text-[#F4F1EB] shrink-0">
-                    <span>Menuju N3</span>
+                    <span>Menuju {roadmapTarget}</span>
                     <ArrowRight size={13} />
                   </span>
                 </div>

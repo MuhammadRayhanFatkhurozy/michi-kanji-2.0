@@ -9,6 +9,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ListeningItem, PracticeResumeRequest, UserProgress } from '../../types';
 import { LISTENING_DATA, SAMPLE_AUDIO_URL } from '../../data/listeningData';
 import { AudioButton } from '../common/AudioButton';
+import { ClickableJapaneseText } from '../common/ClickableJapaneseText';
 import { audioService } from '../../services/audioService';
 import { storageService } from '../../services/storageService';
 import {
@@ -460,7 +461,11 @@ export const ListeningPage: React.FC<ListeningPageProps> = ({
                           {line.speaker}
                         </span>
                         <span className="font-semibold text-stone-900 dark:text-white font-jp text-sm sm:text-base break-words">
-                          {line.japanese}
+                          <ClickableJapaneseText
+                            text={line.japanese}
+                            showRomaji={storageService.getSettings().showRomaji}
+                            showFurigana={storageService.getSettings().showFurigana}
+                          />
                         </span>
                       </div>
                       <div className="text-xs text-stone-400 font-mono break-words">

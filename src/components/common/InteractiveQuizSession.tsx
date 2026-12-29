@@ -18,6 +18,7 @@ import { AudioButton } from './AudioButton';
 import { ScaleProgressBar, CountUpNumber } from './MotionPrimitives';
 import { audioService } from '../../services/audioService';
 import { storageService } from '../../services/storageService';
+import { recordMistake } from '../../utils/mistakeBank';
 import { Sparkles, RefreshCw, Volume2, ArrowRight, Check, X, Flame } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -188,6 +189,7 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       setStreak((prev) => prev + 1);
     } else {
       setStreak(0);
+      recordMistake(currentQ.bank, currentQ.itemId);
     }
     recordQuizAnswer(currentQ.itemId, isCorrect);
   };
@@ -203,6 +205,7 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
       setStreak((prev) => prev + 1);
     } else {
       setStreak(0);
+      recordMistake(currentQ.bank, currentQ.itemId);
     }
     recordQuizAnswer(currentQ.itemId, isCorrect);
   };
@@ -227,6 +230,7 @@ export const InteractiveQuizSession: React.FC<InteractiveQuizSessionProps> = ({
           setStreak((prev) => prev + 1);
         } else {
           setStreak(0);
+          recordMistake(currentQ.bank, currentQ.itemId);
         }
         recordQuizAnswer(currentQ.itemId, cleanPass);
         setPairQuestionDone(true);

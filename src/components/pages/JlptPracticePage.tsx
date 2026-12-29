@@ -16,6 +16,7 @@ import {
   KanjiQuizScope,
   recordQuizAnswer,
 } from '../../utils/quizEngine';
+import { recordMistake } from '../../utils/mistakeBank';
 import {
   Award,
   Timer,
@@ -341,6 +342,8 @@ export const JlptPracticePage: React.FC<JlptPracticePageProps> = ({
       if (isCorrect) {
         score += 1;
         catScores[q.category].correct += 1;
+      } else {
+        recordMistake('jlpt', q.id);
       }
       recordQuizAnswer(q.id, isCorrect);
     });

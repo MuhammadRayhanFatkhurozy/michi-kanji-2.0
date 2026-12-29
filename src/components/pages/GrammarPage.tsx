@@ -37,7 +37,18 @@ export const GrammarPage: React.FC<GrammarPageProps> = ({
   onProgressUpdated,
   showRomajiDefault = true,
 }) => {
-  const [selectedLevel, setSelectedLevel] = useState<'ALL' | JLPTLevel>('ALL');
+  const [selectedLevel, setSelectedLevel] = useState<'ALL' | JLPTLevel>(() => {
+    try {
+      const raw = localStorage.getItem('km_onboarding_prefs');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.defaultFilterLevel === 'N5' || parsed?.defaultFilterLevel === 'N4' || parsed?.defaultFilterLevel === 'N3') {
+          return parsed.defaultFilterLevel;
+        }
+      }
+    } catch {}
+    return 'ALL';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<GrammarPoint | null>(null);

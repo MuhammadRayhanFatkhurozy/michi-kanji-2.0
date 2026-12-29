@@ -9,17 +9,26 @@ import { FlashcardItem } from '../../types';
 import { storageService } from '../../services/storageService';
 import { AudioButton } from '../common/AudioButton';
 import { ModalPortal } from '../common/ModalPortal';
+import { MistakeReviewModal } from '../common/MistakeReviewModal';
+import {
+  MistakeEntry,
+  MISTAKES_UPDATED_EVENT,
+  ResolvedMistakeQuizItem,
+  clearMistake,
+  getMistakeDisplayMeta,
+  getMistakeTypeLabel,
+  getMistakesSorted,
+  resolveMistakeQuizItem,
+} from '../../utils/mistakeBank';
 import {
   Layers,
   RotateCw,
   Plus,
   CheckCircle2,
   AlertCircle,
-  HelpCircle,
-  Calendar,
-  Sparkles,
+  Play,
+  Trash2,
   X,
-  Volume2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { ScrollReveal } from '../common/MotionPrimitives';
@@ -30,10 +39,13 @@ interface FlashcardsPageProps {
 
 export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdated }) => {
   const [cards, setCards] = useState<FlashcardItem[]>([]);
+  const [mistakes, setMistakes] = useState<MistakeEntry[]>([]);
   const [selectedDeck, setSelectedDeck] = useState<string>('ALL');
   const [currentCardIndex, setCurrentCardIndex] = useState<number>(0);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
+  const [reviewItems, setReviewItems] = useState<ResolvedMistakeQuizItem[]>([]);
+  const [isMistakeModalOpen, setIsMistakeModalOpen] = useState<boolean>(false);
 
   // New card form state
   const [newFront, setNewFront] = useState('');
@@ -44,11 +56,28 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
 
   useEffect(() => {
     loadCards();
+    loadMistakes();
+    const handleUpdate = () => loadMistakes();
+    window.addEventListener(MISTAKES_UPDATED_EVENT, handleUpdate);
+    return () => window.removeEventListener(MISTAKES_UPDATED_EVENT, handleUpdate);
   }, []);
 
   const loadCards = () => {
     const loaded = storageService.getFlashcards();
     setCards(loaded);
+  };
+
+  const loadMistakes = () => {
+    setMistakes(getMistakesSorted());
+  };
+
+  const handleStartMistakeReview = () => {
+    const resolved = mistakes
+      .map((entry) => resolveMistakeQuizItem(entry))
+      .filter((item): item is ResolvedMistakeQuizItem => Boolean(item));
+    if (resolved.length === 0) return;
+    setReviewItems(resolved);
+    setIsMistakeModalOpen(true);
   };
 
   const decks = ['ALL', ...Array.from(new Set(cards.map((c) => c.deckName)))];
@@ -140,6 +169,25 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
 
         {/* Deck Filters */}
         <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedDeck('MISTAKES');
+              setCurrentCardIndex(0);
+              setIsFlipped(false);
+            }}
+            className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold whitespace-nowrap transition-all border flex items-center gap-1.5 card-hover-effect btn-interactive active:scale-95 ${
+              selectedDeck === 'MISTAKES'
+                ? 'bg-[#C8102E] text-white border-[#C8102E]'
+                : mistakes.length > 0
+                ? 'bg-rose-50 dark:bg-rose-950/30 text-[#C8102E] dark:text-[#F18BAE] border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/40'
+                : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
+            }`}
+          >
+            <AlertCircle size={13} />
+            <span>Perlu Diulang ({mistakes.length})</span>
+          </button>
+
           {decks.map((deck) => (
             <button
               key={deck}
@@ -149,7 +197,7 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
                 setCurrentCardIndex(0);
                 setIsFlipped(false);
               }}
-              className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all border card-hover-effect btn-interactive active:scale-95 ${
+              className={`px-3 py-1.5 min-h-[36px] rounded-lg font-medium whitespace-nowrap transition-all border card-hover-effect btn-interactive active:scale-95 ${
                 selectedDeck === deck
                   ? 'bg-[#0F1D38] text-white border-[#0F1D38]'
                   : 'bg-white dark:bg-[#18233C] text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800'
@@ -161,8 +209,87 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
         </div>
       </div>
 
-      {/* Main Flashcard Stage */}
-      {filteredCards.length > 0 && currentCard ? (
+      {/* Mistake Bank ("Perlu Diulang") View */}
+      {selectedDeck === 'MISTAKES' ? (
+        <ScrollReveal>
+          <div className="bg-white dark:bg-[#131B2E] rounded-2xl p-4 sm:p-6 border border-stone-200/90 dark:border-stone-800 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-[#0F1D38] dark:text-white flex items-center gap-2">
+                  <AlertCircle size={18} className="text-[#C8102E] dark:text-[#F18BAE]" />
+                  <span>Bank Kesalahan — Perlu Diulang</span>
+                </h2>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  Item yang dijawab salah akan masuk ke sini. Jawab benar 2× berturut-turut untuk menghapusnya otomatis.
+                </p>
+              </div>
+              {mistakes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleStartMistakeReview}
+                  className="self-start sm:self-auto min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C8102E] hover:bg-[#A00C24] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+                >
+                  <Play size={14} className="fill-current" />
+                  <span>Latih Semua Kesalahan ({mistakes.length})</span>
+                </button>
+              )}
+            </div>
+
+            {mistakes.length === 0 ? (
+              <div className="py-10 text-center space-y-2 border border-dashed border-stone-200 dark:border-stone-700 rounded-2xl">
+                <CheckCircle2 size={36} className="mx-auto text-emerald-500" />
+                <h3 className="text-sm font-semibold text-stone-800 dark:text-white">
+                  Tidak ada kesalahan yang perlu diulang!
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 max-w-sm mx-auto">
+                  Jawaban salah dari Kuis Kanji, Hiragana/Katakana, dan Latihan JLPT akan muncul otomatis di sini.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {mistakes.map((entry) => {
+                  const meta = getMistakeDisplayMeta(entry);
+                  return (
+                    <div
+                      key={`${entry.type}:${entry.id}`}
+                      className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#18233C] border border-stone-200 dark:border-stone-700 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                          <span className="px-2 py-0.5 rounded bg-[#0F1D38] dark:bg-[#243963] text-white font-semibold">
+                            {getMistakeTypeLabel(entry.type)}
+                          </span>
+                          <span className="font-mono text-rose-600 dark:text-rose-300 font-semibold">
+                            Salah {entry.wrongCount}×
+                          </span>
+                          <span className="font-mono text-emerald-600 dark:text-emerald-300">
+                            Benar beruntun {entry.streakCorrect}/2
+                          </span>
+                        </div>
+                        <div className="text-base font-bold font-jp text-[#0F1D38] dark:text-white truncate">
+                          {meta.title}
+                        </div>
+                        <div className="text-xs text-stone-500 dark:text-stone-400 truncate">
+                          {meta.subtitle} — {meta.meaning}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => clearMistake(entry.type, entry.id)}
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors shrink-0 cursor-pointer"
+                        title="Hapus dari daftar"
+                        aria-label={`Hapus ${meta.title} dari Perlu Diulang`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </ScrollReveal>
+      ) : filteredCards.length > 0 && currentCard ? (
         <ScrollReveal>
         <div className="max-w-xl mx-auto space-y-5">
           {/* Progress Header */}
@@ -425,6 +552,17 @@ export const FlashcardsPage: React.FC<FlashcardsPageProps> = ({ onProgressUpdate
         </div>
         </ModalPortal>
       )}
+
+      {/* Mistake Review Modal */}
+      <MistakeReviewModal
+        isOpen={isMistakeModalOpen}
+        items={reviewItems}
+        onClose={() => {
+          setIsMistakeModalOpen(false);
+          loadMistakes();
+        }}
+        onProgressUpdated={onProgressUpdated}
+      />
     </div>
   );
 };

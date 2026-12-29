@@ -29,7 +29,6 @@ import {
   isOnboardingDone,
 } from './utils/onboarding';
 import { DraggableFloatingAiButton } from './components/common/DraggableFloatingAiButton';
-import { SakuraWind } from './components/SakuraWind';
 
 import { DashboardPage } from './components/pages/DashboardPage';
 import { HiraganaPage } from './components/pages/HiraganaPage';
@@ -961,9 +960,6 @@ export default function App() {
           )}
         </main>
       </div>
-
-      {/* Sakura Wind Transition Overlay */}
-      <SakuraWind currentPage={currentPage} />
 
       {/* Fixed Mobile Bottom Navigation Bar */}
       <BottomNavBar currentPage={currentPage} onNavigate={navigateToPage} />

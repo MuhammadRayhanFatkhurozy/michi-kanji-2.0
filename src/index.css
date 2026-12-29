@@ -529,113 +529,11 @@ rt {
   .card-hover-effect,
   .btn-interactive,
   .progress-bar-smooth,
-  .animate-sakura-drift,
-  .wind-layer,
-  .petal,
-  .streak {
+  .animate-sakura-drift {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Sakura Wind Tab Transition Overlay */
-.wind-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 42;
-}
-
-.petal {
-  position: absolute;
-  left: 0;
-  top: var(--y);
-  width: var(--s);
-  height: calc(var(--s) * 0.7);
-  background: radial-gradient(circle at 30% 30%, #ffd9e2, #f48fb1);
-  border-radius: 150% 0 150% 0;
-  opacity: 0;
-  animation-duration: var(--d);
-  animation-delay: var(--delay);
-  animation-timing-function: ease-out;
-  animation-fill-mode: forwards;
-  will-change: transform, opacity;
-}
-.ltr .petal {
-  animation-name: blow-ltr;
-}
-.rtl .petal {
-  animation-name: blow-rtl;
-}
-
-@keyframes blow-ltr {
-  0% {
-    transform: translate(-10vw, 0) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(110vw, var(--drift)) rotate(var(--rot));
-    opacity: 0;
-  }
-}
-@keyframes blow-rtl {
-  0% {
-    transform: translate(110vw, 0) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-10vw, var(--drift)) rotate(calc(var(--rot) * -1));
-    opacity: 0;
-  }
-}
-
-.streak {
-  position: absolute;
-  left: 0;
-  width: 60vw;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  filter: blur(1px);
-  opacity: 0;
-  animation: streak-ltr 0.7s ease-out forwards;
-}
-.rtl .streak {
-  animation-name: streak-rtl;
-}
-
-@keyframes streak-ltr {
-  0% {
-    transform: translateX(-60vw);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(110vw);
-    opacity: 0;
-  }
-}
-@keyframes streak-rtl {
-  0% {
-    transform: translateX(110vw);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(-60vw);
-    opacity: 0;
   }
 }
 

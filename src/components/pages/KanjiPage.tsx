@@ -117,42 +117,73 @@ export const KanjiPage: React.FC<KanjiPageProps> = ({
     );
   };
 
-  // Filter logic
+  // Filter & relevance-rank logic
   const filteredKanji = useMemo(() => {
-    return kanjiList.filter((k) => {
+    const q = searchQuery.toLowerCase().trim();
+    const base = kanjiList.filter((k) => {
       if (selectedLevel !== 'ALL' && k.level !== selectedLevel) return false;
       if (showBookmarksOnly && !progress.bookmarkedKanji.includes(k.id)) return false;
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchChar = k.kanji.toLowerCase().includes(q);
-        const matchMeaning = k.meaningId.toLowerCase().includes(q);
-        const matchPrimary = (k.primaryReading || '').toLowerCase().includes(q);
-        const matchOnyomi = k.onyomi.some((o) => cleanSingleReading(o).toLowerCase().includes(q) || o.toLowerCase().includes(q));
-        const matchKunyomi = k.kunyomi.some((ku) => cleanSingleReading(ku).toLowerCase().includes(q) || ku.toLowerCase().includes(q));
-        const matchRadical =
-          k.radical.includes(q) || k.radicalName.toLowerCase().includes(q);
-        const matchExamples = k.examples.some(
-          (ex) =>
-            ex.word.toLowerCase().includes(q) ||
-            ex.reading.toLowerCase().includes(q) ||
-            ex.meaningId.toLowerCase().includes(q)
-        );
-        if (
-          !matchChar &&
-          !matchMeaning &&
-          !matchPrimary &&
-          !matchOnyomi &&
-          !matchKunyomi &&
-          !matchRadical &&
-          !matchExamples
-        ) {
-          return false;
-        }
-      }
-
       return true;
     });
+
+    if (!q) return base;
+
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const wordRegex = new RegExp(`(?:^|[\\s,;/()·-])${escaped}(?:$|[\\s,;/()·-])`, 'i');
+
+    const getScore = (k: KanjiItem): number => {
+      const charLower = k.kanji.toLowerCase();
+      const meaningLower = k.meaningId.toLowerCase();
+      const meaningParts = meaningLower
+        .split(/[,;/()]/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+
+      if (charLower === q) return 1000;
+      if (meaningLower === q) return 900;
+      if (meaningParts.includes(q)) return 850;
+      if (meaningParts.some((part) => wordRegex.test(part) && part.startsWith(q))) return 800;
+      if (wordRegex.test(meaningLower)) return 700;
+      if (meaningLower.startsWith(q)) return 650;
+      if (meaningLower.includes(q)) return 600;
+
+      const primary = (k.primaryReading || '').toLowerCase();
+      const onList = k.onyomi.flatMap((o) => [cleanSingleReading(o).toLowerCase(), o.toLowerCase()]);
+      const kunList = k.kunyomi.flatMap((ku) => [cleanSingleReading(ku).toLowerCase(), ku.toLowerCase()]);
+      const allReadings = [primary, ...onList, ...kunList].filter(Boolean);
+
+      if (allReadings.some((r) => r === q)) return 500;
+      if (allReadings.some((r) => r.startsWith(q))) return 450;
+      if (allReadings.some((r) => r.includes(q))) return 400;
+
+      const radicalNameLower = k.radicalName.toLowerCase();
+      if (k.radical === q || wordRegex.test(radicalNameLower)) return 300;
+      if (k.radical.includes(q) || radicalNameLower.includes(q)) return 250;
+
+      if (
+        k.examples.some(
+          (ex) => ex.word.toLowerCase().includes(q) || ex.reading.toLowerCase().includes(q)
+        )
+      ) {
+        return 150;
+      }
+
+      if (k.examples.some((ex) => wordRegex.test(ex.meaningId.toLowerCase()))) {
+        return 100;
+      }
+
+      if (k.examples.some((ex) => ex.meaningId.toLowerCase().includes(q))) {
+        return 50;
+      }
+
+      return 0;
+    };
+
+    return base
+      .map((item, idx) => ({ item, idx, score: getScore(item) }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
+      .map((entry) => entry.item);
   }, [kanjiList, selectedLevel, showBookmarksOnly, searchQuery, progress.bookmarkedKanji]);
 
   useEffect(() => {
